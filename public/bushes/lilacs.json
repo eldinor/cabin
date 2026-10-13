@@ -1,0 +1,50 @@
+[
+  {
+    "variant": 0,
+    "name": "Lilac_sapling_1",
+    "height": 2.0877764829425107,
+    "trunkRadius": 0.045,
+    "lod0": 412,
+    "lod2": 133
+  },
+  {
+    "variant": 1,
+    "name": "Lilac_sapling_2",
+    "height": 2.2303261763034152,
+    "trunkRadius": 0.045,
+    "lod0": 455,
+    "lod2": 114
+  },
+  {
+    "variant": 2,
+    "name": "Lilac_sapling_3",
+    "height": 2.6749369795840727,
+    "trunkRadius": 0.045,
+    "lod0": 543,
+    "lod2": 165
+  },
+  {
+    "variant": 3,
+    "name": "Lilac_small_bush_1",
+    "height": 4.226417751317821,
+    "trunkRadius": 0.23529641219880543,
+    "lod0": 3017,
+    "lod2": 701
+  },
+  {
+    "variant": 4,
+    "name": "Lilac_small_bush_2",
+    "height": 2.2272553659153713,
+    "trunkRadius": 0.14365858893931194,
+    "lod0": 598,
+    "lod2": 156
+  },
+  {
+    "variant": 5,
+    "name": "Lilac_small_bush_3",
+    "height": 3.4935532271759016,
+    "trunkRadius": 0.17989735828771625,
+    "lod0": 1786,
+    "lod2": 271
+  }
+]

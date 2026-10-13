@@ -1,0 +1,23 @@
+{
+  "generator": "src/forest-biome.ts",
+  "heightmap": "terrain/heightmap-soft-8m-v2.png",
+  "resolution": [
+    512,
+    512
+  ],
+  "orientation": "top = north (+Z), left = west (-X)",
+  "material": "ganges_river_pebbles_2k",
+  "tileMetres": 2,
+  "reliefMetres": 0.06,
+  "heightRange": [
+    0,
+    255
+  ],
+  "mask": {
+    "R": "pebble coverage",
+    "G": "wetness",
+    "B": "submerged",
+    "A": "opaque"
+  },
+  "coverage": "southeast lake basin; full below water level + 0.15 m, fading to zero at water level + 1.15 m"
+}

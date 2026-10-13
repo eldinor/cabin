@@ -1,0 +1,42 @@
+node_modules/
+dist/
+.vite/
+*.log
+test-results/
+playwright-report/
+
+# Generated output and local caches
+artifacts/
+coverage/
+*.tsbuildinfo
+
+# Models (source and prepared variants, anywhere in the project)
+*.[gG][lL][bB]
+*.[gG][lL][tT][fF]
+
+# Texture files, heightmaps and raster reference images
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[wW][eE][bB][pP]
+*.[aA][vV][iI][fF]
+*.[bB][mM][pP]
+*.[tT][gG][aA]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[hH][dD][rR]
+*.[eE][xX][rR]
+*.[dD][dD][sS]
+*.[kK][tT][xX]
+*.[kK][tT][xX]2
+*.[eE][nN][vV]
+
+# Asset / transfer archives
+*.zip
+*.7z
+*.rar
+
+# Local secrets; keep shareable templates
+.env
+.env.*
+!.env.example

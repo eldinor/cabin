@@ -1,0 +1,10 @@
+{
+  "image": "heightmap-soft-8m.png",
+  "worldSizeMetres": [200, 200],
+  "elevationSpanMetres": 8,
+  "elevationFormula": "luminance / 255 * 8",
+  "waterLevelMetres": 2.368,
+  "north": "image top, world +Z",
+  "source": "heightmap-soft.png",
+  "generator": "built-in imagegen"
+}

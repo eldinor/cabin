@@ -1,0 +1,14 @@
+{
+  "source": "public/glb/wood_fence.glb",
+  "prototypes": [
+    "style1_8set",
+    "style1_5set",
+    "style1_linker",
+    "style1_door_left"
+  ],
+  "normalMethod": "subtle tangent-space Sobel gradients inferred from albedo luminance",
+  "normalScale": 0.5,
+  "textureResolution": "at most 2048 x 2048",
+  "sourceBytes": 42626156,
+  "preparedBytes": 18500920
+}

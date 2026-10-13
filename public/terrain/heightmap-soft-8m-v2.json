@@ -1,0 +1,11 @@
+{
+  "image": "heightmap-soft-8m-v2.png",
+  "worldSizeMetres": [200, 200],
+  "elevationSpanMetres": 8,
+  "elevationFormula": "luminance / 255 * 8",
+  "waterLevelMetres": 2.368,
+  "north": "image top, world +Z",
+  "source": "heightmap-soft-8m.png",
+  "change": "Southeast lake extended to east and south edges through southeast corner",
+  "generator": "built-in imagegen"
+}

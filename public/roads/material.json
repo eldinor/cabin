@@ -1,0 +1,25 @@
+{
+  "generator": "src/road-textures.ts",
+  "seed": "fixed integer hashes",
+  "road": {
+    "widthMetres": 3.8,
+    "repeatLengthMetres": 24,
+    "resolution": [
+      512,
+      2048
+    ]
+  },
+  "junction": {
+    "widthMetres": 12,
+    "repeatLengthMetres": 12,
+    "resolution": [
+      512,
+      512
+    ]
+  },
+  "maps": {
+    "albedo": "sRGB",
+    "normal": "linear tangent-space RGB, +Y",
+    "orm": "linear: R occlusion, G roughness, B metallic"
+  }
+}

@@ -1,0 +1,11 @@
+# Soft terrain, 8 metre height span
+
+The active terrain image is `heightmap-soft-8m.png`, generated with built-in imagegen from `heightmap-soft.png`. Earlier images are preserved.
+
+Use normalized luminance: `heightMetres = luminance / 255 * 8`. Do not also divide the grayscale values by three; that would reduce terrain relief twice. Black-to-white spans 8 metres, about one third of the previous 25 metre setting. The actual image uses a narrower tonal range, so its sampled minimum-to-maximum relief is less than 8 metres.
+
+The world remains 200 × 200 metres, north at the top of the image. The central playable area is now 150 × 150 metres, with a 25 metre landscape border on each side. Hill clusters, the central valley and southeast lake are preserved approximately, with additional smoothing of small details. The application scales water level to 2.368 metres and scales biome thresholds and contour spacing proportionally. Props and the character retain their original metre dimensions.
+
+## Generation prompt
+
+Edit this exact grayscale heightmap for a lower-relief version of the same terrain, with an 8 metre black-to-white elevation span instead of 25 metres. Preserve geographic layout extremely closely: northwest, northeast and southwest hill clusters, the central north-south low corridor, west/east approach valleys and the single irregular lake basin in the southeast. No landmark relocation, no new features, no islands, no rivers. Keep the existing lake footprint and uniformly dark lake floor and smooth rising banks. Smooth remaining fine details and round hill crests into very gentle broad undulations appropriate to an 8 m rise across a 200 m square map. Output elevation DATA, not shaded relief: pure neutral grayscale, brightness is elevation only, no lighting or shadows or ambient occlusion or texture or craggy detail. Clean square image edge to edge, no border, text or labels. Use the original normalized grayscale range and preserve relative brightness between landmarks; the application maps luminance/255 to 8 m, so DO NOT additionally divide grayscale values by three. Suggested darkest lake values around 45, low central corridor around 115, gently rounded hill crests up to 230. Create one PNG with the same north-up orientation and approximately the same resolution as the input.

@@ -1,0 +1,74 @@
+[
+  {
+    "variant": 0,
+    "name": "Large tree_1",
+    "height": 9.293005582934146,
+    "trunkRadius": 0.19667680973306298,
+    "lod0": 12969,
+    "lod1": 6633
+  },
+  {
+    "variant": 1,
+    "name": "Large tree_2",
+    "height": 9.229426034383026,
+    "trunkRadius": 0.2088760874076511,
+    "lod0": 9872,
+    "lod1": 5228
+  },
+  {
+    "variant": 2,
+    "name": "Large tree_3",
+    "height": 8.025970274568166,
+    "trunkRadius": 0.19462547627308688,
+    "lod0": 11786,
+    "lod1": 6019
+  },
+  {
+    "variant": 3,
+    "name": "Medium tree_1",
+    "height": 4.418756053733255,
+    "trunkRadius": 0.12269596463913392,
+    "lod0": 7844,
+    "lod1": 3856
+  },
+  {
+    "variant": 4,
+    "name": "Medium tree_2",
+    "height": 4.155453669830924,
+    "trunkRadius": 0.06976232319026858,
+    "lod0": 6813,
+    "lod1": 3598
+  },
+  {
+    "variant": 5,
+    "name": "Medium tree_3",
+    "height": 6.5916761452573756,
+    "trunkRadius": 0.07247843661441138,
+    "lod0": 11581,
+    "lod1": 5266
+  },
+  {
+    "variant": 6,
+    "name": "Small tree_1",
+    "height": 1.531490351006069,
+    "trunkRadius": 0.045,
+    "lod0": 599,
+    "lod1": 437
+  },
+  {
+    "variant": 7,
+    "name": "Small tree_2",
+    "height": 1.3283128314342452,
+    "trunkRadius": 0.045,
+    "lod0": 583,
+    "lod1": 418
+  },
+  {
+    "variant": 8,
+    "name": "Small tree_3",
+    "height": 1.5057056076972513,
+    "trunkRadius": 0.045,
+    "lod0": 501,
+    "lod1": 390
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "generator": "src/forest-biome.ts",
+  "heightmap": "terrain/heightmap-soft-8m-v2.png",
+  "resolution": [
+    512,
+    512
+  ],
+  "worldSizeMetres": 150,
+  "playableSizeMetres": 100,
+  "tileMetres": 2,
+  "orientation": "top = north (+Z), left = west (-X)",
+  "material": "forrest_ground_01_2k",
+  "mask": {
+    "R": "forest texture coverage",
+    "G": "mixed forest biome weight",
+    "B": "rocky terrain coverage",
+    "A": "meadow texture coverage"
+  },
+  "rocky": {
+    "material": "rock_ground_02_2k",
+    "tileMetres": 2,
+    "reliefMetres": 0.06,
+    "coverage": "smoothstep(0.22, 0.55, rockyWeight) * (1 - forestCoverage) * (1 - meadowCoverage)"
+  },
+  "meadow": {
+    "material": "leafy_grass_2k",
+    "tileMetres": 2,
+    "coverage": "smoothstep(0.22, 0.55, meadowWeight) * (1 - forestCoverage)"
+  },
+  "coverage": "smoothstep(0.27, 0.62, mixedForestWeight)",
+  "regions": "mixed forest areas across the map, suppressed by meadow, farmland, rocky slopes, wetland, lake and roads"
+}

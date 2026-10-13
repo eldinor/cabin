@@ -1,0 +1,146 @@
+{
+  "resolution": 512,
+  "worldMetres": [
+    115,
+    118
+  ],
+  "yardMetres": [
+    15,
+    18
+  ],
+  "target": {
+    "grass": 0.5,
+    "forest": 0.5,
+    "rock": 0
+  },
+  "measuredDominantYardCoverage": {
+    "grass": 0.5001942501942502,
+    "forest": 0.4998057498057498,
+    "rock": 0
+  },
+  "rockRegions": [
+    {
+      "path": [
+        [
+          -26,
+          -4
+        ],
+        [
+          -28,
+          -12
+        ],
+        [
+          -23,
+          -20
+        ]
+      ],
+      "radius": 2.4
+    },
+    {
+      "path": [
+        [
+          -21,
+          -32
+        ],
+        [
+          -13,
+          -40
+        ],
+        [
+          -4,
+          -34
+        ]
+      ],
+      "radius": 2.8
+    },
+    {
+      "path": [
+        [
+          -42,
+          8
+        ],
+        [
+          -34,
+          16
+        ],
+        [
+          -26,
+          10
+        ]
+      ],
+      "radius": 3.5
+    },
+    {
+      "path": [
+        [
+          -54,
+          -34
+        ],
+        [
+          -53,
+          -44
+        ],
+        [
+          -42,
+          -44
+        ]
+      ],
+      "radius": 3.4
+    },
+    {
+      "path": [
+        [
+          -8,
+          15
+        ],
+        [
+          -1,
+          21
+        ],
+        [
+          1,
+          30
+        ]
+      ],
+      "radius": 2.3
+    },
+    {
+      "path": [
+        [
+          -42,
+          -59
+        ],
+        [
+          -31,
+          -65
+        ],
+        [
+          -24,
+          -57
+        ]
+      ],
+      "radius": 3.1
+    }
+  ],
+  "rockLayout": "Six larger separated curved outcrops, with a rock-free yard and one-metre apron",
+  "materials": [
+    "leafy_grass_2k",
+    "forrest_ground_01_2k",
+    "rock_ground_02_2k",
+    "ganges_river_pebbles_2k"
+  ],
+  "lake": {
+    "side": "east",
+    "waterLevelMetres": -0.8,
+    "maximumDepthMetres": 2,
+    "shore": "Curved shore beside the yard; lake continues to east map edge"
+  },
+  "orientation": "top = north (+Z)",
+  "mask": {
+    "R": "forest base coverage",
+    "G": "dry forest weight",
+    "B": "dry rock overlay",
+    "A": "dry grass overlay conditional on rock"
+  },
+  "relief": "Forest 6 cm, grass 6 cm, rock 8 cm, shore pebbles; tunable in Parallax panel; physical yard stays flat"
+}

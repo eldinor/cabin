@@ -1,0 +1,54 @@
+import { test, expect } from '@playwright/test';
+
+test('selects the existing pier and saves its placement without another upload',async({page})=>{
+  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/');await expect(page.locator('#status')).toHaveText('Terrain ready',{timeout:45000});
+  await page.locator('[data-location="12"]').click();
+  await page.locator('#models-toggle').click();
+  await expect(page.locator('#model-list option')).toHaveText(['Cabin','Pier']);
+  await page.mouse.click(720,710);
+  await expect(page.locator('#model-list option:checked')).toHaveText('Pier');
+  const rotation=page.getByRole('spinbutton',{name:'rotation Y',exact:true});
+  await expect(page.locator('#model-rotation-step')).toHaveValue('90');
+  await rotation.fill('0');await page.locator('#model-apply').click();
+  await page.mouse.click(1050,250);await page.keyboard.press('KeyR');await expect(rotation).toHaveValue('90');
+  await page.keyboard.press('KeyR');await expect(rotation).toHaveValue('180');
+  for(const [step,total] of [['45','225'],['30','255'],['15','270'],['5','275']]) {
+    await page.locator('#model-rotation-step').selectOption(step);await page.mouse.click(1050,250);
+    await page.keyboard.press('KeyR');await expect(rotation).toHaveValue(total);
+  }
+  await page.locator('#model-rotation-step').selectOption('custom');
+  await page.getByRole('spinbutton',{name:'Custom rotation step'}).fill('12.5');
+  await page.mouse.click(1050,250);await page.keyboard.press('KeyR');await expect(rotation).toHaveValue('287.5');
+  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',repeat:true})));
+  await expect(rotation).toHaveValue('287.5');
+  await rotation.focus();await page.keyboard.press('KeyR');await expect(rotation).toHaveValue('287.5');
+  const originalX=Number(await page.getByRole('spinbutton',{name:'position X',exact:true}).inputValue());
+  const originalZ=Number(await page.getByRole('spinbutton',{name:'position Z',exact:true}).inputValue());
+  const originalY=Number(await page.getByRole('spinbutton',{name:'position Y',exact:true}).inputValue());
+  await page.getByRole('spinbutton',{name:'position X',exact:true}).fill(String(originalX+3));
+  await page.getByRole('spinbutton',{name:'rotation Y',exact:true}).fill('90');
+  await page.getByRole('spinbutton',{name:'Proportional scale',exact:true}).fill('.012');
+  await page.locator('#model-apply').click();
+  await page.locator('#models-save').click();await expect(page.locator('#model-status')).toHaveText('Saved 1 model.');
+  await page.reload();await expect(page.locator('#status')).toHaveText('Terrain ready',{timeout:45000});
+  await page.locator('#models-toggle').click();await page.locator('#model-list').selectOption({label:'Pier'});
+  await expect(page.getByRole('spinbutton',{name:'position X',exact:true})).toHaveValue(String(originalX+3));
+  await expect(page.getByRole('spinbutton',{name:'position Z',exact:true})).toHaveValue(String(originalZ));
+  await expect(page.getByRole('spinbutton',{name:'rotation Y',exact:true})).toHaveValue('90');
+  await expect(page.getByRole('spinbutton',{name:'Proportional scale',exact:true})).toHaveValue('0.012');
+  await page.evaluate(`(async()=>{const {LiteCharacterController}=await import('/packages/LiteCC/src/index.ts');const step=LiteCharacterController.prototype.step;
+    LiteCharacterController.prototype.step=function(...args){window.builtinProbe=this;return step.apply(this,args);};})()`);
+  await page.waitForFunction('window.builtinProbe');
+  const collisionHeight=await page.evaluate<number>(`(async()=>{const {physicsRaycast}=await import('/node_modules/.vite/deps/@babylonjs_lite.js');
+    const hit=physicsRaycast(window.builtinProbe.world,{x:${originalX+3+3.4},y:15,z:${originalZ}},{x:${originalX+3+3.4},y:0,z:${originalZ}});
+    return hit.hitPoint.y;})()`);
+  expect(collisionHeight).toBeCloseTo(originalY+1.045*1.2,2);
+  await page.locator('#model-list').selectOption({label:'Cabin'});
+  const cabinX=Number(await page.getByRole('spinbutton',{name:'position X',exact:true}).inputValue());
+  await page.getByRole('spinbutton',{name:'position X',exact:true}).fill(String(cabinX+1));
+  await page.locator('#model-apply').click();
+  await page.locator('#model-ground').click();
+  await expect(page.locator('#model-status')).toHaveText('Unsaved changes.');
+  expect(errors).toEqual([]);
+});

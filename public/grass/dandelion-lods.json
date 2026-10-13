@@ -1,0 +1,32 @@
+[
+  {
+    "variant": "dandelion-1",
+    "lod0": 38,
+    "lod1": 27,
+    "height": 0.23815590919350263
+  },
+  {
+    "variant": "dandelion-2",
+    "lod0": 38,
+    "lod1": 23,
+    "height": 0.2386357993615819
+  },
+  {
+    "variant": "dandelion-3",
+    "lod0": 66,
+    "lod1": 39,
+    "height": 0.23480967898196647
+  },
+  {
+    "variant": "dandelion-4",
+    "lod0": 36,
+    "lod1": 21,
+    "height": 0.24223272526783024
+  },
+  {
+    "variant": "dandelion-5",
+    "lod0": 38,
+    "lod1": 23,
+    "height": 0.2318090797873641
+  }
+]

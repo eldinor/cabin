@@ -1,0 +1,146 @@
+[
+  {
+    "variant": 0,
+    "label": "clover-1",
+    "flowering": false,
+    "pivot": "ground-center",
+    "lods": [
+      {
+        "lod": 0,
+        "triangles": 116,
+        "minHeight": 0.009454494614288628,
+        "maxHeight": 0.036958256088831604,
+        "width": 0.4820776324999859,
+        "depth": 0.4560607867823303
+      },
+      {
+        "lod": 1,
+        "triangles": 5,
+        "minHeight": 0.002308413731321423,
+        "maxHeight": 0.02699997971793414,
+        "width": 0.5081314032942486,
+        "depth": 0.5062109714848262
+      }
+    ]
+  },
+  {
+    "variant": 1,
+    "label": "clover-1-flower",
+    "flowering": true,
+    "pivot": "ground-center",
+    "lods": [
+      {
+        "lod": 0,
+        "triangles": 134,
+        "minHeight": -0.008913721426797876,
+        "maxHeight": 0.05732592061777191,
+        "width": 0.4820776474011468,
+        "depth": 0.4560607867823303
+      },
+      {
+        "lod": 1,
+        "triangles": 17,
+        "minHeight": -0.006983699055056737,
+        "maxHeight": 0.05732592061777191,
+        "width": 0.5081314032942486,
+        "depth": 0.5062109714848262
+      }
+    ]
+  },
+  {
+    "variant": 2,
+    "label": "clover-2",
+    "flowering": false,
+    "pivot": "ground-center",
+    "lods": [
+      {
+        "lod": 0,
+        "triangles": 222,
+        "minHeight": 0.008180247868489934,
+        "maxHeight": 0.036958256088831604,
+        "width": 0.4615874634328305,
+        "depth": 0.466048334552751
+      },
+      {
+        "lod": 1,
+        "triangles": 9,
+        "minHeight": 0.0020979785931022764,
+        "maxHeight": 0.03293823082023696,
+        "width": 0.4831371199383483,
+        "depth": 0.4846447746907532
+      }
+    ]
+  },
+  {
+    "variant": 3,
+    "label": "clover-2-flower",
+    "flowering": true,
+    "pivot": "ground-center",
+    "lods": [
+      {
+        "lod": 0,
+        "triangles": 284,
+        "minHeight": -0.009089509557394815,
+        "maxHeight": 0.05821415965163283,
+        "width": 0.4615874634328305,
+        "depth": 0.4660483494539119
+      },
+      {
+        "lod": 1,
+        "triangles": 27,
+        "minHeight": -0.0066859211999698055,
+        "maxHeight": 0.05821415965163283,
+        "width": 0.4831371199383483,
+        "depth": 0.48464478959191415
+      }
+    ]
+  },
+  {
+    "variant": 4,
+    "label": "clover-3",
+    "flowering": false,
+    "pivot": "ground-center",
+    "lods": [
+      {
+        "lod": 0,
+        "triangles": 134,
+        "minHeight": 0.009688469738262562,
+        "maxHeight": 0.03623570911536751,
+        "width": 0.4067834375772601,
+        "depth": 0.4378341040499276
+      },
+      {
+        "lod": 1,
+        "triangles": 7,
+        "minHeight": 0.0022619279007704187,
+        "maxHeight": 0.028705341908252892,
+        "width": 0.40581861721384604,
+        "depth": 0.4421605070942469
+      }
+    ]
+  },
+  {
+    "variant": 5,
+    "label": "clover-3-flower",
+    "flowering": true,
+    "pivot": "ground-center",
+    "lods": [
+      {
+        "lod": 0,
+        "triangles": 138,
+        "minHeight": -0.009164532716067857,
+        "maxHeight": 0.05889024728215688,
+        "width": 0.4049533068026605,
+        "depth": 0.4378341040499276
+      },
+      {
+        "lod": 1,
+        "triangles": 16,
+        "minHeight": -0.007278178060792502,
+        "maxHeight": 0.05889024728215688,
+        "width": 0.4058186172138458,
+        "depth": 0.4421605070942469
+      }
+    ]
+  }
+]
