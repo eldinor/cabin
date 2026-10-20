@@ -3,24 +3,96 @@
     "variant": "fresh",
     "lod0": 31,
     "lod1": 18,
-    "height": 0.2569797881538145
+    "height": 0.2569797881538145,
+    "cards": 7,
+    "lod1Cards": 4,
+    "silhouetteCoverage": [
+      0.981,
+      1,
+      0.997,
+      0.972
+    ],
+    "alphaTrim": {
+      "method": "vertex-tightening",
+      "paddingTexels": 4,
+      "alphaThreshold": 12,
+      "visibleTexels": 73756,
+      "movedVertices": 28,
+      "originalTriangles": 31,
+      "trimmedTriangles": 31,
+      "areaReduction": 0.0169
+    }
   },
   {
     "variant": "aged",
     "lod0": 32,
-    "lod1": 19,
-    "height": 0.23716486900150865
+    "lod1": 18,
+    "height": 0.23716486900150865,
+    "cards": 7,
+    "lod1Cards": 4,
+    "silhouetteCoverage": [
+      0.995,
+      0.972,
+      1,
+      0.882
+    ],
+    "alphaTrim": {
+      "method": "vertex-tightening",
+      "paddingTexels": 4,
+      "alphaThreshold": 12,
+      "visibleTexels": 44134,
+      "movedVertices": 32,
+      "originalTriangles": 32,
+      "trimmedTriangles": 32,
+      "areaReduction": 0.0423
+    }
   },
   {
     "variant": "dry",
     "lod0": 21,
-    "lod1": 13,
-    "height": 0.2511750959746661
+    "lod1": 10,
+    "height": 0.2511750959746661,
+    "cards": 6,
+    "lod1Cards": 3,
+    "silhouetteCoverage": [
+      0.863,
+      0.985,
+      0.774,
+      0.989
+    ],
+    "alphaTrim": {
+      "method": "vertex-tightening",
+      "paddingTexels": 4,
+      "alphaThreshold": 12,
+      "visibleTexels": 45823,
+      "movedVertices": 22,
+      "originalTriangles": 21,
+      "trimmedTriangles": 21,
+      "areaReduction": 0.0302
+    }
   },
   {
     "variant": "tall",
     "lod0": 28,
-    "lod1": 17,
-    "height": 0.4959582304400538
+    "lod1": 16,
+    "height": 0.4959582304400538,
+    "cards": 7,
+    "lod1Cards": 4,
+    "silhouetteCoverage": [
+      0.972,
+      0.967,
+      1,
+      0.991
+    ],
+    "alphaTrim": {
+      "method": "vertex-tightening",
+      "paddingTexels": 4,
+      "alphaThreshold": 12,
+      "visibleTexels": 87437,
+      "movedVertices": 15,
+      "originalTriangles": 28,
+      "trimmedTriangles": 28,
+      "areaReduction": 0.0297
+    }
   }
 ]

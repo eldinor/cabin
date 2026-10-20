@@ -16,8 +16,8 @@ trunk base rather than their display offsets. Runtime geometry is shared across
 chunks. Each bark/foliage component has its own native Lite thin-instance LOD pair.
 The default switch is 8 m with a 5 m per-instance threshold band; this spreads
 the switching distances and is not a crossfade. Chunks hide past 50 m from their
-padded edge, with 4 m hysteresis. LOD2 and billboard LOD3 are retained only in the
-original source for later passes. Slow wind bending has no flutter and fades
+padded edge, with 4 m hysteresis. LOD2 remains in the original source; authored
+billboard LOD3 is now used for distant trees as described below. Slow wind bending has no flutter and fades
 from 5 to 15 m; see WIND_NOTES.md.
 
 Bark renders opaque with back-face culling. Needles use double-sided alpha cutout
@@ -59,7 +59,7 @@ unchanged. Mipmaps, anisotropic filtering and specular AA remain active.
 Bark and foliage, in both LODs, share the same local bounds so their native LOD
 choices stay synchronized. Authored LOD1 preserves branch density better than
 LOD2; the existing distributed threshold band softens mass switching without
-screen-space dithering or extra crossfade draws. Two visual LODs are still used.
+screen-space dithering or extra crossfade draws. These remain the two near mesh LODs.
 The change costs approximately twice the far-tree triangles for large/medium
 firs, plus multisample colour/depth bandwidth. Future quality settings can offer
 LOD2 and single-sample rendering as a performance preset.
@@ -68,3 +68,65 @@ Material response remains PBR and follows the scene lights/environment; no
 daylight colour or baked sun shading is introduced. This supports a future
 time-of-day lighting controller. Next visual pass: coordinated sky, sun, ambient
 light and fog with time-of-day parameters.
+
+## Distant authored impostors (2026-10-18)
+
+The installation now adds a third visible stage using the pack's authored
+LOD3 impostors: 20 triangles per variant, four fixed side views and a top view.
+`npm run firs:impostors` extracts all nine into `public/trees/fir-impostors.glb`
+(1,905,852 bytes), with their original 512-square albedo atlases. The script
+transfers the same trunk-base pivot used by the near meshes across the source
+showroom offsets. Small authored card extensions below the root (up to 1.9 cm)
+remain so impostors sit naturally in the terrain. Source GLB is unchanged.
+
+The near LOD0/optimized LOD1 pair, placement, seed, density and static trunk
+capsules are preserved. Each variant's far band starts at
+`max(24, authoredHeight * 4.3, nativeLodDistance + nativeLodBand + 8)` metres
+from its root and spans 8 m. Thus small firs switch at 24–32 m, while the
+largest firs retain mesh silhouettes until about 40–48 m. Initial earlier
+large-tree switching was visually too conspicuous and was moved farther away.
+
+Near/mid meshes and impostors use complementary fixed 4 x 4 coverage masks
+within the far band. This is separate from Lite's native near-pair distributed
+switch. No animated noise or independent distant flutter is introduced.
+`src/fir-impostor-material.ts` selects the nearest authored side/top view and
+discards the other atlas views before texture shading. Impostors use lit,
+albedo-only opaque/cutout PBR with the existing MSAA coverage treatment. They
+follow time-of-day lighting/fog, with no normal/ORM maps, specular AA or wind.
+The limited four-view atlas can show a silhouette change when orbiting a tree;
+it is reserved for distance. They do not cast shadows or enter mesh blending.
+
+CPU bins are updated only when the camera moves or tree settings/placement
+change. Instance matrices upload only when membership changes, or on replant
+(including scale edits). Mesh instances beyond their far band are removed from
+both near draws, including their near shadow casters. Nine shared impostor draws
+replace them. Existing chunk draw-distance culling and hysteresis are retained;
+the impostors do not extend tree visibility farther. Tree colliders do not
+change during LOD switching. `FIR_IMPOSTORS_ENABLED` is a single benchmark flag.
+
+## Same-scene GPU comparison
+
+`node scripts/benchmark-fir-impostors.mjs` compares that flag on/off, preserving
+the exact same 52 fir placements, 52 colliders, maples, props, lighting and
+postprocesses. Wind disabled; fixed cameras; 1440 x 900; Intel gen-12lp.
+Two rounds reverse the mode order, with 90 frames sampled per view/mode/round
+(59–71 distinct GPU timestamp samples per run). Values below average the two
+run medians. They are GPU times, not a claim about general FPS.
+
+| View | Mesh baseline | Impostors | Change |
+| --- | ---: | ---: | ---: |
+| Yard | 71.87 ms | 72.44 ms | +0.8%; effectively unchanged |
+| Woodland | 75.62 ms | 68.44 ms | -9.5% |
+
+The woodland beauty task dropped from 62.78 to 55.28 ms. At the fixed views,
+26 (yard) and 38 (woodland) firs use impostors, including transition trees.
+This comparison includes reduced distant shadow-caster work, not just triangle
+replacement. The earlier, visually rejected switch had larger gains; those
+numbers are not reported as the final result. Raw timing samples and comparison
+screenshots: `artifacts/fir-impostor-benchmark/results.json` and adjacent PNGs.
+
+Validation: TypeScript; fir/maple placement and authored geometry tests;
+existing foliage stability / MSAA / resize / gizmo browser checks; and a focused
+WebGPU test for near/far restoration, cutout materials, absence of distant wind,
+unchanged trunk collision, live scale matrix uploads and visibility disabling.
+No app source edits occurred while benchmark sampling was running.

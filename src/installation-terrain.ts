@@ -13,8 +13,7 @@ function hill(x:number,z:number,cx:number,cz:number,rx:number,rz:number,height:n
 export function createInstallationTerrain(){
   const size=231,heights=new Float32Array(size*size),area=INSTALLATION_GROUND;
   let highest=0;
-  // Local hills separated by low woodland, rather than one elevated plateau
-  // surrounding the yard. The far western edge drops back down again.
+  // Local wooded hills inside the island; the yard and its apron stay flat.
   for(let row=0;row<size;row++)for(let col=0;col<size;col++){
     const x=area.minX+col/(size-1)*(area.maxX-area.minX),z=area.maxZ-row/(size-1)*(area.maxZ-area.minZ);
     const land=.25+.18*Math.sin(x/9)*Math.cos(z/11)
@@ -26,7 +25,7 @@ export function createInstallationTerrain(){
     const height=land*smoothstep(1,8,distance);
     heights[row*size+col]=height;highest=Math.max(highest,height);
   }
-  // Keep the requested eight-metre span, including the two-metre lake depth.
+  // Keep the requested eight-metre span, including the two-metre underwater depth.
   const scale=(INSTALLATION_WATER_LEVEL+6)/highest;
   for(let row=0;row<size;row++)for(let col=0;col<size;col++){
     const x=area.minX+col/(size-1)*(area.maxX-area.minX),z=area.maxZ-row/(size-1)*(area.maxZ-area.minZ);

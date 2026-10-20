@@ -1,0 +1,119 @@
+[
+  {
+    "mesh": "fir-0-lod1-foliage",
+    "cards": 416,
+    "retainedCards": 312,
+    "triangles": 4146,
+    "retainedTriangles": 3106,
+    "geometricSilhouetteCoverage": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "mesh": "fir-1-lod1-foliage",
+    "cards": 316,
+    "retainedCards": 237,
+    "triangles": 3146,
+    "retainedTriangles": 2356,
+    "geometricSilhouetteCoverage": [
+      0.9976,
+      0.996,
+      0.9984,
+      0.997
+    ]
+  },
+  {
+    "mesh": "fir-2-lod1-foliage",
+    "cards": 355,
+    "retainedCards": 267,
+    "triangles": 3536,
+    "retainedTriangles": 2656,
+    "geometricSilhouetteCoverage": [
+      0.9983,
+      1,
+      0.9992,
+      0.9961
+    ]
+  },
+  {
+    "mesh": "fir-3-lod1-foliage",
+    "cards": 262,
+    "retainedCards": 197,
+    "triangles": 2606,
+    "retainedTriangles": 1956,
+    "geometricSilhouetteCoverage": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "mesh": "fir-4-lod1-foliage",
+    "cards": 273,
+    "retainedCards": 205,
+    "triangles": 2716,
+    "retainedTriangles": 2036,
+    "geometricSilhouetteCoverage": [
+      0.9991,
+      0.9992,
+      1,
+      0.9991
+    ]
+  },
+  {
+    "mesh": "fir-5-lod1-foliage",
+    "cards": 337,
+    "retainedCards": 253,
+    "triangles": 3356,
+    "retainedTriangles": 2516,
+    "geometricSilhouetteCoverage": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "mesh": "fir-6-lod1-foliage",
+    "cards": 58,
+    "retainedCards": 44,
+    "triangles": 377,
+    "retainedTriangles": 349,
+    "geometricSilhouetteCoverage": [
+      0.9983,
+      0.9992,
+      0.9991,
+      1
+    ]
+  },
+  {
+    "mesh": "fir-7-lod1-foliage",
+    "cards": 58,
+    "retainedCards": 44,
+    "triangles": 368,
+    "retainedTriangles": 340,
+    "geometricSilhouetteCoverage": [
+      0.9991,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "mesh": "fir-8-lod1-foliage",
+    "cards": 61,
+    "retainedCards": 46,
+    "triangles": 330,
+    "retainedTriangles": 300,
+    "geometricSilhouetteCoverage": [
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+]

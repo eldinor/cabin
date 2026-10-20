@@ -73,16 +73,16 @@
     {
       "path": [
         [
-          -54,
-          -34
+          -48,
+          -25
         ],
         [
-          -53,
-          -44
+          -50,
+          -32
         ],
         [
-          -42,
-          -44
+          -40,
+          -38
         ]
       ],
       "radius": 3.4
@@ -90,16 +90,16 @@
     {
       "path": [
         [
-          -8,
-          15
+          -9,
+          10
         ],
         [
-          -1,
-          21
+          -5,
+          17
         ],
         [
-          1,
-          30
+          -10,
+          25
         ]
       ],
       "radius": 2.3
@@ -107,22 +107,22 @@
     {
       "path": [
         [
-          -42,
-          -59
+          -34,
+          -50
         ],
         [
-          -31,
-          -65
+          -26,
+          -54
         ],
         [
-          -24,
-          -57
+          -18,
+          -49
         ]
       ],
       "radius": 3.1
     }
   ],
-  "rockLayout": "Six larger separated curved outcrops, with a rock-free yard and one-metre apron",
+  "rockLayout": "Six larger separated curved outcrops clipped by the island coast, with a rock-free yard and one-metre apron",
   "materials": [
     "leafy_grass_2k",
     "forrest_ground_01_2k",
@@ -130,10 +130,10 @@
     "ganges_river_pebbles_2k"
   ],
   "lake": {
-    "side": "east",
+    "side": "all sides (island)",
     "waterLevelMetres": -0.8,
     "maximumDepthMetres": 2,
-    "shore": "Curved shore beside the yard; lake continues to east map edge"
+    "shore": "Irregular rounded island; original east coast beside the cabin; water surrounds all terrain borders"
   },
   "orientation": "top = north (+Z)",
   "mask": {

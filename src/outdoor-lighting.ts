@@ -19,7 +19,7 @@ export function createOutdoorLighting(scene:SceneContext,sun:DirectionalLight,am
   let pendingEnvironment:ProceduralSkyEnvironmentOptions|undefined,clockElapsed=0,envElapsed=0,meshCount=-1;
   const materials=new Map<PbrMaterialProps,number>();
   const lightDirection={x:-profile.sunDirection[0],y:-profile.sunDirection[1],z:-profile.sunDirection[2]};
-  let contacts:{intensity:number}|undefined;
+  let contacts:{intensity:number}|undefined,contactStrength=.2;
   async function refreshEnvironment(){
     envTimer=undefined;if(disposed||busy||!pendingEnvironment)return;
     const options=pendingEnvironment;pendingEnvironment=undefined;busy=true;
@@ -43,7 +43,7 @@ export function createOutdoorLighting(scene:SceneContext,sun:DirectionalLight,am
       if(isPbrMaterial(material)&&!materials.has(material))materials.set(material,material.environmentIntensity??1);}}
     for(const [material,base] of materials){const intensity=base*p.environmentIntensity;
       if(material.environmentIntensity!==intensity){material.environmentIntensity=intensity;markMaterialUboDirty(material);}}
-    if(contacts)contacts.intensity=.2*p.day;
+    if(contacts)contacts.intensity=contactStrength*p.day;
   }
   apply();
   onBeforeRender(scene,delta=>{
@@ -55,6 +55,8 @@ export function createOutdoorLighting(scene:SceneContext,sun:DirectionalLight,am
   onSceneDispose(scene,()=>{disposed=true;if(envTimer!==undefined)clearTimeout(envTimer);pendingEnvironment=undefined;materials.clear();});
   return {lightDirection,apply,get settings(){return settings;},get profile(){return profile;},get environmentStatus(){return error||((busy||pendingEnvironment)?'Updating environment light':'Environment light ready');},
     bindContacts(value:{intensity:number}){contacts=value;apply();},
+    get contactStrength(){return contactStrength;},
+    setContactStrength(value:number){contactStrength=value;if(contacts)contacts.intensity=value*profile.day;},
     update(next:LightingSettings){if(!validLighting(next))throw new Error('Invalid lighting settings');settings={...next};apply();queueEnvironment();}};
 }
 export type OutdoorLightingControl=ReturnType<typeof createOutdoorLighting>;

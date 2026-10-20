@@ -1,0 +1,42 @@
+[
+  {
+    "variant": 0,
+    "name": "Bush_big_005",
+    "height": 1.6173491948965477,
+    "radius": 0.8920033284832883,
+    "hasBark": true,
+    "lod0": 1806,
+    "lod2": 297,
+    "lod3": 16
+  },
+  {
+    "variant": 1,
+    "name": "Bush_medium_002",
+    "height": 1.1070483504988642,
+    "radius": 0.3729716346585006,
+    "hasBark": true,
+    "lod0": 354,
+    "lod2": 90,
+    "lod3": 16
+  },
+  {
+    "variant": 2,
+    "name": "Bush_medium_004",
+    "height": 0.9198312482580565,
+    "radius": 0.4606849388306422,
+    "hasBark": true,
+    "lod0": 420,
+    "lod2": 99,
+    "lod3": 16
+  },
+  {
+    "variant": 3,
+    "name": "Bush_small_004",
+    "height": 0.5373901178692032,
+    "radius": 0.38123147482065073,
+    "hasBark": false,
+    "lod0": 150,
+    "lod2": 45,
+    "lod3": 16
+  }
+]

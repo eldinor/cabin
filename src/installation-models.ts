@@ -18,6 +18,36 @@ export const LOG_PILE:StoredModel={
 
 export const WHEELBARROW:StoredModel={
   id:'a814ad93-f9ac-47fd-8309-f55692a4878a',filename:'rusty_wheelbarrow.glb',source:'glb/rusty_wheelbarrow.glb',
-  position:[-14.916410477039044,.5013484003191601,-5.161755196844059],
-  rotation:[90,0,0],scale:[1,1,1],pivot:'bottom-center',layoutRevision:'cabin-back-5m',
+  position:[-14.761870384216309,.016450054943561554,-5.924418304215752],
+  rotation:[180,-90,180],scale:[1.1,1.1,1.1],pivot:'bottom-center',layoutRevision:'cabin-back-5m',placementRevision:'wheelbarrow-position-v3',
+};
+
+export const OLD_WELL:StoredModel={
+  id:'3c4a72ac-84ba-4eea-b04d-2fddeaf54de7',filename:'old_well_from_soviet_village.glb',source:'glb/old_well_from_soviet_village.glb',
+  position:[-2.427403382612189,-.14655301025775616,-3.969437989997363],
+  rotation:[0,0,0],scale:[1,1,1],pivot:'bottom-center',layoutRevision:'cabin-back-5m',
+};
+
+export const WOODEN_PALLET:StoredModel={
+  id:'caf7f8fe-d334-4829-99af-d92d0c1e760e',filename:'wooden_pallet_low-poly.glb',source:'glb/wooden_pallet_low-poly.glb',
+  position:[-14.77554908747339,.09426493905143817,-5.280512861156399],
+  rotation:[0,0,0],scale:[1,1,1],pivot:'bottom-center',layoutRevision:'cabin-back-5m',
+};
+
+export const FIRE_PIT:StoredModel={
+  id:'76b2bce5-418d-463e-b120-6f1b476189e7',filename:'fire_pit_game_ready__2k_pbr.glb',source:'glb/fire_pit_game_ready__2k_pbr.glb',
+  position:[-2.5260473704382456,-.015,-9.47460277577815],
+  rotation:[0,90,0],scale:[1,1,1],pivot:'bottom-center',layoutRevision:'cabin-back-7m',placementRevision:'fire-pit-no-pot-v1',
+};
+
+export const OUTDOOR_BENCH:StoredModel={
+  id:'67d96f94-0317-4f03-999f-b9f77aeef882',filename:'old_outdoor_bench-opt.glb',source:'glb/old_outdoor_bench-opt.glb',
+  position:[-9.340974348367464,.029999999329447746,-12.94959545135498],
+  rotation:[0,0,0],scale:[3,3,3],pivot:'bottom-center',layoutRevision:'cabin-back-7m',placementRevision:'outdoor-bench-position-v2',
+};
+
+export const WOODEN_BENCH_CHAIR:StoredModel={
+  id:'world-wooden-bench-chair',filename:'wooden_bench_wooden_chair-_15mb.glb',source:'glb/wooden_bench_wooden_chair-_15mb.glb',
+  position:[-2.212478974293214,.03,-12.198005101055198],
+  rotation:[0,90,0],scale:[1,1,1],pivot:'bottom-center',layoutRevision:'cabin-back-7m',
 };

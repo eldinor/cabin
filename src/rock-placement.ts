@@ -2,7 +2,7 @@ import {createInstallationBiomes} from './installation-biomes';
 import {INSTALLATION_GROUND} from './installation-terrain';
 import {distanceOutsideYard} from './installation-rock-regions';
 
-export const ROCK_PLACEMENT_REVISION='separated-rock-regions-v2';
+export const ROCK_PLACEMENT_REVISION='island-coasts-v1';
 export function installationRockPlacements(){
   const map=createInstallationBiomes(),area=INSTALLATION_GROUND,candidates:Array<{x:number;z:number;weight:number}>=[];
   const weight=(col:number,row:number)=>map.mask[(row*map.size+col)*4+2]/255;

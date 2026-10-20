@@ -16,7 +16,7 @@ export function createOutdoorColorGrade(engine:EngineContext,scene:SceneContext,
       }`,
     fragmentWGSL:`@group(0)@binding(0)var sourceSampler:sampler;
       @group(0)@binding(1)var source:texture_2d<f32>;
-      struct Grade{saturation:f32,strength:f32,pad:vec2f};@group(0)@binding(2)var<uniform>grade:Grade;
+      struct Grade{saturation:f32,strength:f32,shadowTint:f32,highlightTint:f32};@group(0)@binding(2)var<uniform>grade:Grade;
       @fragment fn effectFragment(@location(0)uv:vec2f)->@location(0)vec4f{
         let original=textureSample(source,sourceSampler,uv);
         let linear=pow(max(original.rgb,vec3f(0)),vec3f(2.2));
@@ -24,15 +24,17 @@ export function createOutdoorColorGrade(engine:EngineContext,scene:SceneContext,
         var graded=mix(vec3f(luma),linear,grade.saturation);
         let shadows=1.0-smoothstep(.035,.3,luma);let highlights=smoothstep(.3,.8,luma);
         // Gentle cool shadow tint and warm highlights, with a small shadow lift.
-        graded+=vec3f(-.002,.001,.006)*shadows+vec3f(.006,.003,-.002)*highlights;
+        graded+=vec3f(-.002,.001,.006)*shadows*grade.shadowTint+vec3f(.006,.003,-.002)*highlights*grade.highlightTint;
         graded=max(graded,vec3f(0));
         let display=pow(clamp(mix(linear,graded,grade.strength),vec3f(0),vec3f(1)),vec3f(1.0/2.2));
         return vec4f(display,original.a);
       }`});
   setEffectTexture(effect,'source',source.texture);
-  setEffectUniforms(effect,new Float32Array([OUTDOOR_GRADE.saturation,OUTDOOR_GRADE.strength,0,0]));
+  const settings={...OUTDOOR_GRADE,shadowTint:1,highlightTint:1};
+  function update(){setEffectUniforms(effect,new Float32Array([settings.saturation,settings.strength,settings.shadowTint,settings.highlightTint]));}
+  update();
   const stopResize=onRenderTargetTextureResize(source,()=>setEffectTexture(effect,'source',source.texture));
   onSceneDispose(scene,()=>{stopResize();disposeEffectWrapper(effect);});
   const task=createEffectRenderTask({name:'outdoor-color-grade',effect,target:output},engine,scene);
-  return {task,output,effect};
+  return {task,output,effect,settings,update};
 }

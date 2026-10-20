@@ -1,6 +1,11 @@
 import fs from 'node:fs';
+import {coverageLod} from './grass-coverage-lod.mjs';
+import {trimGrassAlpha} from './trim-grass-alpha.mjs';
+import {PNG} from 'pngjs';
 
 const flowers=process.argv.includes('--dandelions');
+const benchmarkBaseline=process.argv.includes('--benchmark-baseline');
+const outputDir=process.argv.find(arg=>arg.startsWith('--out='))?.slice(6)??'public/grass';
 const input=fs.readFileSync(`public/glb/${flowers?'undergrowth_pack_lowpoly_game-ready':'grass_pack_lowpoly_game-ready'}.glb`),length=input.readUInt32LE(12);
 const json=JSON.parse(input.subarray(20,20+length)),bin=input.subarray(28+length);
 const sizes={SCALAR:1,VEC2:2,VEC3:3,VEC4:4},identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
@@ -38,16 +43,30 @@ for(const [meshId,label]of flowers?[0,1,2,3,4].map(i=>[i,`dandelion-${i+1}`]):[[
   const primitive=json.meshes[meshId].primitives[0],world=worlds.get(meshId),attributes={};
   const positions=read(primitive.attributes.POSITION).map(([x,y,z])=>[world[0]*x+world[4]*y+world[8]*z+world[12],world[1]*x+world[5]*y+world[9]*z+world[13],world[2]*x+world[6]*y+world[10]*z+world[14]]);
   const min=[0,1,2].map(c=>Math.min(...positions.map(p=>p[c]))),max=[0,1,2].map(c=>Math.max(...positions.map(p=>p[c]))),pivot=[(min[0]+max[0])/2,min[1],(min[2]+max[2])/2];positions.forEach(p=>p.forEach((v,c)=>p[c]=v-pivot[c]));
+  let arrays={},full=read(primitive.indices).flat(),trim;
   for(const [key,id]of Object.entries(primitive.attributes)){
     const values=key==='POSITION'?positions:read(id).map(row=>{if(key!=='NORMAL'&&key!=='TANGENT')return row;const [x,y,z,...rest]=row,v=[world[0]*x+world[4]*y+world[8]*z,world[1]*x+world[5]*y+world[9]*z,world[2]*x+world[6]*y+world[10]*z],len=Math.hypot(...v);return [...v.map(c=>c/len),...rest];});
-    attributes[key]=append(values,json.accessors[id].type);if(key==='POSITION'){json.accessors[attributes[key]].min=min.map((v,c)=>v-pivot[c]);json.accessors[attributes[key]].max=max.map((v,c)=>v-pivot[c]);}}
-  const full=read(primitive.indices).flat(),low=simplify(positions,full,read(primitive.attributes.TEXCOORD_0));
+    arrays[key]=values;}
+  if(!flowers&&!benchmarkBaseline){
+    const texture=json.textures[json.materials[primitive.material].pbrMetallicRoughness.baseColorTexture.index],image=json.images[texture.source],v=json.bufferViews[image.bufferView];
+    const alpha=PNG.sync.read(bin.subarray(v.byteOffset??0,(v.byteOffset??0)+v.byteLength));
+    const heights=positions.map(p=>p[1]),bottom=Math.min(...heights),top=Math.max(...heights);
+    const protectedVertices=heights.flatMap((h,i)=>Math.abs(h-bottom)<1e-6||Math.abs(h-top)<1e-6?[i]:[]);
+    const result=trimGrassAlpha(arrays,full,alpha,{protectedVertices});arrays=result.attributes;full=result.indices;trim=result.report;
+  }
+  for(const [key,values] of Object.entries(arrays)){
+    attributes[key]=append(values,json.accessors[primitive.attributes[key]].type);
+    if(key==='POSITION'){json.accessors[attributes[key]].min=[0,1,2].map(c=>Math.min(...values.map(p=>p[c])));json.accessors[attributes[key]].max=[0,1,2].map(c=>Math.max(...values.map(p=>p[c])));}
+  }
+  const coverage=flowers||benchmarkBaseline?undefined:coverageLod(arrays.POSITION,full);
+  const low=coverage?coverage.indices:simplify(positions,full,read(primitive.attributes.TEXCOORD_0));
   for(const [lod,indices]of [full,low].entries()){const name=`grass-${label}-lod${lod}`;nodes.push({name,mesh:meshes.length});meshes.push({name,primitives:[{attributes,indices:append(indices.map(i=>[i]),'SCALAR',5123),material:primitive.material,mode:4}]});}
-  report.push({variant:label,lod0:full.length/3,lod1:low.length/3,height:max[1]-min[1]});
+  report.push({variant:label,lod0:full.length/3,lod1:low.length/3,height:max[1]-min[1],
+    ...(coverage?{cards:coverage.cards,lod1Cards:coverage.retainedCards,silhouetteCoverage:coverage.silhouetteCoverage,alphaTrim:trim}:{} )});
 }
 json.meshes=meshes;json.nodes=nodes;json.scenes=[{nodes:nodes.map((_,i)=>i)}];json.scene=0;
 json.materials=json.materials.slice(0,flowers?1:2).map(m=>({...m,alphaMode:'MASK',alphaCutoff:.45,doubleSided:true}));json.textures=json.textures.slice(0,flowers?3:6);json.images=json.images.slice(0,flowers?3:6);json.buffers[0].byteLength=offset;
 const encoded=Buffer.from(JSON.stringify(json)),text=Buffer.alloc(Math.ceil(encoded.length/4)*4,32);encoded.copy(text);
 const header=Buffer.alloc(20);header.writeUInt32LE(0x46546c67);header.writeUInt32LE(2,4);header.writeUInt32LE(28+text.length+offset,8);header.writeUInt32LE(text.length,12);header.writeUInt32LE(0x4e4f534a,16);
 const binHeader=Buffer.alloc(8);binHeader.writeUInt32LE(offset);binHeader.writeUInt32LE(0x004e4942,4);
-fs.mkdirSync('public/grass',{recursive:true});fs.writeFileSync(`public/grass/${flowers?'dandelion':'grass'}-lods.glb`,Buffer.concat([header,text,binHeader,...chunks]));fs.writeFileSync(`public/grass/${flowers?'dandelion-':''}lods.json`,JSON.stringify(report,null,2));console.log(report);
+fs.mkdirSync(outputDir,{recursive:true});fs.writeFileSync(`${outputDir}/${flowers?'dandelion':'grass'}-lods.glb`,Buffer.concat([header,text,binHeader,...chunks]));fs.writeFileSync(`${outputDir}/${flowers?'dandelion-':''}lods.json`,JSON.stringify(report,null,2));console.log(report);

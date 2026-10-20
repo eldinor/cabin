@@ -1,0 +1,42 @@
+[
+  {
+    "variant": 0,
+    "name": "Acer_large_3",
+    "height": 18.43750048503025,
+    "crownRadius": 9.532069142395327,
+    "trunkRadius": 0.39803615799380043,
+    "lod0": 12987,
+    "lod2": 2825,
+    "lod3": 36
+  },
+  {
+    "variant": 1,
+    "name": "Acer_medium_3",
+    "height": 10.289794422928322,
+    "crownRadius": 4.675984846198684,
+    "trunkRadius": 0.18189761658802941,
+    "lod0": 4750,
+    "lod2": 1052,
+    "lod3": 36
+  },
+  {
+    "variant": 2,
+    "name": "Acer_small_1",
+    "height": 6.93994984839257,
+    "crownRadius": 3.273009781023972,
+    "trunkRadius": 0.10315404212788809,
+    "lod0": 2805,
+    "lod2": 407,
+    "lod3": 36
+  },
+  {
+    "variant": 3,
+    "name": "Acer_Sapling_2",
+    "height": 3.3420775982472763,
+    "crownRadius": 1.930721974813225,
+    "trunkRadius": 0.05442814997896577,
+    "lod0": 465,
+    "lod2": 157,
+    "lod3": 36
+  }
+]

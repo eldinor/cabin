@@ -5,7 +5,8 @@ import {GRASS_DEFAULTS,type GrassSettings} from './vegetation-settings';
 
 export const GRASS_CHUNK_SIZE=8,GRASS_LOD_DISTANCE=12,GRASS_DRAW_DISTANCE=35;
 export interface GrassExclusion{minX:number;maxX:number;minZ:number;maxZ:number}
-export function createGrassPlacement(terrain:TerrainData,exclusions:GrassExclusion[],settings:GrassSettings=GRASS_DEFAULTS){
+export interface LushGrassArea{x:number;z:number;radius:number}
+export function createGrassPlacement(terrain:TerrainData,exclusions:GrassExclusion[],settings:GrassSettings=GRASS_DEFAULTS,lushAreas:readonly LushGrassArea[]=[]){
   const biome=createInstallationBiomes(),area=INSTALLATION_GROUND;
   let seed=settings.seed;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   const spacing=Math.sqrt(1/20),weights=[settings.fresh,settings.aged,settings.dry,settings.tall],total=weights.reduce((a,b)=>a+b,0);
@@ -19,8 +20,9 @@ export function createGrassPlacement(terrain:TerrainData,exclusions:GrassExclusi
       if(exclusions.some(b=>x>b.minX&&x<b.maxX&&z>b.minZ&&z<b.maxZ))continue;
       const col=Math.round((x-area.minX)/(area.maxX-area.minX)*(biome.size-1)),row=Math.round((area.maxZ-z)/(area.maxZ-area.minZ)*(biome.size-1)),i=(row*biome.size+col)*4;
       const rock=biome.mask[i+2]/255,grass=biome.mask[i+3]/255*(1-rock),forest=biome.mask[i+1]/255;
+      const lush=lushAreas.reduce((weight,area)=>Math.max(weight,Math.max(0,1-((x-area.x)**2+(z-area.z)**2)/area.radius**2)**2),0)*(1-rock);
       const patch=1-settings.patchiness+settings.patchiness*Math.sin(x*.8+Math.sin(z*.6));
-      if(roll<=settings.density/20*(grass*.9+forest*.9*settings.forestDensity)*Math.max(0,patch)){
+      if(roll<=settings.density/20*Math.max(grass*.9+forest*.9*settings.forestDensity,lush*.95)*Math.max(0,patch,lush*.85)){
         let variant=0,cumulative=weights[0];while(variant<3&&variation*total>=cumulative)cumulative+=weights[++variant];
         tufts.push({x,y:sampleHeight(terrain,x,z)-.025,z,yaw,scale,variant});
       }
@@ -33,7 +35,7 @@ export function createGrassPlacement(terrain:TerrainData,exclusions:GrassExclusi
       // Independent hash keeps existing grass and flowers stable when tuning clover.
       const cloverNoise=Math.sin((cx+dx)*269.5+(cz+dz)*183.3+settings.seed)*43758.5453,cloverRoll=cloverNoise-Math.floor(cloverNoise);
       const cloverPatch=.25+.75*(.5+.5*Math.sin(x*.65+Math.cos(z*.53)));
-      if(cloverRoll<settings.cloverDensity/20*(grass*.9+forest*.25)*(1-rock)*cloverPatch){
+      if(cloverRoll<settings.cloverDensity/20*(grass*.9+forest*.25)*(1-rock)*cloverPatch*(1+lush)){
         const cloverScale=settings.cloverScale*(.85+variation*.3),radius=.22*cloverScale;
         const nx=(sampleHeight(terrain,x-radius,z)-sampleHeight(terrain,x+radius,z))/(2*radius);
         const nz=(sampleHeight(terrain,x,z-radius)-sampleHeight(terrain,x,z+radius))/(2*radius),length=Math.hypot(nx,1,nz);

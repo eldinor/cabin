@@ -1,4 +1,5 @@
 import {createLightingPanel} from './lighting-panel';
+import {createPostProcessPanel} from './postprocess-panel';
 import {createWind} from './wind';
 import {createWindPanel} from './wind-panel';
 import './style.css';
@@ -19,6 +20,10 @@ import {addInstallationWater,INSTALLATION_WATER_LEVEL} from './installation-lake
 import { createForestGroundMaterial } from './forest-ground-material';
 import { createParallaxPanel } from './parallax-panel';
 import { addInstallationDecals } from './mesh-decals';
+import {addInstallationTrunks} from './trunks';
+
+// Keep the prepared variants available, without loading or colliding them for now.
+const INSTALLATION_TRUNKS_ENABLED=false;
 import { addForestRocks } from './forest-rocks';
 import { addInstallationGrass,grassExclusions } from './grass';
 import { createGrassPanel } from './grass-panel';
@@ -27,8 +32,12 @@ import {createTreePanel} from './tree-panel';
 import {addInstallationBushes} from './bushes';
 import {createBushPanel} from './bush-panel';
 import {addStaticModel} from './static-model';
-import {OLD_WOODEN_SHED,LOG_PILE,WHEELBARROW,INSTALLATION_HEIGHT_FIXES} from './installation-models';
+import {OLD_WOODEN_SHED,LOG_PILE,WHEELBARROW,OLD_WELL,WOODEN_PALLET,FIRE_PIT,OUTDOOR_BENCH,WOODEN_BENCH_CHAIR,INSTALLATION_HEIGHT_FIXES} from './installation-models';
 import { doorAimDistance } from './door-interaction';
+import {createBonfireInteraction} from './bonfire-interaction';
+import {createBonfireEffect} from './bonfire-effect';
+import {addInstallationMaples} from './maples';
+import {addInstallationGreenBushes} from './green-bushes';
 import { StepCameraSmoothing } from './step-camera';
 import {addOutdoorAtmosphere,addOutdoorPipeline} from './atmosphere';
 
@@ -54,6 +63,7 @@ app.innerHTML=`<header class="topbar">
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const events=new AbortController(),options={signal:events.signal},keys=new Set<string>();
 let active=false,placement=false,ready=false,dragging=false,jump=false,yaw=Math.PI,pitch=-.25,lastX=0,lastY=0;
+let crouchToggled=false;
 let closePlacement:(()=>void)|undefined,reset:(()=>void)|undefined,dispose:(()=>void)|undefined;
 function pause(){active=false;keys.clear();jump=false;dragging=false;if(ready)el('enter-label').textContent='Walk';if(document.pointerLockElement===canvas)document.exitPointerLock();}
 async function walk(){if(!ready)return;closePlacement?.();active=true;el('enter-label').textContent='Pause';
@@ -69,6 +79,7 @@ window.addEventListener('keydown',event=>{
   if(event.target instanceof Element&&event.target.closest('input,select,textarea'))return;
   if(event.code==='KeyR'&&!placement&&!event.repeat){reset?.();return;}
   if(!active&&!placement)return;
+  if(event.code==='KeyC'){event.preventDefault();if(active&&!placement&&!event.repeat)crouchToggled=!crouchToggled;return;}
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ControlLeft','ControlRight'].includes(event.code))event.preventDefault();
   if(event.code==='Space'&&!event.repeat)jump=true;keys.add(event.code);
 },options);
@@ -117,7 +128,7 @@ async function boot(){
     [-8,INSTALLATION_GROUND.minZ-.25,width+1,.5],[-8,INSTALLATION_GROUND.maxZ+.25,width+1,.5],
   ]){const node=createTransformNode('test-ground-edge',x,7,z),body=createPhysicsBody(world,node,PhysicsMotionType.STATIC);
     setPhysicsBodyShape(world,body,createPhysicsShape(world,{type:PhysicsShapeType.BOX,parameters:{extents:{x:w,y:26,z:d}}}));}
-  const cabin=await addCabin(engine,scene,world,terrain,{x:-8,z:-13});
+  const cabin=await addCabin(engine,scene,world,terrain,{x:-8,z:-15});
   const dimensions=(cabin.placement.metadata as {dimensionsMetres:{width:number;depth:number}}).dimensionsMetres;
   el('cabin-size').textContent=`${dimensions.width.toFixed(1)} × ${dimensions.depth.toFixed(1)} m`;
   const character=new LiteCharacterController(world,{x:-5.76,y:1.1,z:-3},{standingHeight:1.65,radius:.25,jumpSpeed:8.5,walkSpeed:3,sprintSpeed:5.5});
@@ -128,29 +139,48 @@ async function boot(){
   character.events.on('snappedDown',({distance})=>smoothing.correct(-distance+character.config.stepSkin));
   character.events.on('jumped',()=>smoothing.reset());
   const editor=createModelEditor(engine,scene,world,terrain,camera,pause,enabled=>{pause();placement=enabled;app.classList.toggle('placement-mode',enabled);},events.signal,
-    {storage:'cabin-installation-placements',exportName:'installation-model-placements.json',layoutRevision:'cabin-back-5m',legacyCabinOffset:[0,0,-5],legacyModelHeights:INSTALLATION_HEIGHT_FIXES});
+    {storage:'cabin-installation-placements',exportName:'installation-model-placements.json',layoutRevision:'cabin-back-7m',legacyCabinOffset:[0,0,-7],legacyCabinOffsets:{'cabin-back-5m':[0,0,-2],'cabin-back-10m':[0,0,3]},legacyModelHeights:INSTALLATION_HEIGHT_FIXES});
   let decals:Awaited<ReturnType<typeof addInstallationDecals>>|undefined;
   let grass:Awaited<ReturnType<typeof addInstallationGrass>>|undefined;
   let trees:Awaited<ReturnType<typeof addInstallationTrees>>|undefined;
   let bushes:Awaited<ReturnType<typeof addInstallationBushes>>|undefined;
-  closePlacement=editor.close;editor.registerBuiltin('world-cabin','Cabin',CABIN_FILE,cabin.placement,()=>{cabin.refreshCollision();decals?.refresh();grass?.refresh();trees?.refresh();bushes?.refresh();});
+  let trunks:Awaited<ReturnType<typeof addInstallationTrunks>>|undefined;
+  closePlacement=editor.close;editor.registerBuiltin('world-cabin','Cabin',CABIN_FILE,cabin.placement,()=>{cabin.refreshCollision();decals?.refresh();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();});
   const rocks=await addForestRocks(engine,scene,world,terrain);
-  rocks.forEach(rock=>editor.registerBuiltin(rock.id,rock.label,rock.source,rock.root,()=>{rock.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();}));
+  rocks.forEach(rock=>editor.registerBuiltin(rock.id,rock.label,rock.source,rock.root,()=>{rock.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();}));
   const oldShed=await addStaticModel(engine,scene,world,OLD_WOODEN_SHED);
-  editor.registerBuiltin(OLD_WOODEN_SHED.id,OLD_WOODEN_SHED.filename,OLD_WOODEN_SHED.source!,oldShed.root,()=>{oldShed.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();},'bottom-center');
+  editor.registerBuiltin(OLD_WOODEN_SHED.id,OLD_WOODEN_SHED.filename,OLD_WOODEN_SHED.source!,oldShed.root,()=>{oldShed.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();},'bottom-center');
   const logPile=await addStaticModel(engine,scene,world,LOG_PILE);
-  editor.registerBuiltin(LOG_PILE.id,LOG_PILE.filename,LOG_PILE.source!,logPile.root,()=>{logPile.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();},'bottom-center');
+  editor.registerBuiltin(LOG_PILE.id,LOG_PILE.filename,LOG_PILE.source!,logPile.root,()=>{logPile.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();},'bottom-center');
   const wheelbarrow=await addStaticModel(engine,scene,world,WHEELBARROW);
-  editor.registerBuiltin(WHEELBARROW.id,WHEELBARROW.filename,WHEELBARROW.source!,wheelbarrow.root,()=>{wheelbarrow.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();},'bottom-center');
+  editor.registerBuiltin(WHEELBARROW.id,WHEELBARROW.filename,WHEELBARROW.source!,wheelbarrow.root,()=>{wheelbarrow.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();},'bottom-center');
+  const well=await addStaticModel(engine,scene,world,OLD_WELL);
+  editor.registerBuiltin(OLD_WELL.id,OLD_WELL.filename,OLD_WELL.source!,well.root,()=>{well.refreshCollision();decals?.refresh();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();},'bottom-center');
+  const pallet=await addStaticModel(engine,scene,world,WOODEN_PALLET,[0,4,-3,6]);
+  editor.registerBuiltin(WOODEN_PALLET.id,WOODEN_PALLET.filename,WOODEN_PALLET.source!,pallet.root,()=>{pallet.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();},'bottom-center');
+  const bonfire=await addStaticModel(engine,scene,world,FIRE_PIT);
+  const bonfireGlow=createBonfireInteraction(bonfire.root);
+  const bonfireEffect=createBonfireEffect(engine,scene,bonfire.root,terrain,wind.state);
+  editor.registerBuiltin(FIRE_PIT.id,FIRE_PIT.filename,FIRE_PIT.source!,bonfire.root,()=>{bonfire.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();},'bottom-center');
+  const bench=await addStaticModel(engine,scene,world,OUTDOOR_BENCH);
+  editor.registerBuiltin(OUTDOOR_BENCH.id,OUTDOOR_BENCH.filename,OUTDOOR_BENCH.source!,bench.root,()=>{bench.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();},'bottom-center');
+  const benchChair=await addStaticModel(engine,scene,world,WOODEN_BENCH_CHAIR);
+  editor.registerBuiltin(WOODEN_BENCH_CHAIR.id,WOODEN_BENCH_CHAIR.filename,WOODEN_BENCH_CHAIR.source!,benchChair.root,()=>{benchChair.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();},'bottom-center');
   await editor.restore();
-  decals=await addInstallationDecals(engine,scene,terrain,cabin.placement,cabin.door.closedPlane);
-  grass=await addInstallationGrass(engine,scene,terrain,()=>grassExclusions(cabin.placement,[...rocks.map(rock=>rock.root),oldShed.root,logPile.root,wheelbarrow.root],cabin.door.closedPlane()),wind);
+  decals=await addInstallationDecals(engine,scene,terrain,cabin.placement,cabin.door.closedPlane,well.root);
+  const vegetationExclusions=()=>[...grassExclusions(cabin.placement,[...rocks.map(rock=>rock.root),oldShed.root,logPile.root,wheelbarrow.root,well.root,pallet.root,bonfire.root,bench.root,benchChair.root],cabin.door.closedPlane()),...decals!.exclusions];
+  grass=await addInstallationGrass(engine,scene,terrain,vegetationExclusions,wind,()=>{
+    const m=well.root.worldMatrix;return [{x:m[12],z:m[14],radius:3.6}];
+  });
   createParallaxPanel(groundMaterial.terrainParallax,['forest','grass','rocky','pebbles'],pause,events.signal,'installation-terrain-parallax');
   createGrassPanel(grass,()=>{pause();closePlacement?.();},events.signal);
-  trees=await addInstallationTrees(engine,scene,world,terrain,()=>grassExclusions(cabin.placement,[...rocks.map(rock=>rock.root),oldShed.root,logPile.root,wheelbarrow.root],cabin.door.closedPlane()),wind);
+  trees=await addInstallationTrees(engine,scene,world,terrain,vegetationExclusions,wind);
+  const maples=await addInstallationMaples(engine,scene,world,terrain,vegetationExclusions,trees,wind);
   createTreePanel(trees,()=>{pause();closePlacement?.();},events.signal);
-  bushes=await addInstallationBushes(engine,scene,terrain,()=>grassExclusions(cabin.placement,[...rocks.map(rock=>rock.root),oldShed.root,logPile.root,wheelbarrow.root],cabin.door.closedPlane()),wind);
-  createBushPanel(bushes,()=>{pause();closePlacement?.();},events.signal);
+  bushes=await addInstallationBushes(engine,scene,terrain,vegetationExclusions,wind);
+  const greenBushes=await addInstallationGreenBushes(engine,scene,terrain,vegetationExclusions,bushes,trees,()=>[...trees!.placements,...maples.placements],wind);
+  createBushPanel(bushes,()=>{pause();closePlacement?.();},events.signal,greenBushes);
+  if(INSTALLATION_TRUNKS_ENABLED)trunks=await addInstallationTrunks(engine,scene,world,terrain,vegetationExclusions);
   createWindPanel(wind,()=>{pause();closePlacement?.();},events.signal);
   createLightingPanel(atmosphere.lighting,()=>{pause();closePlacement?.();},events.signal);
   reset=()=>{keys.clear();jump=false;smoothing.reset();yaw=Math.PI;pitch=placement?-.30:-.25;
@@ -161,17 +191,29 @@ async function boot(){
     const distance=doorAimDistance(cabin.door.plane(),camera.position,forward);if(distance===null)return false;
     const hit=physicsRaycast(world,camera.position,{x:camera.position.x+forward.x*distance,y:camera.position.y+forward.y*distance,z:camera.position.z+forward.z*distance});
     return !hit.hasHit||hit.hitDistance>=distance-.12;}
-  window.addEventListener('keydown',event=>{if(event.code==='KeyE'&&!event.repeat&&doorTarget()){event.preventDefault();cabin.door.toggle();}},options);
+  function bonfireTarget(){
+    if(!active)return false;
+    const forward={x:Math.sin(yaw)*Math.cos(pitch),y:Math.sin(pitch),z:Math.cos(yaw)*Math.cos(pitch)};
+    const hit=physicsRaycast(world,camera.position,{x:camera.position.x+forward.x*2.5,y:camera.position.y+forward.y*2.5,z:camera.position.z+forward.z*2.5});
+    return hit.hasHit&&hit.body===bonfire.body;
+  }
+  window.addEventListener('keydown',event=>{
+    if(event.code!=='KeyE'||event.repeat||event.target instanceof Element&&event.target.closest('input,select,textarea'))return;
+    if(bonfireTarget()){event.preventDefault();bonfireGlow.toggle();}
+    else if(doorTarget()){event.preventDefault();cabin.door.toggle();}
+  },options);
   onPhysicsAfterStep(world,dt=>{cabin.door.update(dt);
     const previous=snapshot;smoothing.beginStep();
     const forward=active?Number(keys.has('KeyW'))-Number(keys.has('KeyS')):0,strafe=active?Number(keys.has('KeyD'))-Number(keys.has('KeyA')):0;
     snapshot=character.step(dt,{move:{x:Math.sin(yaw)*forward+Math.cos(yaw)*strafe,y:0,z:Math.cos(yaw)*forward-Math.sin(yaw)*strafe},
-      sprint:active&&(keys.has('ShiftLeft')||keys.has('ShiftRight')),crouch:active&&(keys.has('KeyC')||keys.has('ControlLeft')||keys.has('ControlRight')),jumpPressed:active&&jump});jump=false;yaw+=snapshot.supportYawDelta;
+      sprint:active&&(keys.has('ShiftLeft')||keys.has('ShiftRight')),crouch:crouchToggled,jumpPressed:active&&jump});jump=false;yaw+=snapshot.supportYawDelta;
     smoothing.finishStep(snapshot.position.y-previous.position.y,snapshot.velocity.y*dt,previous.grounded||snapshot.grounded);
     if(snapshot.position.y<-10)reset?.();
   });
   let eye=.65;
   onBeforeRender(scene,delta=>{const dt=Math.min(delta/1000,.1);
+    bonfireGlow.update(dt);
+    bonfireEffect.update(dt,bonfireGlow.intensity);
     if(active||placement){yaw+=(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')))*dt*1.5;pitch=clamp(pitch+(Number(keys.has('ArrowUp'))-Number(keys.has('ArrowDown')))*dt,-1.45,1.45);}
     if(placement){const forward=Number(keys.has('KeyW'))-Number(keys.has('KeyS')),strafe=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
       const length=Math.max(1,Math.hypot(forward,strafe)),speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?10:5)*dt;
@@ -179,14 +221,21 @@ async function boot(){
         camera.position.y+(Number(keys.has('KeyE'))-Number(keys.has('KeyQ')))*speed,camera.position.z+(Math.cos(yaw)*forward-Math.sin(yaw)*strafe)/length*speed);
     }else{eye+=((snapshot.stance==='crouching'?.35:.65)-eye)*(1-Math.exp(-18*dt));camera.position.set(snapshot.position.x,snapshot.position.y+eye+smoothing.update(dt),snapshot.position.z);}
     camera.target.set(camera.position.x+Math.sin(yaw)*Math.cos(pitch),camera.position.y+Math.sin(pitch),camera.position.z+Math.cos(yaw)*Math.cos(pitch));
-    el('door-prompt').hidden=!doorTarget();el('door-prompt').dataset.state=cabin.door.open?'open':'closed';
+    const fireTarget=bonfireTarget(),doorAimed=!fireTarget&&doorTarget();
+    el('door-prompt').hidden=!fireTarget&&!doorAimed;
+    el('door-prompt').dataset.target=fireTarget?'bonfire':doorAimed?'door':'';
+    el('door-prompt').dataset.state=fireTarget?(bonfireGlow.ignited?'lit':'unlit'):cabin.door.open?'open':'closed';
     const p=placement?camera.position:snapshot.position;el('position').textContent=`X ${p.x.toFixed(1)} · Y ${p.y.toFixed(1)} · Z ${p.z.toFixed(1)} m`;
-    el('movement').textContent=placement?'PLACEMENT':snapshot.grounded?(snapshot.horizontalSpeed>.2?'WALKING':'STANDING'):'AIRBORNE';
+    el('movement').textContent=placement?'PLACEMENT':snapshot.stance==='crouching'?'CROUCHING':snapshot.grounded?(snapshot.horizontalSpeed>.2?'WALKING':'STANDING'):'AIRBORNE';
   });
   window.addEventListener('resize',()=>resizeEngine(engine),options);
   dispose=()=>{stopEngine(engine);editor.dispose();character.dispose();disposePhysics(world);disposeScene(scene);disposeEngine(engine);};
-  atmosphere.lighting.apply();atmosphere.refreshShadows();addOutdoorPipeline(engine,scene,atmosphere.lighting,water);
-  await registerSceneWithShadowSupport(scene);await editor.registerGizmos();await startEngine(engine);
+  atmosphere.lighting.apply();atmosphere.refreshShadows();
+  const pipeline=addOutdoorPipeline(engine,scene,atmosphere.lighting,water,true);
+  await registerSceneWithShadowSupport(scene);await editor.registerGizmos();
+  // Restore effect uniforms only after the GPU passes have been recorded.
+  createPostProcessPanel(pipeline,atmosphere.lighting,()=>{pause();closePlacement?.();},events.signal);
+  await startEngine(engine);
   ready=true;el<HTMLButtonElement>('enter').disabled=false;el<HTMLButtonElement>('test-reset').disabled=false;el<HTMLButtonElement>('test-lake').disabled=false;el('enter-label').textContent='Walk';el('status').textContent='Test ground ready';
   reset();
 }

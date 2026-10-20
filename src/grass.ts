@@ -1,7 +1,11 @@
 import {type WindControl} from './wind';
-import {addToScene,cloneTransformNode,composeMat4,disposeMeshGpu,enableThinInstanceWorldBounds,loadGltf,
-  onBeforeRender,setMeshVisible,setThinInstances,setThinInstanceColors,setThinInstanceLodPartner,type EngineContext,type FreeCamera,type Mesh,type SceneContext,type SceneNode} from '@babylonjs/lite';
-import {createGrassPlacement,type GrassExclusion} from './grass-placement';
+import {addToScene,cloneTransformNode,composeMat4,disposeMeshGpu,enableThinInstanceWorldBounds,enableThinInstanceDynamicDrawCount,loadGltf,
+  onBeforeRender,setMeshVisible,setThinInstances,setThinInstanceCount,setThinInstanceColors,setThinInstanceLodPartner,setThinInstanceCullBoundsPad,type PbrMaterialProps,type EngineContext,type FreeCamera,type Mesh,type SceneContext,type SceneNode} from '@babylonjs/lite';
+import {createGrassSlopeNormals,shearGrassMatrix} from './grass-slope';
+import {createPlantRootShading} from './plant-root-shading';
+import {createDistantPlantMaterials} from './distant-plant-material';
+import {grassDensityFraction,grassPriority} from './grass-thinning';
+import {createGrassPlacement,type GrassExclusion,type LushGrassArea} from './grass-placement';
 import {GRASS_DEFAULTS,GRASS_DENSITY_REVISION,VEGETATION_STORAGE,validGrass,vegetationJSON,type GrassSettings} from './vegetation-settings';
 import {type TerrainData} from './terrain';
 import {type DoorPlane} from './door-interaction';
@@ -16,7 +20,7 @@ function footprint(root:SceneNode,padding:number):GrassExclusion{
     node.children.forEach(visit);
   }visit(root);return {minX:box.minX-padding,maxX:box.maxX+padding,minZ:box.minZ-padding,maxZ:box.maxZ+padding};
 }
-export async function addInstallationGrass(engine:EngineContext,scene:SceneContext,terrain:TerrainData,exclusions:()=>GrassExclusion[],wind?:WindControl){
+export async function addInstallationGrass(engine:EngineContext,scene:SceneContext,terrain:TerrainData,exclusions:()=>GrassExclusion[],wind?:WindControl,lushAreas:()=>readonly LushGrassArea[]=()=>[]){
   let settings={...GRASS_DEFAULTS};
   try{const saved=JSON.parse(localStorage.getItem(VEGETATION_STORAGE)??'null'),merged={...GRASS_DEFAULTS};
     for(const key of Object.keys(merged) as Array<keyof GrassSettings>)if(saved?.grass?.[key]!==undefined)Object.assign(merged,{[key]:saved.grass[key]});
@@ -33,36 +37,72 @@ export async function addInstallationGrass(engine:EngineContext,scene:SceneConte
   const assets=await Promise.all(['grass-lods.glb','dandelion-lods.glb','clover-lods.glb'].map(file=>loadGltf(engine,`${import.meta.env.BASE_URL}grass/${file}`))),templates=new Map<string,Mesh>();
   function visit(node:SceneNode){if('boundMin' in node)templates.set(node.name,node as unknown as Mesh);node.children.forEach(visit);}assets.forEach(asset=>asset.entities.forEach(visit));
   const variants=['fresh','aged','dry','tall','dandelion-1','dandelion-2','dandelion-3','dandelion-4','dandelion-5','clover-1','clover-1-flower','clover-2','clover-2-flower','clover-3','clover-3-flower'];
-  const plan=createGrassPlacement(terrain,exclusions(),settings);
+  const plan=createGrassPlacement(terrain,exclusions(),settings,lushAreas());
+  const slopeNormals=createGrassSlopeNormals();
+  const rootShading=createPlantRootShading();
+  const distantMaterial=createDistantPlantMaterials();
   const chunks=plan.map(chunk=>({x:chunk.x,z:chunk.z,visible:true,pairs:variants.map((variant,index)=>{
     const full=cloneTransformNode(templates.get(`grass-${variant}-lod0`)!) as Mesh,low=cloneTransformNode(templates.get(`grass-${variant}-lod1`)!) as Mesh;
     full.name=`grass-chunk-${chunk.x}-${chunk.z}-${variant}-lod0`;low.name=`grass-chunk-${chunk.x}-${chunk.z}-${variant}-lod1`;
     full.pickable=low.pickable=false;
     const height=Math.max(templates.get(`grass-${variant}-lod0`)!.boundMax?.[1]??.3,.01),plant=index>=9?'clover':index>=4?'flowers':'grass';
+    const source=templates.get(`grass-${variant}-lod0`)!,radius=Math.hypot(
+      Math.max(Math.abs(source.boundMin?.[0]??0),Math.abs(source.boundMax?.[0]??0)),
+      Math.max(Math.abs(source.boundMin?.[2]??0),Math.abs(source.boundMax?.[2]??0)));
+    if(index<9){
+      full.material=rootShading(slopeNormals(full.material as PbrMaterialProps),height);
+      low.material=rootShading(slopeNormals(low.material as PbrMaterialProps),height);
+    }
+    low.material=distantMaterial(low.material as PbrMaterialProps);
     wind?.attach(full,plant,height);wind?.attach(low,plant,height);
     setThinInstances(full,new Float32Array(0),0);setThinInstances(low,new Float32Array(0),0);
+    enableThinInstanceDynamicDrawCount(full);
     enableThinInstanceWorldBounds(full);enableThinInstanceWorldBounds(low);
     setThinInstanceLodPartner(full,low,{distance:settings.lodDistance,band:settings.lodBand});addToScene(scene,full);addToScene(scene,low);
-    return {full,low};
+    return {full,low,radius,capacity:0,active:0};
   })}));
   let instanceCount=0,flowerCount=0,cloverCount=0;
-  function refresh(){const next=createGrassPlacement(terrain,exclusions(),settings);instanceCount=next.reduce((sum,c)=>sum+c.tufts.length,0);flowerCount=next.reduce((sum,c)=>sum+c.tufts.filter(t=>t.variant>=4&&t.variant<9).length,0);cloverCount=next.reduce((sum,c)=>sum+c.tufts.filter(t=>t.variant>=9).length,0);
+  function refresh(){const next=createGrassPlacement(terrain,exclusions(),settings,lushAreas());instanceCount=next.reduce((sum,c)=>sum+c.tufts.length,0);flowerCount=next.reduce((sum,c)=>sum+c.tufts.filter(t=>t.variant>=4&&t.variant<9).length,0);cloverCount=next.reduce((sum,c)=>sum+c.tufts.filter(t=>t.variant>=9).length,0);
     for(const chunk of chunks){const tufts=next.find(c=>c.x===chunk.x&&c.z===chunk.z)?.tufts??[];
-      chunk.pairs.forEach(({full,low},variant)=>{const selected=tufts.filter(t=>t.variant===variant),matrices=new Float32Array(selected.length*16);
+      chunk.pairs.forEach((pair,variant)=>{const {full,low}=pair,selected=tufts.filter(t=>t.variant===variant)
+        .sort((a,b)=>grassPriority(a.x,a.z,variant,settings.seed)-grassPriority(b.x,b.z,variant,settings.seed)),matrices=new Float32Array(selected.length*16);
+        pair.capacity=pair.active=selected.length;
+        let shearPad=0;
         const colors=new Float32Array(selected.length*4);
-        selected.forEach((t,i)=>{const q=t.rotation??[0,Math.sin(t.yaw/2),0,Math.cos(t.yaw/2)];matrices.set(composeMat4(t.x,t.y,t.z,q[0],q[1],q[2],q[3],t.scale,t.scale,t.scale),i*16);
+        selected.forEach((t,i)=>{const q=t.rotation??[0,Math.sin(t.yaw/2),0,Math.cos(t.yaw/2)],matrix=composeMat4(t.x,t.y,t.z,q[0],q[1],q[2],q[3],t.scale,t.scale,t.scale);
+          const sheared=variant<9?shearGrassMatrix(matrix,terrain,pair.radius*t.scale):undefined;
+          if(sheared)shearPad=Math.max(shearPad,sheared.pad);
+          matrices.set(sheared?.matrix??matrix,i*16);
           const tone=1-settings.colorVariation+settings.colorVariation*(Math.sin(t.x*31.7+t.z*17.9)*.5+.5);colors.set([tone,tone, tone*.97,1],i*4);});
         setThinInstances(full,matrices,selected.length);setThinInstances(low,matrices,selected.length);
+        setThinInstanceCullBoundsPad(full,shearPad+.02);setThinInstanceCullBoundsPad(low,shearPad+.02);
         setThinInstanceColors(full,colors);setThinInstanceColors(low,colors);
       });}
   }refresh();templates.forEach(disposeMeshGpu);
+  let submitted=instanceCount;
   onBeforeRender(scene,()=>{const eye=(scene.camera as FreeCamera|undefined)?.position;if(!eye)return;
+    submitted=0;
     for(const chunk of chunks){const distance=Math.hypot(Math.max(Math.abs(eye.x-chunk.x)-4,0),Math.max(Math.abs(eye.z-chunk.z)-4,0));
       const visible=settings.enabled&&distance<settings.drawDistance+(chunk.visible?2:0);
-      if(visible!==chunk.visible){chunk.visible=visible;chunk.pairs.forEach(({full,low})=>{setMeshVisible(full,visible);setMeshVisible(low,visible);});}}
+      if(visible!==chunk.visible){chunk.visible=visible;chunk.pairs.forEach(({full,low})=>{setMeshVisible(full,visible);setMeshVisible(low,visible);});}
+      const fraction=grassDensityFraction(distance,settings.thinningStart,settings.thinningEnd,settings.farDensity);
+      for(const pair of chunk.pairs){const target=Math.round(pair.capacity*fraction),hysteresis=Math.max(1,Math.ceil(pair.capacity*.015));
+        // Fixed rank + count hysteresis: retained plants keep their transform,
+        // color and LOD index. No animated alpha or reshuffling on movement.
+        if(target===pair.capacity||Math.abs(target-pair.active)>=hysteresis){
+          if(target!==pair.active){pair.active=target;setThinInstanceCount(pair.full,target);}
+        }
+        if(visible)submitted+=pair.active;
+      }
+    }
   });
-  return {refresh,chunks,get settings(){return settings;},get stats(){return {chunks:chunks.length,instances:instanceCount,flowers:flowerCount,clover:cloverCount};},
-    update(next:GrassSettings){settings={...next};refresh();chunks.forEach(chunk=>chunk.pairs.forEach(({full,low})=>setThinInstanceLodPartner(full,low,{distance:settings.lodDistance,band:settings.lodBand})));}};
+  return {refresh,chunks,get settings(){return settings;},get stats(){return {chunks:chunks.length,instances:instanceCount,submitted,flowers:flowerCount,clover:cloverCount};},
+    update(next:GrassSettings){
+      const distanceKeys=new Set(['lodDistance','lodBand','drawDistance','thinningStart','thinningEnd','farDensity']);
+      const replant=(Object.keys(next) as Array<keyof GrassSettings>).some(key=>!distanceKeys.has(key)&&next[key]!==settings[key]);
+      settings={...next};if(replant)refresh();
+      chunks.forEach(chunk=>chunk.pairs.forEach(({full,low})=>setThinInstanceLodPartner(full,low,{distance:settings.lodDistance,band:settings.lodBand})));
+    }};
 }
 export function grassExclusions(cabin:SceneNode,rocks:SceneNode[],door:DoorPlane){
   const building=footprint(cabin,.45);

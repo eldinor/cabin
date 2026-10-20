@@ -1,0 +1,47 @@
+[
+  {
+    "variant": 0,
+    "name": "Large tree_1",
+    "triangles": 20
+  },
+  {
+    "variant": 1,
+    "name": "Large tree_2",
+    "triangles": 20
+  },
+  {
+    "variant": 2,
+    "name": "Large tree_3",
+    "triangles": 20
+  },
+  {
+    "variant": 3,
+    "name": "Medium tree_1",
+    "triangles": 20
+  },
+  {
+    "variant": 4,
+    "name": "Medium tree_2",
+    "triangles": 20
+  },
+  {
+    "variant": 5,
+    "name": "Medium tree_3",
+    "triangles": 20
+  },
+  {
+    "variant": 6,
+    "name": "Small tree_1",
+    "triangles": 20
+  },
+  {
+    "variant": 7,
+    "name": "Small tree_2",
+    "triangles": 20
+  },
+  {
+    "variant": 8,
+    "name": "Small tree_3",
+    "triangles": 20
+  }
+]

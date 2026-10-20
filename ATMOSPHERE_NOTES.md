@@ -122,3 +122,26 @@ sun direction/colour/intensity, visible sky/clouds, CSM/contact shadows, ambient
 fill, PBR environment strength, fog and exposure. The procedural IBL environment
 updates in place after tuning changes and periodically during the optional day
 cycle. See LIGHTING_NOTES.md for controls, defaults and current approximations.
+
+## Installation PostProcess panel
+
+The top-bar PostProcess button opens a compact effect selector with live settings
+for contact shadows, color grading, SMAA, bloom, TAA and material ACES exposure /
+contrast. It pauses walking/placement and closes other tuning panels. All controls
+for the selected effect fit without panel scrolling. Reset restores the initial
+pipeline values; Save stores version-1 settings in
+`installation-postprocess-settings`; Copy JSON and Export JSON include every
+effect. Saved uniforms restore after GPU pass recording, not before allocation.
+
+Contact strength is a tunable daylight maximum; the lighting clock multiplies it
+by daylight rather than overwriting it. ACES exposure/contrast share Lighting's
+settings. Bloom weight 0 removes glow, grade strength 0 removes grading, and TAA
+weight 1 removes temporal history smoothing without breaking downstream texture
+outputs. MSAA 4x, depth resolve, half-resolution contact/bloom buffers and the
+single fixed TAA sample remain fixed infrastructure settings. SMAA's sRGB flag
+follows the display-color target format and is not exposed as an artistic control.
+The main world has no new PostProcess UI or saved-setting override.
+
+Validation: TypeScript; live task parameter checks, panel switching, fitting at
+1200 x 800, settings save/reload/reset, resize, model-panel switching and GPU
+error checks; existing contact-shadow/grading rendered-image regression.

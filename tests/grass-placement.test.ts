@@ -46,5 +46,16 @@ it('prepared LODs retain the tuft height and reduce actual indexed geometry',()=
       const indices=json.accessors[p.indices],iv=json.bufferViews[indices.bufferView],positions=json.accessors[p.attributes.POSITION],pv=json.bufferViews[positions.bufferView];
       return Array.from({length:indices.count},(_,k)=>{const index=bin.readUInt16LE(iv.byteOffset+k*2);return bin.readFloatLE(pv.byteOffset+index*12+4);});};
     const fullY=heights(a),lowY=heights(b);expect(Math.max(...lowY)).toBeCloseTo(Math.max(...fullY),6);expect(Math.min(...lowY)).toBeCloseTo(Math.min(...fullY),6);
+    const readIndices=(id:number)=>{const ac=json.accessors[id],v=json.bufferViews[ac.bufferView];return Array.from({length:ac.count},(_,k)=>bin.readUInt16LE(v.byteOffset+k*2));};
+    const fi=readIndices(a.indices),li=readIndices(b.indices),components:Set<number>[]=[];
+    for(let k=0;k<fi.length;k+=3){const vertices=new Set(fi.slice(k,k+3));
+      for(let c=components.length-1;c>=0;c--)if([...vertices].some(v=>components[c].has(v))){components[c].forEach(v=>vertices.add(v));components.splice(c,1);}
+      components.push(vertices);
+    }
+    let retained=0;for(const card of components){const original=fi.filter(v=>card.has(v)).length,remaining=li.filter(v=>card.has(v)).length;
+      // Every card is retained whole or completely removed; no partial collapse.
+      expect(remaining===0||remaining===original).toBe(true);if(remaining)retained++;
+    }
+    expect(retained).toBe(Math.ceil(components.length*.5));
   }
 });

@@ -13,12 +13,13 @@ export function createGrassPanel(control:GrassControl,pause:()=>void,signal:Abor
     ['jitter','Position variation · %',0,100,1],['patchiness','Patchiness · %',0,100,1],['colorVariation','Color variation · %',0,50,1],['seed','Placement seed',0,4294967295,1],
     ['lodDistance','LOD switch · m',1,100,1],['lodBand','LOD transition band · m',0,20,1],['drawDistance','Draw distance · m',2,150,1],
     ['flowerDensity','Flower density · plants/m²',0,3,.05],['flowerScale','Flower scale',.1,3,.05],
-    ['cloverDensity','Clover density · patches/m²',0,5,.1],['cloverScale','Clover scale',.1,3,.05]] as const;
-  const percentages=new Set<string>(['forestDensity','jitter','patchiness','colorVariation']);
+    ['cloverDensity','Clover density · patches/m²',0,5,.1],['cloverScale','Clover scale',.1,3,.05],
+    ['thinningStart','Thinning starts · m',0,100,1],['thinningEnd','Thinning ends · m',1,150,1],['farDensity','Distant density · %',5,100,1]] as const;
+  const percentages=new Set<string>(['forestDensity','jitter','patchiness','colorVariation','farDensity']);
   panel.innerHTML=`<div class="eyebrow"><span>GRASS TUNING</span><button id="grass-close" aria-label="Close grass panel">×</button></div>
     <label class="parallax-enabled"><input id="grass-enabled" type="checkbox"> Show grass, flowers and clover</label>
     <div class="grass-controls">${fields.map(([name,label,min,max,step])=>`<label>${label}<input id="grass-${name}" aria-label="${label}" type="number" min="${min}" max="${max}" step="${step}"></label>`).join('')}</div>
-    <p class="model-description">Mix weights are relative. Forest density is a fraction of meadow density. Changes apply live.</p>
+    <p class="model-description">Mix weights are relative. Thinning uses distance to the nearest chunk edge and keeps stable tuft subsets.</p>
     <p id="grass-stats"></p>
     <div class="model-actions"><button id="grass-reset">Reset defaults</button><button id="grass-save">Save settings</button></div>
     <div class="model-actions"><button id="grass-copy">Copy JSON</button><button id="grass-export">Export JSON</button></div>
@@ -32,7 +33,7 @@ export function createGrassPanel(control:GrassControl,pause:()=>void,signal:Abor
   function commit(){if(timer!==undefined){clearTimeout(timer);timer=undefined;}
     const next={...control.settings,enabled:get<HTMLInputElement>('grass-enabled').checked};
     for(const [name]of fields)next[name]=get<HTMLInputElement>(`grass-${name}`).valueAsNumber/(percentages.has(name)?100:1);
-    if(!validGrass(next)){status('Check ranges: maximum scale must be at least minimum, draw distance must exceed LOD, and at least one mix weight must be positive.');return false;}
+    if(!validGrass(next)){status('Check ranges: scale maximum >= minimum, draw distance > LOD, thinning end > start, and positive mix weights.');return false;}
     control.update(next);stats();status('Live preview updated · unsaved changes.');return true;
   }
   function close(){panel.hidden=true;button.setAttribute('aria-expanded','false');app.classList.remove('grass-tuning');}

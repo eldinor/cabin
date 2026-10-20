@@ -14,7 +14,7 @@ export function createFoliageStability(scene:SceneContext){
   return (mesh:Mesh)=>{
     const source=mesh.material as PbrMaterialProps;let material=cache.get(source);
     if(!material){
-      material=createPbrMaterial({...source,alphaBlend:false,alpha:1,enableSpecularAA:true,plugins:[...(source.plugins??[]),coverage]});
+      material=createPbrMaterial({...source,alphaBlend:false,alpha:1,enableSpecularAA:source.enableSpecularAA??true,plugins:[...(source.plugins??[]),coverage]});
       setPbrAlphaCutoff(material,.001);setAlphaToCoverage(material,true);
       // The original wind material keeps its 0.45 cutout in single-sample shadows.
       setShadowCasterMaterial(material,source);cache.set(source,material);

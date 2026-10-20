@@ -19,7 +19,7 @@ it('allocates the yard to the requested biome proportions without untextured hol
   }
 });
 
-it('keeps six continuous curved outcrops separated by clear ground',()=>{
+it('keeps six separated curved outcrops, with coastal patches trimmed by the island shore',()=>{
   const map=createInstallationBiomes(256),seen=new Set<number>(),components:number[][]=[];
   for(let cell=0;cell<map.size*map.size;cell++){
     if(seen.has(cell)||map.mask[cell*4+2]<128)continue;

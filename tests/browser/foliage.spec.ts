@@ -20,9 +20,11 @@ test('fir coverage and matched LODs render through MSAA, resize and gizmos',asyn
     });
     return {coverage:needles.every(m=>lite.getAlphaToCoverage(lite.getMaterialSource(m.material))),cutout:needles.every(m=>!m.material.alphaBlend&&m.material._alphaCutOff===.001),
       low:needles.some(m=>m.name.endsWith('-lod1')),matched,resolve:tasks.some(t=>t.name==='outdoor-depth-resolve'),
-      samples:render._config.rt._descriptor.samples,contactSamples:contacts.sourceTexture._descriptor.samples,temporalSamples:taa.samples};
+      samples:render._config.rt._descriptor.samples,contactSamples:contacts.sourceTexture._descriptor.samples,temporalSamples:taa.samples,
+      farSimple:scene.meshes.filter(m=>(m.name.startsWith('fir-chunk-')&&m.name.endsWith('-lod1'))||(m.name.startsWith('lilac-chunk-')&&m.name.endsWith('-lod2'))).every(m=>!m.material.normalTexture&&!m.material.ormTexture&&!m.material.enableSpecularAA),
+      barkOpaque:scene.meshes.filter(m=>m.name.startsWith('fir-chunk-')&&m.name.endsWith('-bark-lod1')).every(m=>!lite.getPbrAlphaCutoff(m.material)&&!m.material.alphaBlend)};
   })()`);
-  expect(state).toMatchObject({coverage:true,cutout:true,low:true,matched:true,resolve:true,samples:4,contactSamples:1,temporalSamples:1});
+  expect(state).toMatchObject({coverage:true,cutout:true,low:true,matched:true,resolve:true,samples:4,contactSamples:1,temporalSamples:1,farSimple:true,barkOpaque:true});
   expect(state.resolve).toBe(true);expect(state.samples).toBe(4);expect(state.contactSamples).toBe(1);
   await page.locator('#wind-toggle').click();await page.locator('#wind-enabled').uncheck();await page.locator('#wind-close').click();
   await page.waitForTimeout(4000);

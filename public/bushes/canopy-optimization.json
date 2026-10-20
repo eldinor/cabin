@@ -1,0 +1,80 @@
+[
+  {
+    "mesh": "lilac-0-lod2-foliage",
+    "cards": 31,
+    "retainedCards": 28,
+    "triangles": 73,
+    "retainedTriangles": 65,
+    "geometricSilhouetteCoverage": [
+      0.987,
+      1,
+      0.9829,
+      0.9875
+    ]
+  },
+  {
+    "mesh": "lilac-1-lod2-foliage",
+    "cards": 33,
+    "retainedCards": 28,
+    "triangles": 84,
+    "retainedTriangles": 68,
+    "geometricSilhouetteCoverage": [
+      0.9909,
+      0.9862,
+      0.9812,
+      0.9841
+    ]
+  },
+  {
+    "mesh": "lilac-2-lod2-foliage",
+    "cards": 43,
+    "retainedCards": 37,
+    "triangles": 117,
+    "retainedTriangles": 99,
+    "geometricSilhouetteCoverage": [
+      0.9877,
+      0.9861,
+      0.9913,
+      0.9826
+    ]
+  },
+  {
+    "mesh": "lilac-3-lod2-foliage",
+    "cards": 156,
+    "retainedCards": 125,
+    "triangles": 605,
+    "retainedTriangles": 497,
+    "geometricSilhouetteCoverage": [
+      0.9991,
+      1,
+      1,
+      0.9992
+    ]
+  },
+  {
+    "mesh": "lilac-4-lod2-foliage",
+    "cards": 43,
+    "retainedCards": 35,
+    "triangles": 120,
+    "retainedTriangles": 109,
+    "geometricSilhouetteCoverage": [
+      1,
+      0.9988,
+      1,
+      1
+    ]
+  },
+  {
+    "mesh": "lilac-5-lod2-foliage",
+    "cards": 68,
+    "retainedCards": 55,
+    "triangles": 229,
+    "retainedTriangles": 207,
+    "geometricSilhouetteCoverage": [
+      0.9969,
+      0.9972,
+      0.9973,
+      0.9973
+    ]
+  }
+]

@@ -77,7 +77,7 @@ export function createWind(scene:SceneContext){
           NdotVUnclamped=dot(N,V);NdotV=abs(NdotVUnclamped)+0.0000001;
         `};},
       };
-      material=createPbrMaterial({...source,enableSpecularAA:true,plugins:[...(source.plugins??[]),plugin]});variants.set(key,material);materials.add(material);
+      material=createPbrMaterial({...source,enableSpecularAA:source.enableSpecularAA??true,plugins:[...(source.plugins??[]),plugin]});variants.set(key,material);materials.add(material);
     }
     mesh.material=material;
     // Bounds include maximum permitted bend/flutter for GPU and chunk culling.

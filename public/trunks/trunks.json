@@ -1,0 +1,22 @@
+[
+  {
+    "variant": 0,
+    "name": "cut-trunk-0",
+    "width": 1.6097575851490729,
+    "height": 1.3209051511170604,
+    "depth": 1.9821873019787484,
+    "triangles": 1054,
+    "sourceMaterial": 0,
+    "sourceShape": 0
+  },
+  {
+    "variant": 1,
+    "name": "cut-trunk-1",
+    "width": 1.868333451689887,
+    "height": 1.7365968471315811,
+    "depth": 1.891332045974707,
+    "triangles": 1054,
+    "sourceMaterial": 2,
+    "sourceShape": 1
+  }
+]

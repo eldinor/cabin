@@ -19,8 +19,13 @@
     "plants:assets": "node scripts/prepare-ground-plants.mjs",
     "flowers:assets": "node scripts/prepare-grass.mjs --dandelions",
     "trees:assets": "node scripts/prepare-firs.mjs",
+    "maples:assets": "node scripts/prepare-maples.mjs",
+    "firs:impostors": "node scripts/prepare-fir-impostors.mjs",
+    "trunks:assets": "node scripts/prepare-trunks.mjs",
+    "forest:assets": "node scripts/prepare-forest-lods.mjs",
     "clover:assets": "node scripts/prepare-clover.mjs",
-    "bushes:assets": "node scripts/prepare-lilacs.mjs"
+    "bushes:assets": "node scripts/prepare-lilacs.mjs",
+    "bushes:green": "node scripts/prepare-green-bushes.mjs"
   },
   "dependencies": {
     "@babylonjs/havok": "1.3.14",

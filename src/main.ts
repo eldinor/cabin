@@ -54,6 +54,7 @@ const keys = new Set<string>();
 let jumpQueued = false, active = false, ready = false, yaw = 2.15, pitch = -0.12;
 let dragging = false, lastX = 0, lastY = 0;
 let placementMode=false;
+let crouchToggled=false;
 let closePlacement: (()=>void) | undefined;
 let disposeWorld: (() => void) | undefined;
 
@@ -86,6 +87,11 @@ window.addEventListener('keydown', (event) => {
   if (event.target instanceof Element&&event.target.closest('input, select, textarea')) return;
   if (event.code === 'KeyH' && ready && !event.repeat) { app.classList.toggle('hud-hidden'); return; }
   if (!active&&!placementMode) return;
+  if (event.code === 'KeyC') {
+    event.preventDefault();
+    if (active && !placementMode && !event.repeat) crouchToggled = !crouchToggled;
+    return;
+  }
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ControlLeft', 'ControlRight'].includes(event.code)) event.preventDefault();
   if (event.code === 'Space' && !event.repeat) jumpQueued = true;
   keys.add(event.code);
@@ -224,7 +230,7 @@ async function boot() {
     snapshot = character.step(dt, {
       move: { x: Math.sin(yaw) * forward + Math.cos(yaw) * strafe, y: 0, z: Math.cos(yaw) * forward - Math.sin(yaw) * strafe },
       sprint: active && (keys.has('ShiftLeft') || keys.has('ShiftRight')),
-      crouch: active && (keys.has('KeyC') || keys.has('ControlLeft') || keys.has('ControlRight')),
+      crouch: crouchToggled,
       jumpPressed: active && jumpQueued,
     });
     jumpQueued = false; yaw += snapshot.supportYawDelta;

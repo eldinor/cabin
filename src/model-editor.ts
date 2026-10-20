@@ -30,7 +30,7 @@ interface PlacedModel { record: StoredModel; root: SceneNode; body?: PhysicsBody
 
 export function createModelEditor(engine: EngineContext, scene: SceneContext, world: PhysicsWorld,
   terrain: TerrainData, camera: FreeCamera, pause: () => void, setPlacementMode: (enabled:boolean)=>void, signal: AbortSignal,
-  workspace:{storage:string;exportName:string;layoutRevision?:string;legacyCabinOffset?:Triple;legacyModelHeights?:Record<string,{from:number;to:number}>}={storage:'cabin-model-placements',exportName:'world-model-placements.json'}) {
+  workspace:{storage:string;exportName:string;layoutRevision?:string;legacyCabinOffset?:Triple;legacyCabinOffsets?:Record<string,Triple>;legacyModelHeights?:Record<string,{from:number;to:number}>}={storage:'cabin-model-placements',exportName:'world-model-placements.json'}) {
   const button = document.getElementById('models-toggle') as HTMLButtonElement;
   const panel = document.createElement('aside'); panel.id='model-editor'; panel.className='model-editor panel'; panel.hidden=true;
   panel.innerHTML = `<div class="eyebrow"><span>MODEL PLACEMENT</span><button id="models-close" aria-label="Close model panel">×</button></div>
@@ -176,14 +176,16 @@ export function createModelEditor(engine: EngineContext, scene: SceneContext, wo
       // Restore its TRS onto the registered root rather than loading it twice.
       record.source=existing.record.source;record.pivot=existing.record.pivot;delete record.blob;
       if(existing.record.placementRevision&&record.placementRevision!==existing.record.placementRevision){
-        record.position=[...existing.record.position];record.rotation=[...existing.record.rotation];record.placementRevision=existing.record.placementRevision;
+        record.filename=existing.record.filename;
+        record.position=[...existing.record.position];record.rotation=[...existing.record.rotation];record.scale=[...existing.record.scale];record.placementRevision=existing.record.placementRevision;
       }
       const heightFix=workspace.legacyModelHeights?.[record.id];
       // Update the former default (including rounded editor values), while
       // preserving subsequent manual height edits.
       if(heightFix&&Math.abs(record.position[1]-heightFix.from)<.001)record.position[1]=heightFix.to;
       if(record.id==='world-cabin'&&workspace.layoutRevision&&record.layoutRevision!==workspace.layoutRevision&&workspace.legacyCabinOffset){
-        record.position=record.position.map((v,i)=>v+workspace.legacyCabinOffset![i]) as Triple;record.layoutRevision=workspace.layoutRevision;
+        const offset=(record.layoutRevision&&workspace.legacyCabinOffsets?.[record.layoutRevision])||workspace.legacyCabinOffset;
+        record.position=record.position.map((v,i)=>v+offset[i]) as Triple;record.layoutRevision=workspace.layoutRevision;
       }
       existing.record=record;groundPine(existing);apply(existing);return;
     }

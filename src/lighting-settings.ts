@@ -5,8 +5,8 @@ export interface LightingSettings{
   environmentStrength:number;exposure:number;contrast:number;fogDensity:number;sunElevation:number;northRotation:number;
 }
 export const LIGHTING_STORAGE='installation-lighting-settings';
-export const LIGHTING_DEFAULTS:LightingSettings={hour:15,autoCycle:false,cycleMinutes:10,cloudCover:.65,haze:.4,sunStrength:1,
-  ambientStrength:1,environmentStrength:1,exposure:1.1,contrast:1.04,fogDensity:.0035,sunElevation:55,northRotation:0};
+export const LIGHTING_DEFAULTS:LightingSettings={hour:12,autoCycle:false,cycleMinutes:10,cloudCover:.65,haze:.4,sunStrength:1,
+  ambientStrength:1,environmentStrength:1,exposure:1.2,contrast:1.04,fogDensity:.0035,sunElevation:55,northRotation:0};
 export function validLighting(s:LightingSettings){return !!s&&typeof s.autoCycle==='boolean'&&Object.entries({hour:[0,24],cycleMinutes:[1,120],cloudCover:[0,1],haze:[0,1],
   sunStrength:[0,3],ambientStrength:[0,3],environmentStrength:[0,3],exposure:[.25,3],contrast:[.8,1.2],fogDensity:[0,.02],sunElevation:[20,80],northRotation:[0,360]})
   .every(([key,[min,max]])=>Number.isFinite(s[key as keyof LightingSettings])&&Number(s[key as keyof LightingSettings])>=min&&Number(s[key as keyof LightingSettings])<=max);}

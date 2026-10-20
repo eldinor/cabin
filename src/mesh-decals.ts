@@ -3,6 +3,8 @@ import {addToScene,createMeshFromData,createPbrMaterial,createTexture2DFromPixel
 import {sampleHeight,smoothstep,type TerrainData} from './terrain';
 import {PARALLAX_WGSL} from './parallax';
 import type {DoorPlane} from './door-interaction';
+import {FENCE_GATE_X,FENCE_YARD} from './fence';
+import type {GrassExclusion} from './grass-placement';
 
 // Keep the facade projection code available for a later weathering pass.
 const CABIN_WEATHERING_ENABLED=false;
@@ -52,9 +54,10 @@ async function material(engine:EngineContext,kind:'soil'|'weather'){
     alphaBlend:true,alpha:kind==='soil'?.9:.55,reflectance:.025,normalTextureScale:kind==='soil'?.65:.35,enableSpecularAA:true,plugins:[plugin]});
 }
 
-export async function addInstallationDecals(engine:EngineContext,scene:SceneContext,terrain:TerrainData,cabin:SceneNode,doorPlane:()=>DoorPlane){
+export async function addInstallationDecals(engine:EngineContext,scene:SceneContext,terrain:TerrainData,cabin:SceneNode,doorPlane:()=>DoorPlane,well?:SceneNode){
   const [soil,weather]=await Promise.all([material(engine,'soil'),CABIN_WEATHERING_ENABLED?material(engine,'weather'):Promise.resolve(null)]);
   const decals:Mesh[]=[];
+  const exclusions:GrassExclusion[]=[];
   function groundPatch(x:number,z:number,width:number,depth:number,angle:number){
     const grid=20,positions=new Float32Array((grid+1)**2*3),normals=new Float32Array(positions.length),uvs=new Float32Array((grid+1)**2*2),tangents=new Float32Array((grid+1)**2*4),indices:number[]=[];
     for(let row=0;row<=grid;row++)for(let col=0;col<=grid;col++){
@@ -105,14 +108,52 @@ export async function addInstallationDecals(engine:EngineContext,scene:SceneCont
   }
   function refresh(){
     for(const mesh of decals)removeFromScene(scene,mesh);decals.length=0;
+    exclusions.length=0;
     const door=doorPlane(),outward={x:-door.normal.x,z:-door.normal.z};
     const angle=Math.atan2(-outward.x,outward.z);
     groundPatch(door.center.x+outward.x*5.7,door.center.z+outward.z*5.7,1.5,4.4,angle+.06);
     groundPatch(door.center.x+outward.x*3.0,door.center.z+outward.z*3.0,1.7,3.2,angle-.09);
+    // Continue the existing worn approach to the fixed entrance in the fence.
+    // Overlap short stamps instead of stretching one texture across the yard.
+    const start={x:door.center.x+outward.x*5.7,z:door.center.z+outward.z*5.7};
+    const dx=FENCE_GATE_X-start.x,dz=FENCE_YARD.maxZ-start.z,distance=Math.hypot(dx,dz);
+    const length=Math.max(0,distance-1.3),count=Math.ceil(length/2);
+    for(let i=1;i<=count;i++){
+      const along=length*i/count,direction=Math.atan2(-dx,dz);
+      groundPatch(start.x+dx/distance*along,start.z+dz/distance*along,1.5+(i%2)*.12,3.6,direction+(i%2?.035:-.035));
+    }
+    if(well){
+      const wm=well.worldMatrix,wx=wm[12],wz=wm[14];
+      groundPatch(wx,wz,3.8,3.4,.22);
+      groundPatch(wx-.8,wz-.5,2.7,2.3,-.4);
+      groundPatch(wx+.9,wz+.55,2.3,2.7,.6);
+    }
+    if(well&&distance>.01){
+      const wm=well.worldMatrix,wx=wm[12],wz=wm[14];
+      // Branch before the closest point to the well, bending gently out of the
+      // main approach. Leave a little space at the well rather than crossing it.
+      const t=Math.max(0,Math.min(1,((wx-start.x)*dx+(wz-start.z)*dz)/distance**2-2/distance));
+      const a={x:start.x+dx*t,z:start.z+dz*t},gap=Math.hypot(wx-a.x,wz-a.z);
+      if(gap>1.3){
+        const b={x:wx-(wx-a.x)/gap*1.25,z:wz-(wz-a.z)/gap*1.25};
+        const control={x:a.x+dx/distance*.9,z:a.z+dz/distance*.9};
+        const point=(u:number)=>({x:(1-u)**2*a.x+2*(1-u)*u*control.x+u*u*b.x,
+          z:(1-u)**2*a.z+2*(1-u)*u*control.z+u*u*b.z});
+        const stamps=Math.max(2,Math.ceil(gap/1.2));
+        for(let i=0;i<stamps;i++){
+          const u=(i+.5)/stamps,p=point(u),tangent={x:2*(1-u)*(control.x-a.x)+2*u*(b.x-control.x),
+            z:2*(1-u)*(control.z-a.z)+2*u*(b.z-control.z)};
+          groundPatch(p.x,p.z,1.4+(i%2)*.1,2.4,Math.atan2(-tangent.x,tangent.z)+(i%2?.025:-.025));
+        }
+        const samples=Math.ceil(gap/.35);
+        for(let i=0;i<=samples;i++){const p=point(i/samples),halfWidth=.6;
+          exclusions.push({minX:p.x-halfWidth,maxX:p.x+halfWidth,minZ:p.z-halfWidth,maxZ:p.z+halfWidth});}
+      }
+    }
     if(CABIN_WEATHERING_ENABLED){
       wallPatch(door,2.0,1.25,1.5,1.5);
       wallPatch(door,3.6,.7,1.3,1.1);
     }
   }
-  refresh();return {refresh,get meshes(){return decals;}};
+  refresh();return {refresh,get meshes(){return decals;},get exclusions(){return exclusions;}};
 }

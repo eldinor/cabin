@@ -7,9 +7,9 @@ export const INSTALLATION_ROCK_REGIONS:ReadonlyArray<{path:readonly [Point,Point
   {path:[[-26,-4],[-28,-12],[-23,-20]],radius:2.4},
   {path:[[-21,-32],[-13,-40],[-4,-34]],radius:2.8},
   {path:[[-42,8],[-34,16],[-26,10]],radius:3.5},
-  {path:[[-54,-34],[-53,-44],[-42,-44]],radius:3.4},
-  {path:[[-8,15],[-1,21],[1,30]],radius:2.3},
-  {path:[[-42,-59],[-31,-65],[-24,-57]],radius:3.1},
+  {path:[[-48,-25],[-50,-32],[-40,-38]],radius:3.4},
+  {path:[[-9,10],[-5,17],[-10,25]],radius:2.3},
+  {path:[[-34,-50],[-26,-54],[-18,-49]],radius:3.1},
 ];
 
 const curves=INSTALLATION_ROCK_REGIONS.map(({path:[a,b,c],radius})=>({radius,points:Array.from({length:33},(_,i)=>{
