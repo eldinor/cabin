@@ -17,6 +17,7 @@ import { createModelEditor } from './model-editor';
 import { createParallaxPanel } from './parallax-panel';
 import type { TerrainParallaxControl } from './terrain-parallax';
 import { StepCameraSmoothing } from './step-camera';
+import {CHARACTER_PHYSICS} from './character-physics';
 import { doorAimDistance } from './door-interaction';
 import { addRoads } from './roads';
 
@@ -158,7 +159,7 @@ async function boot() {
   ambient.groundColor = [0.29, 0.32, 0.25]; addToScene(scene, ambient);
   const sun = createDirectionalLight([-0.45, -0.8, 0.25], 0.85);
   sun.diffuse = [1, 0.94, 0.80]; addToScene(scene, sun);
-  const world = createHavokWorld(scene, havok, { x: 0, y: -22, z: 0 });
+  const world = createHavokWorld(scene, havok, { x: 0, y: -CHARACTER_PHYSICS.gravity, z: 0 });
   const terrainMesh=await addTerrain(engine, scene, world, data); addWater(engine, scene);
   await addRoads(engine, scene, data);
   addBlockoutProps(engine, scene, world, data); addWorldBounds(world);
@@ -169,7 +170,7 @@ async function boot() {
   let lastInteraction = interactions[0];
   const spawn = LOCATIONS[0];
   const character = new LiteCharacterController(world, { x: spawn.x, y: sampleHeight(data, spawn.x, spawn.z) + 1.05, z: spawn.z },
-    { standingHeight: 1.65, radius: 0.25, jumpSpeed: 8.5, walkSpeed: 3, sprintSpeed: 5.5 });
+    { ...CHARACTER_PHYSICS, standingHeight: 1.65, radius: 0.25, walkSpeed: 3, sprintSpeed: 5.5 });
   const stepCamera = new StepCameraSmoothing(character.config.maxStepHeight + character.config.stepSkin + character.config.radius);
   character.events.on('stepped', ({ height }) => stepCamera.correct(height + character.config.stepSkin));
   character.events.on('snappedDown', ({ distance }) => stepCamera.correct(-distance + character.config.stepSkin));

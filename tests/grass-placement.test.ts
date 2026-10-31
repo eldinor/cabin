@@ -8,7 +8,7 @@ it('creates repeatable chunked grass outside the reserved footprint',()=>{
   const terrain=createInstallationTerrain(),excluded={minX:-12,maxX:-4,minZ:-20,maxZ:2};
   const chunks=createGrassPlacement(terrain,[excluded]);
   expect(chunks).toEqual(createGrassPlacement(terrain,[excluded]));
-  const tufts=chunks.flatMap(c=>c.tufts);expect(tufts.length).toBeGreaterThan(500);expect(tufts.length).toBeLessThan(8000);
+  const tufts=chunks.flatMap(c=>c.tufts);expect(tufts.length).toBeGreaterThan(500);expect(tufts.length).toBeLessThan(150000);
   expect(new Set(tufts.filter(t=>t.variant<4).map(t=>t.variant)).size).toBe(4);
   for(const chunk of chunks)for(const t of chunk.tufts){
     expect(Math.abs(t.x-chunk.x)).toBeLessThan(4);expect(Math.abs(t.z-chunk.z)).toBeLessThan(4);
@@ -23,7 +23,7 @@ it('density adds tufts without relocating existing placements and disabled chunk
   expect(tufts.length).toBeGreaterThan(low.flatMap(c=>c.tufts).length);
   for(const t of low.flatMap(c=>c.tufts))expect(positions.has(`${t.x},${t.z}`)).toBe(true);
   const hidden=createGrassPlacement(terrain,[],{...GRASS_DEFAULTS,enabled:false});
-  expect(hidden).toHaveLength(16);expect(hidden.every(c=>c.tufts.length===0)).toBe(true);
+  expect(hidden).toHaveLength(high.length);expect(hidden.every(c=>c.tufts.length===0)).toBe(true);
   const zero=createGrassPlacement(terrain,[],{...GRASS_DEFAULTS,density:0,flowerDensity:0,cloverDensity:0});expect(zero.every(c=>c.tufts.length===0)).toBe(true);
 });
 

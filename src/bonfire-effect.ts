@@ -26,17 +26,17 @@ export function createBonfireEffect(engine:EngineContext,scene:SceneContext,root
     let core=(1.0-smoothstep(.04,.22,abs(in.uv.x-center)))*(1.0-smoothstep(.1,.65,h));
     let color=mix(vec3f(1.0,.19,.015),vec3f(1.0,.83,.32),core);
     let distanceFade=1.0-smoothstep(25.0,35.0,in.viewDist);
-    return vec4f(color,shape*fade*.48*fx.params.y*distanceFade*in.tint.a);
+    return vec4f(pow(color,vec3f(2.2))*5.0,shape*fade*.48*fx.params.y*distanceFade*in.tint.a);
   `});
   const smokeShader=createBillboardCustomShader({fragment:`
     let p=in.uv*2.0-1.0;
     let noise=textureSampleLevel(atlasTex,atlasSamp,fract(in.uv*.16+vec2f(in.tint.r,fx.params.x*.015)),0.0).r;
     let shape=1.0-smoothstep(.3,.95,length(p)+(noise-.5)*.25);
-    return vec4f(.22,.20,.18,shape*in.tint.a*fx.params.y*.09*(1.0-smoothstep(18.0,30.0,in.viewDist)));
+    return vec4f(pow(vec3f(.22,.20,.18),vec3f(2.2)),shape*in.tint.a*fx.params.y*.09*(1.0-smoothstep(18.0,30.0,in.viewDist)));
   `});
   const emberShader=createBillboardCustomShader({fragment:`
     let r=length((in.uv-.5)*2.0);let alpha=(1.0-smoothstep(.15,1.0,r))*in.tint.a*fx.params.y;
-    return vec4f(1.0,.42,.06,alpha*(1.0-smoothstep(18.0,30.0,in.viewDist)));
+    return vec4f(pow(vec3f(1.0,.42,.06),vec3f(2.2))*8.0,alpha*(1.0-smoothstep(18.0,30.0,in.viewDist)));
   `});
   const flames=createAxisLockedBillboardSystem(atlas,[0,1,0],{capacity:7,blendMode:billboardBlendAdditive,customShader:flameShader,visible:false,order:65});
   const smoke=createFacingBillboardSystem(atlas,{capacity:5,blendMode:billboardBlendAlpha,customShader:smokeShader,visible:false,order:66});

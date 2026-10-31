@@ -48,6 +48,32 @@ function addBox(
 }
 
 describe("LiteCharacterController with Havok", () => {
+  it("crawls through low clearance, blocks expansion and jumps, then stands after exiting",async()=>{
+    const wasmBinary=Uint8Array.from(readFileSync(new URL(import.meta.resolve("@babylonjs/havok/lib/esm/HavokPhysics.wasm")))).buffer;
+    const havok=await HavokPhysics({wasmBinary});
+    const engine=createNullEngine(),scene=createSceneContext(engine,{defaultRenderTask:false});
+    const world=createHavokWorld(scene,havok,{x:0,y:-22,z:0});
+    addBox(world,"ground",[0,-.25,0],[10,.5,10]);
+    addBox(world,"crawl-ceiling",[0,1.15,0],[3,.2,2]);
+    const character=new LiteCharacterController(world,{x:0,y:1,z:-2},{standingHeight:1.65,radius:.25,crawlingHeight:.65});
+    let crawl=false,crouch=true,move=1,jump=false;
+    onPhysicsAfterStep(world,dt=>character.step(dt,{move:{x:0,y:0,z:move},crawl,crouch,sprint:true,jumpPressed:jump}));
+    try{
+      runHeadlessSteps(engine,scene,60);
+      expect(character.snapshot().position.z).toBeLessThan(-1.1);
+      crawl=true;crouch=false;runHeadlessSteps(engine,scene,90);
+      expect(character.stance).toBe('crawling');
+      expect(character.physics.shapeOptions.capsuleHeight).toBe(.65);
+      expect(character.snapshot().position.z).toBeGreaterThan(-.7);
+      expect(character.snapshot().horizontalSpeed).toBeLessThanOrEqual(.81);
+      move=0;crawl=false;jump=true;runHeadlessSteps(engine,scene,10);
+      expect(character.stance).toBe('crawling');expect(character.snapshot().position.y).toBeLessThan(1);
+      crawl=true;jump=false;move=1;runHeadlessSteps(engine,scene,180);
+      move=0;crawl=false;runHeadlessSteps(engine,scene,10);
+      expect(character.stance).toBe('standing');
+      expect(character.physics.shapeOptions.capsuleHeight).toBe(1.65);
+    }finally{character.dispose();disposePhysics(world);}
+  });
   it("snaps onto a lower stair top while preserving the capsule contact clearance", async () => {
     const wasmBinary = Uint8Array.from(readFileSync(new URL(import.meta.resolve("@babylonjs/havok/lib/esm/HavokPhysics.wasm")))).buffer;
     const havok = await HavokPhysics({ wasmBinary });

@@ -4,6 +4,7 @@ import {PNG} from 'pngjs';
 test('move and rotate handles can be picked repeatedly after switching tools',async({page})=>{
   await page.goto('/installations.html');await expect(page.locator('#status')).toHaveText('Test ground ready',{timeout:45000});
   await page.locator('#models-toggle').click();
+  const modelCount=await page.locator('#model-list option').count();
   async function handle(color:'green'|'red'){
     await page.mouse.move(350,120);await page.waitForTimeout(120);
     const png=PNG.sync.read(await page.screenshot()),pixels:Array<{x:number;y:number}>=[];
@@ -34,7 +35,7 @@ test('move and rotate handles can be picked repeatedly after switching tools',as
   await page.locator('#models-copy').click();await expect(page.locator('#model-status')).toHaveText('Placement JSON copied.');
   const copied=await page.evaluate(()=>JSON.parse((window as unknown as {copiedModelJSON:string}).copiedModelJSON));
   expect(copied.version).toBe(1);expect(copied.units).toBe('metres');expect(copied.rotationUnits).toBe('degrees');
-  expect(copied.placements).toHaveLength(8);expect(copied.placements[0].position[1]).toBeGreaterThan(0);
+  expect(copied.placements).toHaveLength(modelCount);expect(copied.placements[0].position[1]).toBeGreaterThan(0);
   expect(copied.placements.every((record:Record<string,unknown>)=>!('blob' in record))).toBe(true);
   await page.screenshot({path:'artifacts/gizmo-drag.png'});
 });

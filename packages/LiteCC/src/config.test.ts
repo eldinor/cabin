@@ -13,6 +13,12 @@ describe("resolveConfig", () => {
   it("rejects invalid slope angles", () => {
     expect(() => resolveConfig({ maxSlopeDegrees: 90 })).toThrow(/between/);
   });
+  it("validates crawling dimensions and preserves existing larger capsule overrides",()=>{
+    expect(resolveConfig({radius:.5}).crawlingHeight).toBe(1);
+    expect(()=>resolveConfig({crawlingHeight:.4})).toThrow(/crawlingHeight/);
+    expect(()=>resolveConfig({crawlingHeight:1.3})).toThrow(/crawlingHeight/);
+    expect(()=>resolveConfig({crawlSpeed:-1})).toThrow(/invalid/);
+  });
 
   it("rejects negative character strength", () => {
     expect(() => resolveConfig({ characterStrength: -1 })).toThrow(/invalid/);

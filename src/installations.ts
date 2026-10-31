@@ -5,7 +5,7 @@ import {createWindPanel} from './wind-panel';
 import './style.css';
 import HavokPhysics from '@babylonjs/havok';
 import havokWasm from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
-import { addToScene, createBox, createMeshFromData, createStandardMaterial, createEngine, createFreeCamera,enableMaterialPlugins,
+import { addToScene, createBox, createMeshFromData, createPbrMaterial,setPbrEmissive, createEngine, createFreeCamera,enableMaterialPlugins,
   createHavokWorld, createSceneContext, createPhysicsAggregate,
   createPhysicsShape, createPhysicsBody, createTransformNode, setPhysicsBodyShape, PhysicsMotionType,
   PhysicsShapeType, onBeforeRender, onPhysicsAfterStep, startEngine, stopEngine, resizeEngine,
@@ -39,6 +39,7 @@ import {createBonfireEffect} from './bonfire-effect';
 import {addInstallationMaples} from './maples';
 import {addInstallationGreenBushes} from './green-bushes';
 import { StepCameraSmoothing } from './step-camera';
+import {CHARACTER_PHYSICS} from './character-physics';
 import {addOutdoorAtmosphere,addOutdoorPipeline} from './atmosphere';
 
 const width=INSTALLATION_GROUND.maxX-INSTALLATION_GROUND.minX;
@@ -49,6 +50,7 @@ app.innerHTML=`<header class="topbar">
   <a class="brand" href="./"><span class="brand-mark">⌂</span><span>CABIN<small>INSTALLATION TEST</small></span></a>
   <div class="world-tag"><span class="status-dot"></span><span id="status">Preparing test ground</span></div>
   <a class="test-page-link" href="./">Main world</a>
+  <a class="test-page-link" href="./controller.html">Controller test</a>
   <button id="models-toggle" class="explore-button" disabled aria-expanded="false">Models</button>
   <button id="enter" class="explore-button" disabled><span id="enter-label">Loading…</span></button>
 </header><div class="crosshair"></div><div id="door-prompt" class="interaction-prompt" hidden>Press E</div>
@@ -105,7 +107,7 @@ async function boot(){
   const scene=createSceneContext(engine,{defaultRenderTask:false});
   const atmosphere=await addOutdoorAtmosphere(engine,scene);
   const wind=createWind(scene);
-  const world=createHavokWorld(scene,havok,{x:0,y:-22,z:0});
+  const world=createHavokWorld(scene,havok,{x:0,y:-CHARACTER_PHYSICS.gravity,z:0});
   const terrain=createInstallationTerrain();
   const tangents=new Float32Array(terrain.heights.length*4);
   for(let i=0;i<terrain.heights.length;i++){const nx=terrain.normals[i*3],ny=terrain.normals[i*3+1],nz=terrain.normals[i*3+2];
@@ -115,7 +117,7 @@ async function boot(){
   const water=addInstallationWater(engine,scene,INSTALLATION_GROUND,wind,atmosphere.lighting);
   const groundShape=createPhysicsShape(world,{type:PhysicsShapeType.MESH,mesh:ground});
   createPhysicsAggregate(world,ground,PhysicsShapeType.MESH,{shape:groundShape,mass:0,friction:.8,restitution:0});
-  const guideMaterial=createStandardMaterial();guideMaterial.diffuseColor=[.85,.91,.65];guideMaterial.emissiveColor=[.2,.24,.13];
+  const guideMaterial=createPbrMaterial({baseColorFactor:[.85,.91,.65,1],metallicFactor:0,roughnessFactor:1});setPbrEmissive(guideMaterial,[.2,.24,.13]);
   const yardWidth=FENCE_YARD.maxX-FENCE_YARD.minX,yardDepth=FENCE_YARD.maxZ-FENCE_YARD.minZ;
   for(const [x,z,w,d] of [
     [(FENCE_YARD.minX+FENCE_YARD.maxX)/2,FENCE_YARD.minZ,yardWidth,.08],
@@ -131,7 +133,7 @@ async function boot(){
   const cabin=await addCabin(engine,scene,world,terrain,{x:-8,z:-15});
   const dimensions=(cabin.placement.metadata as {dimensionsMetres:{width:number;depth:number}}).dimensionsMetres;
   el('cabin-size').textContent=`${dimensions.width.toFixed(1)} × ${dimensions.depth.toFixed(1)} m`;
-  const character=new LiteCharacterController(world,{x:-5.76,y:1.1,z:-3},{standingHeight:1.65,radius:.25,jumpSpeed:8.5,walkSpeed:3,sprintSpeed:5.5});
+  const character=new LiteCharacterController(world,{x:-5.76,y:1.1,z:-3},{...CHARACTER_PHYSICS,standingHeight:1.65,radius:.25,walkSpeed:3,sprintSpeed:5.5});
   let snapshot=character.snapshot();
   const camera=createFreeCamera({x:-5.76,y:4,z:5},{x:-5.76,y:1,z:-7});camera.nearPlane=.05;camera.farPlane=200;camera.fov=1.18;scene.camera=camera;
   const smoothing=new StepCameraSmoothing(character.config.maxStepHeight+character.config.stepSkin+character.config.radius);
@@ -171,7 +173,7 @@ async function boot(){
   const vegetationExclusions=()=>[...grassExclusions(cabin.placement,[...rocks.map(rock=>rock.root),oldShed.root,logPile.root,wheelbarrow.root,well.root,pallet.root,bonfire.root,bench.root,benchChair.root],cabin.door.closedPlane()),...decals!.exclusions];
   grass=await addInstallationGrass(engine,scene,terrain,vegetationExclusions,wind,()=>{
     const m=well.root.worldMatrix;return [{x:m[12],z:m[14],radius:3.6}];
-  });
+  },atmosphere.grassShadowFilter);
   createParallaxPanel(groundMaterial.terrainParallax,['forest','grass','rocky','pebbles'],pause,events.signal,'installation-terrain-parallax');
   createGrassPanel(grass,()=>{pause();closePlacement?.();},events.signal);
   trees=await addInstallationTrees(engine,scene,world,terrain,vegetationExclusions,wind);
@@ -230,9 +232,10 @@ async function boot(){
   });
   window.addEventListener('resize',()=>resizeEngine(engine),options);
   dispose=()=>{stopEngine(engine);editor.dispose();character.dispose();disposePhysics(world);disposeScene(scene);disposeEngine(engine);};
-  atmosphere.lighting.apply();atmosphere.refreshShadows();
+  atmosphere.lighting.apply();atmosphere.refreshShadows();atmosphere.aerial.refresh();
   const pipeline=addOutdoorPipeline(engine,scene,atmosphere.lighting,water,true);
   await registerSceneWithShadowSupport(scene);await editor.registerGizmos();
+  atmosphere.aerial.registered();
   // Restore effect uniforms only after the GPU passes have been recorded.
   createPostProcessPanel(pipeline,atmosphere.lighting,()=>{pause();closePlacement?.();},events.signal);
   await startEngine(engine);

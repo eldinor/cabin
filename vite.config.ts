@@ -9,5 +9,7 @@ export default defineConfig({
   build: { target: 'es2022', rolldownOptions: { input: {
     main:fileURLToPath(new URL('./index.html',import.meta.url)),
     installations:fileURLToPath(new URL('./installations.html',import.meta.url)),
+    controller:fileURLToPath(new URL('./controller.html',import.meta.url)),
+    looting:fileURLToPath(new URL('./looting.html',import.meta.url)),
   } } },
 });

@@ -3,6 +3,7 @@ import type { LiteCCConfig } from "./types";
 export const DEFAULT_LITE_CC_CONFIG: Readonly<LiteCCConfig> = Object.freeze({
   standingHeight: 1.8,
   crouchingHeight: 1.15,
+  crawlingHeight: 0.75,
   radius: 0.35,
   gravity: 22,
   jumpSpeed: 9.5,
@@ -13,6 +14,7 @@ export const DEFAULT_LITE_CC_CONFIG: Readonly<LiteCCConfig> = Object.freeze({
   sprintSpeed: 5,
   crouchSpeed: 1.8,
   crouchSprintSpeed: 3,
+  crawlSpeed: 0.8,
   turnSpeed: 12,
   maxSlopeDegrees: 50,
   coyoteTime: 0.12,
@@ -41,6 +43,11 @@ export function resolveConfig(config: Partial<LiteCCConfig> = {}): LiteCCConfig 
   if (result.standingHeight < result.crouchingHeight) {
     throw new RangeError("standingHeight must be greater than or equal to crouchingHeight");
   }
+  // Preserve valid existing radius/height overrides when crawl is not configured.
+  if(config.crawlingHeight===undefined)result.crawlingHeight=Math.min(result.crouchingHeight,Math.max(result.crawlingHeight,result.radius*2));
+  if(!Number.isFinite(result.crawlingHeight)||result.crawlingHeight<result.radius*2||result.crawlingHeight>result.crouchingHeight){
+    throw new RangeError("crawlingHeight must be at least twice the radius and no greater than crouchingHeight");
+  }
   if (result.maxSlopeDegrees <= 0 || result.maxSlopeDegrees >= 90) {
     throw new RangeError("maxSlopeDegrees must be between 0 and 90");
   }
@@ -49,6 +56,7 @@ export function resolveConfig(config: Partial<LiteCCConfig> = {}): LiteCCConfig 
     result.sprintSpeed < 0 ||
     result.crouchSpeed < 0 ||
     result.crouchSprintSpeed < 0 ||
+    !Number.isFinite(result.crawlSpeed) || result.crawlSpeed < 0 ||
     result.groundAcceleration <= 0 ||
     result.groundBraking <= 0 ||
     result.airAcceleration < 0 ||

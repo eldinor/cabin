@@ -21,12 +21,12 @@ The exact Lite version is intentional: stance resizing uses a small, guarded ada
 - Ground and air acceleration
 - Separate acceleration and braking tuning
 - Camera-relative input helper and smooth facing yaw
-- Walk, sprint, crouch and crouch-sprint speed modes
+- Walk, sprint, crouch, crouch-sprint and crawl speed modes
 - Jump buffering and coyote time
 - Terminal velocity
 - External impulses and teleporting
 - Configurable dynamic-body pushing through `characterStrength` and `characterMass`
-- Standing/crouching capsule resizing
+- Standing/crouching/crawling capsule resizing
 - Feet-preserving stance changes
 - Built-in five-ray standing-clearance test with optional override
 - Descending-step ground snap
@@ -85,7 +85,9 @@ onPhysicsAfterStep(world, (dt) => {
 
 ## Stance safety
 
-Shrinking to crouch is immediate. Expansion back to standing is refused unless a clearance test is installed and returns `true`:
+Shrinking to crouch or crawl is immediate and preserves foot position. Expansion
+uses built-in overhead ray tests and is refused while blocked. A custom test can
+override the default:
 
 ```ts
 character.setClearanceTest((oldHeight, newHeight, radius) => {
@@ -94,7 +96,15 @@ character.setClearanceTest((oldHeight, newHeight, radius) => {
 });
 ```
 
-Keep all use of Babylon Lite private fields inside `src/lite-internals.ts`. When Lite exposes official capsule resizing, replace that adapter without changing the public LiteCC API.
+Set `crawl: true` in the step input to request crawling (takes priority over
+`crouch`). `crawlingHeight` defaults to 0.75 m, adjusted to fit existing radius
+overrides; `crawlSpeed` defaults to 0.8 m/s. Crawling does not sprint or jump.
+The controller test page uses a 0.65 m crawling height with a 0.25 m radius, Z to
+toggle crawling, and C to switch to crouching. Expansion attempts remain blocked
+under a ceiling and resume when clear. The package itself does not bind keys.
+
+Keep all use of Babylon Lite private fields inside `src/lite-internals.ts`.
+Capsule resizing uses Lite's public `setShapeOptions` API.
 
 ## Development
 

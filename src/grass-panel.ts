@@ -1,4 +1,4 @@
-import {GRASS_DEFAULTS,VEGETATION_STORAGE,validGrass,vegetationJSON} from './vegetation-settings';
+import {GRASS_DEFAULTS,GRASS_MAX_DENSITY,VEGETATION_STORAGE,validGrass,vegetationJSON} from './vegetation-settings';
 import {type addInstallationGrass} from './grass';
 
 type GrassControl=Awaited<ReturnType<typeof addInstallationGrass>>;
@@ -7,7 +7,7 @@ export function createGrassPanel(control:GrassControl,pause:()=>void,signal:Abor
   const button=document.createElement('button');button.id='grass-toggle';button.className='explore-button';button.textContent='Grass';button.setAttribute('aria-expanded','false');
   top.insertBefore(button,document.getElementById('parallax-toggle')??document.getElementById('enter'));
   const panel=document.createElement('aside');panel.id='grass-panel';panel.className='grass-panel panel';panel.hidden=true;
-  const fields=[['density','Density · tufts/m²',0,20,.5],['forestDensity','Forest density · %',0,100,1],
+  const fields=[['density','Density · tufts/m²',0,GRASS_MAX_DENSITY,.5],['forestDensity','Forest density · %',0,100,1],
     ['scaleMin','Minimum scale',.1,3,.05],['scaleMax','Maximum scale',.1,3,.05],
     ['fresh','Fresh weight',0,100,1],['aged','Aged weight',0,100,1],['dry','Dry weight',0,100,1],['tall','Tall weight',0,100,1],
     ['jitter','Position variation · %',0,100,1],['patchiness','Patchiness · %',0,100,1],['colorVariation','Color variation · %',0,50,1],['seed','Placement seed',0,4294967295,1],

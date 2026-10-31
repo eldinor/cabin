@@ -94,8 +94,9 @@ export class LiteCharacterController {
     this.supportYawDeltaValue = 0;
     const moveDirection = normalizedXZ(input.move);
 
-    this.updateStance(input.crouch === true);
-    if (input.jumpPressed) this.jumpBufferRemaining = this.config.jumpBufferTime;
+    this.updateStance(input.crawl ? "crawling" : input.crouch ? "crouching" : "standing");
+    if(this.stanceValue==="crawling")this.jumpBufferRemaining=0;
+    else if (input.jumpPressed) this.jumpBufferRemaining = this.config.jumpBufferTime;
     else this.jumpBufferRemaining = Math.max(0, this.jumpBufferRemaining - dt);
 
     const wasGrounded = this.groundedValue;
@@ -438,8 +439,7 @@ export class LiteCharacterController {
     });
   }
 
-  private updateStance(crouchRequested: boolean): void {
-    const requested: CharacterStance = crouchRequested ? "crouching" : "standing";
+  private updateStance(requested: CharacterStance): void {
     if (requested === this.stanceValue) return;
 
     const oldHeight = this.heightFor(this.stanceValue);
@@ -458,10 +458,12 @@ export class LiteCharacterController {
   }
 
   private heightFor(stance: CharacterStance): number {
+    if(stance==="crawling")return this.config.crawlingHeight;
     return stance === "standing" ? this.config.standingHeight : this.config.crouchingHeight;
   }
 
   private modeSpeed(sprint: boolean): number {
+    if(this.stanceValue==="crawling")return this.config.crawlSpeed;
     if (this.stanceValue === "crouching") {
       return sprint ? this.config.crouchSprintSpeed : this.config.crouchSpeed;
     }

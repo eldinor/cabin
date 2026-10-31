@@ -1,6 +1,6 @@
 import type { Vec3 } from "@babylonjs/lite";
 
-export type CharacterStance = "standing" | "crouching";
+export type CharacterStance = "standing" | "crouching" | "crawling";
 
 export interface LiteCCInput {
   /** World-space horizontal movement direction. LiteCC normalizes this value. */
@@ -14,11 +14,14 @@ export interface LiteCCInput {
   jumpPressed?: boolean;
   /** Requests the crouching stance while true. */
   crouch?: boolean;
+  /** Requests crawling while true; takes priority over crouching. */
+  crawl?: boolean;
 }
 
 export interface LiteCCConfig {
   standingHeight: number;
   crouchingHeight: number;
+  crawlingHeight: number;
   radius: number;
   gravity: number;
   jumpSpeed: number;
@@ -29,6 +32,7 @@ export interface LiteCCConfig {
   sprintSpeed: number;
   crouchSpeed: number;
   crouchSprintSpeed: number;
+  crawlSpeed: number;
   turnSpeed: number;
   maxSlopeDegrees: number;
   coyoteTime: number;
