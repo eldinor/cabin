@@ -12,6 +12,7 @@ import {createSharedSky} from './shared-sky';
 import {lightingProfile} from './lighting-settings';
 import {createAerialPerspective} from './aerial-perspective';
 import {createGrassMaterialVariant} from './grass-material-variants';
+import {initializeCsmReceiver} from './initialize-csm-receiver';
 
 /** Shared first outdoor preset. Parameters are metres and linear-light intensities. */
 export async function addOutdoorAtmosphere(engine:EngineContext,scene:SceneContext){
@@ -19,8 +20,10 @@ export async function addOutdoorAtmosphere(engine:EngineContext,scene:SceneConte
   scene.imageProcessing={exposure:1,contrast:1,toneMappingEnabled:false};
   setFog(scene,{mode:2,density:.0045,start:35,end:160,color:[.64,.69,.72]});
   const ambient=createHemisphericLight([0,1,0],.24);
+  ambient.name='outdoor-ambient';
   ambient.diffuseColor=[.78,.86,1];ambient.groundColor=[.24,.26,.22];addToScene(scene,ambient);
   const sun=createDirectionalLight([-.55,-.62,.35],1.55);
+  sun.name='outdoor-sun';
   sun.diffuse=[1,.94,.84];sun.specular=[1,.96,.9];addToScene(scene,sun);
   const lightingSettings=readLightingSettings();
   const environment=await createSharedSky(engine,scene,lightingProfile(lightingSettings));
@@ -28,7 +31,12 @@ export async function addOutdoorAtmosphere(engine:EngineContext,scene:SceneConte
   const shadows=createCsmDirectionalShadowGenerator(engine,sun,{mapSize:2048,numCascades:2,
     stabilizeCascades:true,shadowMaxZ:75,lambda:.65,cascadeBlendPercentage:.12,
     worldSpaceBias:.015,darkness:.16});sun.shadowGenerator=shadows;
-  const lighting=createOutdoorLighting(scene,sun,ambient,sky,shadows,environment,lightingSettings);
+  const moon=createDirectionalLight([.55,-.62,-.35],0);moon.name='outdoor-moon';addToScene(scene,moon);
+  const moonShadows=createCsmDirectionalShadowGenerator(engine,moon,{mapSize:1024,numCascades:2,
+    stabilizeCascades:true,shadowMaxZ:55,lambda:.65,cascadeBlendPercentage:.15,worldSpaceBias:.018,darkness:.2});
+  moon.shadowGenerator=moonShadows;
+  initializeCsmReceiver(engine,shadows);initializeCsmReceiver(engine,moonShadows);
+  const lighting=createOutdoorLighting(scene,sun,ambient,sky,shadows,environment,lightingSettings,{light:moon,shadows:moonShadows});
   const aerial=createAerialPerspective(scene,lighting);
   let meshes:typeof scene.meshes=[];
   function refreshShadows(){
@@ -45,6 +53,7 @@ export async function addOutdoorAtmosphere(engine:EngineContext,scene:SceneConte
       &&(!mesh.name.startsWith('green-bush-chunk-')||mesh.name.endsWith('-lod0'))
       &&(!mesh.name.startsWith('lilac-chunk-')||mesh.name.endsWith('-lod0')));
     setShadowTaskCasterMeshes(shadows,casters);
+    setShadowTaskCasterMeshes(moonShadows,casters);
   }
   onBeforeRender(scene,refreshShadows);
   return {refreshShadows,lighting,aerial,grassShadowFilter:createGrassMaterialVariant(scene,sun)};

@@ -1,6 +1,16 @@
 import {expect,it} from 'vitest';
 import {advanceLightingHour,LIGHTING_DEFAULTS,lightingJSON,lightingProfile,validLighting,withLightingWeather} from '../src/lighting-settings';
 
+it('uses a low-intensity cold moon opposite the sun at night only',()=>{
+  const night=lightingProfile({...LIGHTING_DEFAULTS,hour:0}),day=lightingProfile({...LIGHTING_DEFAULTS,hour:12});
+  expect(night.moonIntensity).toBeGreaterThan(0);expect(night.moonIntensity).toBeLessThan(.06);
+  expect(day.moonIntensity).toBe(0);expect(day.moonVisible).toBe(0);
+  expect(night.moonColor[2]).toBeGreaterThan(night.moonColor[0]);expect(night.moonDirection[1]).toBeGreaterThan(0);
+  night.sunDirection.forEach((v,i)=>expect(night.moonDirection[i]).toBe(-v));
+  for(let hour=0;hour<=24;hour+=.25){const p=lightingProfile({...LIGHTING_DEFAULTS,hour});expect(Math.hypot(...p.moonDirection)).toBeCloseTo(1);expect(Number.isFinite(p.moonIntensity)).toBe(true);}
+  expect(lightingProfile({...LIGHTING_DEFAULTS,hour:0,cloudCover:1}).moonIntensity).toBeLessThan(night.moonIntensity);
+});
+
 it('uses one normalized sun path for dawn, noon, dusk and night',()=>{
   const profile=(hour:number)=>lightingProfile({...LIGHTING_DEFAULTS,hour});
   const rotation=LIGHTING_DEFAULTS.northRotation*Math.PI/180;

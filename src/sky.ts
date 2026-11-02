@@ -35,10 +35,11 @@ export function updateCloudSky(sky:Mesh,p:LightingProfile){
   for(const [name,value] of [
     ['skySun',[...p.sunDirection,p.day]],['skyZenith',[...p.zenith,p.cloudCover]],['skyHorizon',[...p.horizon,p.twilight]],
     ['skyCloudDark',[...p.cloudDark,0]],['skyCloudLight',[...p.cloudLight,p.exposure]],['skySunColor',[...p.sunColor,0]],
+    ['skyMoon',[...p.moonDirection,p.moonVisible]],
   ] as const)setShaderUniform(material,name,value);
 }
 
-export const CLOUD_SKY_UNIFORMS=['skySun','skyZenith','skyHorizon','skyCloudDark','skyCloudLight','skySunColor'].map(name=>({name,type:'vec4<f32>' as const}));
+export const CLOUD_SKY_UNIFORMS=['skySun','skyZenith','skyHorizon','skyCloudDark','skyCloudLight','skySunColor','skyMoon'].map(name=>({name,type:'vec4<f32>' as const}));
 export const CLOUD_SKY_WGSL=`
       fn cloudSky(direction:vec3f)->vec3f{
         let ray=normalize(direction);
@@ -46,7 +47,13 @@ export const CLOUD_SKY_WGSL=`
         let uv=vec2f(atan2(ray.x,ray.z)/6.28318530718+.5,acos(clamp(ray.y,-1.0,1.0))/3.14159265359);
         let sky=textureSampleLevel(sharedSky,sharedSkySampler,uv,0.0);
         var color=max(sky.rgb,vec3f(0));
-        let disk=smoothstep(.99994,.99998,towardSun)*(1.0-sky.a)*shaderUniforms.skySun.w;
+        // Twice the previous angular diameter for both celestial disks.
+        let disk=smoothstep(.99976,.99992,towardSun)*(1.0-sky.a)*shaderUniforms.skySun.w;
         color=mix(color,shaderUniforms.skySunColor.rgb*24.0,disk);
+        let towardMoon=max(dot(ray,normalize(shaderUniforms.skyMoon.xyz)),0.0);
+        let moonVisibility=shaderUniforms.skyMoon.w*(1.0-sky.a);
+        let moonDisk=smoothstep(.99988,.99996,towardMoon)*moonVisibility;
+        color+=vec3f(.5,.65,1.0)*pow(towardMoon,128.0)*.025*moonVisibility;
+        color=mix(color,vec3f(1.5,1.7,2.1),moonDisk);
         return color;
       }`;

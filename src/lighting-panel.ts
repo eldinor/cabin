@@ -16,6 +16,7 @@ export function createLightingPanel(control:OutdoorLightingControl,pause:()=>voi
     <p id="lighting-time"></p><div class="lighting-presets">${[['dawn','Dawn'],['day','Day'],['dusk','Dusk'],['night','Night']].map(([id,label])=>`<button id="lighting-${id}">${label}</button>`).join('')}</div>
     <div class="model-actions"><button id="lighting-sunny">Sunny</button><button id="lighting-overcast">Overcast</button></div>
     <label class="parallax-enabled"><input id="lighting-autoCycle" type="checkbox"> Run day/night cycle</label>
+    <label class="parallax-enabled"><input id="lighting-moon-shadows" type="checkbox" aria-label="Moon shadows"> Enable moon shadows</label>
     <div class="grass-controls">${fields.map(([key,label,min,max,step])=>`<label>${label}<input id="lighting-${key}" aria-label="${label}" type="number" min="${min}" max="${max}" step="${step}"></label>`).join('')}</div>
     <p class="model-description">Sky, sunlight, shadows, ambient light and fog follow the same clock. Changes apply live.</p>
     <p id="lighting-environment"></p>
@@ -24,12 +25,15 @@ export function createLightingPanel(control:OutdoorLightingControl,pause:()=>voi
     <p id="lighting-status" role="status">Sunny daylight with directional shadows. Weather presets preserve the clock and exposure.</p>`;app.append(panel);
   const get=<T extends HTMLElement=HTMLElement>(id:string)=>panel.querySelector<T>(`#${id}`)!,status=(text:string)=>get('lighting-status').textContent=text;
   function clock(){const total=Math.floor(control.settings.hour%24*60),elevation=Math.asin(control.profile.sunDirection[1])*180/Math.PI;
+    get<HTMLInputElement>('lighting-moon-shadows').checked=control.moonShadowsEnabled;
     get('lighting-environment').textContent=control.environmentStatus;
     get('lighting-time').textContent=`${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')} | Sun ${elevation.toFixed(0)} degrees`;
     if(control.settings.autoCycle&&document.activeElement!==get('lighting-hour'))get<HTMLInputElement>('lighting-hour').value=control.settings.hour.toFixed(2);
   }
   function refresh(){get<HTMLInputElement>('lighting-autoCycle').checked=control.settings.autoCycle;for(const [key] of fields)get<HTMLInputElement>(`lighting-${key}`).value=String(control.settings[key]);clock();}
-  function commit(){const next:LightingSettings={...control.settings,autoCycle:get<HTMLInputElement>('lighting-autoCycle').checked};
+  function commit(event?:Event){if((event?.target as HTMLElement|undefined)?.id==='lighting-moon-shadows'){
+      control.setMoonShadowsEnabled(get<HTMLInputElement>('lighting-moon-shadows').checked);status('Moon shadows updated. Save to keep this setting.');return true;}
+    const next:LightingSettings={...control.settings,autoCycle:get<HTMLInputElement>('lighting-autoCycle').checked};
     for(const [key] of fields)next[key]=get<HTMLInputElement>(`lighting-${key}`).valueAsNumber;
     if(!validLighting(next)){status('Check the lighting parameter ranges.');return false;}control.update(next);clock();status('Lighting updated. Save to keep these settings.');return true;
   }
@@ -43,8 +47,8 @@ export function createLightingPanel(control:OutdoorLightingControl,pause:()=>voi
   for(const weather of ['sunny','overcast'] as const)get(`lighting-${weather}`).addEventListener('click',()=>{
     control.update(withLightingWeather(control.settings,weather));refresh();status(`${weather==='sunny'?'Sunny':'Overcast'} weather applied. Time and exposure preserved.`);
   },{signal});
-  get('lighting-reset').addEventListener('click',()=>{control.update({...LIGHTING_DEFAULTS});refresh();status('Noon defaults restored.');},{signal});
-  get('lighting-save').addEventListener('click',()=>{if(commit())try{localStorage.setItem(LIGHTING_STORAGE,lightingJSON(control.settings));status('Lighting settings saved.');}catch{status('Browser storage is unavailable.');}},{signal});
+  get('lighting-reset').addEventListener('click',()=>{control.setMoonShadowsEnabled(true);control.update({...LIGHTING_DEFAULTS});refresh();status('Noon defaults restored.');},{signal});
+  get('lighting-save').addEventListener('click',()=>{if(commit())try{localStorage.setItem(LIGHTING_STORAGE,lightingJSON(control.settings));control.saveMoonSettings();status('Lighting settings saved.');}catch{status('Browser storage is unavailable.');}},{signal});
   get('lighting-copy').addEventListener('click',()=>{if(commit())void(navigator.clipboard?.writeText(lightingJSON(control.settings))??Promise.reject()).then(()=>status('Lighting JSON copied.')).catch(()=>status('Use Export JSON to save the settings.'));},{signal});
   get('lighting-export').addEventListener('click',()=>{if(!commit())return;const url=URL.createObjectURL(new Blob([lightingJSON(control.settings)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='lighting-settings.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},{signal});
   const timer=setInterval(()=>{if(!panel.hidden)clock();},500);

@@ -5,8 +5,10 @@ const server=await createServer({server:{middlewareMode:true,hmr:false},logLevel
 try{
   const {createInstallationBiomes}=await server.ssrLoadModule('/src/installation-biomes.ts');
   const maps=createInstallationBiomes();
+  const packedColors=Buffer.from(maps.colors);
+  for(let i=0;i<packedColors.length;i+=4)packedColors[i+3]=maps.shore[i];
   const directory=new URL('../public/installations/biomes/',import.meta.url);fs.mkdirSync(directory,{recursive:true});
-  for(const [name,data] of [['forest-mask',maps.mask],['biome-colors',maps.colors],['biome-preview',maps.preview],['lakebed-mask',maps.shore]]){
+  for(const [name,data] of [['forest-mask',maps.mask],['biome-colors',packedColors],['biome-preview',maps.preview],['lakebed-mask',maps.shore]]){
     fs.writeFileSync(new URL(`${name}.png`,directory),PNG.sync.write({width:maps.size,height:maps.size,data:Buffer.from(data)}));
   }
   fs.writeFileSync(new URL('biomes.json',directory),JSON.stringify({resolution:maps.size,worldMetres:[115,118],yardMetres:[15,18],target:{grass:.5,forest:.5,rock:0},measuredDominantYardCoverage:maps.coverage,

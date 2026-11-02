@@ -27,6 +27,8 @@ try {
       rockyPreview: Array.from(maps.rockyPreview) };
   });
   const directory = fileURLToPath(new URL('../public/terrain/', import.meta.url));
+  // RGB remains display-space biome colour; alpha is linear shoreline coverage.
+  for(let i=0;i<result.colors.length;i+=4)result.colors[i+3]=result.shore[i];
   for (const [name, channel] of [['forest-mask', 'mask'], ['biome-colors', 'colors'], ['forest-regions', 'preview'],
     ['lakebed-mask', 'shore'], ['lakebed-regions', 'shorePreview'], ['grass-regions', 'grassPreview'], ['rocky-regions', 'rockyPreview']]) {
     fs.writeFileSync(`${directory}${name}.png`, PNG.sync.write({ width: result.size, height: result.size, data: Buffer.from(result[channel]) }));

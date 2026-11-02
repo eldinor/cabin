@@ -51,7 +51,7 @@ export async function addInstallationTrees(engine:EngineContext,scene:SceneConte
     const full=cloneTransformNode(templates.get(`fir-${d.variant}-lod0-${part}`)!) as Mesh,low=cloneTransformNode(templates.get(`fir-${d.variant}-lod1-${part}`)!) as Mesh;
     full.name=`fir-chunk-${x}-${z}-${d.variant}-${part}-lod0`;low.name=`fir-chunk-${x}-${z}-${d.variant}-${part}-lod1`;full.pickable=low.pickable=false;
     low.material=distantMaterial(low.material as import('@babylonjs/lite').PbrMaterialProps);
-    wind?.attach(full,'trees',d.height);wind?.attach(low,'trees',d.height);
+    wind?.attach(full,'trees',d.height,part==='foliage');wind?.attach(low,'trees',d.height,part==='foliage');
     if(FIR_IMPOSTORS_ENABLED){farMaterial(full,false,d.height);farMaterial(low,false,d.height);}
     if(part==='foliage'){stabilizeFoliage(full);stabilizeFoliage(low);}
     full.boundMin=[...bounds[d.variant].min];low.boundMin=[...bounds[d.variant].min];

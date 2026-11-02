@@ -5,6 +5,7 @@ import {addToScene,addAxisLockedBillboardSystem,addFacingBillboardSystem,addBill
   type EngineContext,type SceneContext,type SceneNode} from '@babylonjs/lite';
 import {sampleHeight,type TerrainData} from './terrain';
 import type {WindState} from './wind-settings';
+import {updateSceneLight,updateSceneLightPosition} from './scene-light-controls';
 
 /** Small native Lite billboard systems: no full-screen pass or shadow map. */
 export function createBonfireEffect(engine:EngineContext,scene:SceneContext,root:SceneNode,terrain:TerrainData,wind:WindState){
@@ -56,13 +57,13 @@ export function createBonfireEffect(engine:EngineContext,scene:SceneContext,root
   function detailWeight(distance:number){const t=Math.max(0,Math.min(1,(distance-10)/4));return 1-t*t*(3-2*t);}
   function update(dt:number,intensity:number){
     time+=dt;const visible=intensity>.001;flames.visible=smoke.visible=embers.visible=visible;
-    if(!visible){light.intensity=0;return;}
+    if(!visible){updateSceneLight(light,{intensity:0});return;}
     const m=root.worldMatrix,x=m[0]*local[0]+m[4]*local[1]+m[8]*local[2]+m[12],z=m[2]*local[0]+m[6]*local[1]+m[10]*local[2]+m[14];
     // Cull before terrain sampling, wind and sprite animation.
     // Two metres of margin lets every elevated sprite finish its shader fade.
     const camera=scene.camera?getCameraPosition(scene.camera):undefined;
     const distance=camera?Math.hypot(camera.x-x,camera.y-(m[1]*local[0]+m[5]*local[1]+m[9]*local[2]+m[13]),camera.z-z):0;
-    if(distance>=37){flames.visible=smoke.visible=embers.visible=false;light.intensity=0;return;}
+    if(distance>=37){flames.visible=smoke.visible=embers.visible=false;updateSceneLight(light,{intensity:0});return;}
     const detail=detailWeight(distance);
     smoke.visible=distance<32;embers.visible=detail>0;
     const y=Math.max(sampleHeight(terrain,x,z)+.06,m[1]*local[0]+m[5]*local[1]+m[9]*local[2]+m[13]);
@@ -85,9 +86,9 @@ export function createBonfireEffect(engine:EngineContext,scene:SceneContext,root
     if(embers.visible)for(let i=0;i<14;i++){const age=(time*(.36+(i%3)*.04)+i*.371)%1,angle=i*2.39996,radius=.06+age*.1;
       updateBillboardSpriteIndex(embers,i,{position:[x+(Math.cos(angle)*radius+w.x*age*age*.035)*scale,y+(.07+age*1.3)*scale,z+(Math.sin(angle)*radius+w.z*age*age*.035)*scale],
         sizeWorld:[.009*scale,.022*scale],color:[1,.5,.1,Math.sin(Math.PI*age)*.7*detail]});}
-    light.position.set(x,y+.28*scale,z);light.range=4*scale;
+    updateSceneLightPosition(light,[x,y+.28*scale,z]);
     const lightFade=Math.max(0,Math.min(1,(35-distance)/10));
-    light.intensity=intensity*lightFade*(1.8+.12*Math.sin(time*4.3)+.06*Math.sin(time*7.1));
+    updateSceneLight(light,{intensity:intensity*lightFade*(1.8+.12*Math.sin(time*4.3)+.06*Math.sin(time*7.1)),range:4*scale});
   }
   onSceneDispose(scene,()=>disposeSpriteAtlas(atlas));
   return {update,flames,smoke,embers,light};

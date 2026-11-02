@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {lootCameraRotation,lootRelativeRotation,multiplyLootRotation,levelLootRotation} from '../src/loot-orientation';
+import {lootCameraRotation,lootRelativeRotation,multiplyLootRotation,levelLootRotation,interpolateLootRotation} from '../src/loot-orientation';
 
 it('retains the horizontal grab angle through yaw and yaw wrap while staying level',()=>{
   const original=lootCameraRotation(.7),start=lootCameraRotation(2.4);
@@ -20,4 +20,12 @@ it('levels tipped items and handles a vertical forward axis',()=>{
   expect(level.x).toBe(0);expect(level.z).toBe(0);expect(level.y).toBeCloseTo(yaw.y,10);
   const vertical=levelLootRotation(multiplyLootRotation(yaw,{x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2}));
   expect(vertical.y).toBeCloseTo(yaw.y,10);
+});
+it('turns across the shortest arc and handles equivalent quaternion signs',()=>{
+  const start=lootCameraRotation(170*Math.PI/180),end=lootCameraRotation(-170*Math.PI/180);
+  const half=interpolateLootRotation(start,end,.5);
+  expect(Math.abs(half.y)).toBeCloseTo(1,8);expect(half.w).toBeCloseTo(0,8);
+  const same=interpolateLootRotation(start,{x:-start.x,y:-start.y,z:-start.z,w:-start.w},.5);
+  expect(same.y).toBeCloseTo(start.y,8);expect(same.w).toBeCloseTo(start.w,8);
+  expect(Math.hypot(same.x,same.y,same.z,same.w)).toBeCloseTo(1,8);
 });

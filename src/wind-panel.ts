@@ -10,11 +10,11 @@ export function createWindPanel(control:WindControl,pause:()=>void,signal:AbortS
     ['gustStrength','Gust addition (m/s)',0,10,.1],['gustInterval','Gust interval (s)',1,60,1],['gustSize','Gust size (m)',2,100,1],
     ['turbulence','Turbulence',0,1,.05],['seed','Wind seed',0,4294967295,1],
     ['grass','Grass response',0,2,.1],['clover','Clover response',0,2,.1],['flowers','Flower response',0,2,.1],
-    ['bushes','Bush response',0,2,.1],['trees','Fir response',0,2,.1]] as const;
+    ['bushes','Bush response',0,2,.1],['trees','Tree response',0,2,.1]] as const;
   panel.innerHTML=`<div class="eyebrow"><span>SHARED WIND</span><button id="wind-close" aria-label="Close wind panel">Close</button></div>
     <label class="parallax-enabled"><input id="wind-enabled" type="checkbox"> Enable wind</label>
     <div class="grass-controls">${fields.map(([key,label,min,max,step])=>`<label>${label}<input id="wind-${key}" type="number" aria-label="${label}" min="${min}" max="${max}" step="${step}"></label>`).join('')}</div>
-    <p class="model-description">Direction travels toward: 0 north, 90 east. Grass, clover and fir wind fades between 5 and 15 m. Bush wind stays active. Changes blend smoothly.</p>
+    <p class="model-description">Direction travels toward: 0 north, 90 east. Grass and clover wind fades between 5 and 15 m; tree sway fades between 20 and 50 m. Distant tree billboards stay still. Bush wind stays active. No leaf flutter. Changes blend smoothly.</p>
     <div class="model-actions"><button id="wind-reset">Reset defaults</button><button id="wind-save">Save settings</button></div>
     <div class="model-actions"><button id="wind-copy">Copy JSON</button><button id="wind-export">Export JSON</button></div>
     <p id="wind-status" role="status">Plants share one wind field. Water response will follow later.</p>`;

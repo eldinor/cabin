@@ -19,7 +19,7 @@ export async function addInstallationMaples(engine:EngineContext,scene:SceneCont
   for(const d of descriptors)for(const lod of [0,2,3] as const)for(const part of lod===3?['impostor']:['bark','foliage']){
     const mesh=templates.get(`maple-${d.variant}-lod${lod}-${part}`)!;
     if(lod>0)mesh.material=distant(mesh.material as import('@babylonjs/lite').PbrMaterialProps);
-    if(lod!==3)wind.attach(mesh,'trees',d.height);
+    if(lod!==3)wind.attach(mesh,'trees',d.height,part==='foliage');
     lodMaterial(mesh,lod,d.height);if(part!=='bark')stabilize(mesh);
   }
   type Group={mesh:Mesh;trees:MaplePlacement[];lod:0|2|3;key:string};

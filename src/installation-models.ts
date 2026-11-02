@@ -1,5 +1,23 @@
 import {type StoredModel} from './model-store';
 
+export const STREET_LAMP:StoredModel={
+  id:'world-street-lamp',filename:'street_lamp.glb',source:'glb/street_lamp.glb',
+  position:[-1.0022502598525176,.03,-2.2116177858735337],
+  rotation:[0,180,0],scale:[.1,.1,.1],pivot:'bottom-center',layoutRevision:'cabin-back-7m',
+};
+
+export const INDUSTRIAL_WALL_LIGHT:StoredModel={
+  id:'world-industrial-wall-light',filename:'industrial_wall_light-opt.glb',source:'glb/industrial_wall_light-opt.glb',
+  position:[-7.986206317729179,2.87889937548548,-13.322164138642295],
+  rotation:[0,0,0],scale:[1,1,1],pivot:'bottom-center',layoutRevision:'cabin-back-7m',
+};
+
+export const WATER_TOWER:StoredModel={
+  id:'011eea5b-b40e-42df-9135-d5bc137b5f19',filename:'water_tower_water_tanker_14_mb-opt.glb',source:'glb/water_tower_water_tanker_14_mb-opt.glb',
+  position:[-39.76147788037082,3.7640393111804817,15.100247313602253],
+  rotation:[0,0,0],scale:[.2,.2,.2],pivot:'bottom-center',layoutRevision:'cabin-back-7m',
+};
+
 export const OLD_WOODEN_SHED:StoredModel={
   id:'1e9f7ca6-9e15-4471-9d0c-a8f54e26dc89',filename:'old_wooden_shed.glb',source:'glb/old_wooden_shed.glb',
   position:[-13.849778152168573,-.04,-3.3693095563169093],

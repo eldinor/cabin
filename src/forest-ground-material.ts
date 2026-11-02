@@ -24,7 +24,7 @@ export async function createForestGroundMaterial(engine: EngineContext,options:{
   const rockBase = `${import.meta.env.BASE_URL}roads/add/rock_ground_02_2k/textures/rock_ground_02`;
   const repeat = { mipMaps: true, addressModeU: 'repeat' as const, addressModeV: 'repeat' as const, invertY: false };
   const clamp = { mipMaps: true, addressModeU: 'clamp-to-edge' as const, addressModeV: 'clamp-to-edge' as const, invertY: false };
-  const [baseColorTexture, normalTexture, ormTexture, height, mask, colors, lakebedMask,
+  const [baseColorTexture, normalTexture, ormTexture, height, mask, colors,
     grassColor, grassNormal, grassOrm, grassHeight] = await Promise.all([
     loadTexture2D(engine, `${base}_diff_2k.png`, { ...repeat, srgb: true }),
     loadTexture2D(engine, `${base}_nor_gl_2k.png`, repeat),
@@ -33,16 +33,14 @@ export async function createForestGroundMaterial(engine: EngineContext,options:{
     loadTexture2D(engine, `${import.meta.env.BASE_URL}${options.maps}/forest-mask.png`, clamp),
     // Biome colors were previously authored directly as display-space vertex colors.
     loadTexture2D(engine, `${import.meta.env.BASE_URL}${options.maps}/biome-colors.png`, { ...clamp, srgb: true }),
-    loadTexture2D(engine, `${import.meta.env.BASE_URL}${options.maps}/lakebed-mask.png`, clamp),
     createTexture2DArrayFromUrls(engine, [`${grassBase}_diff_2k.png`, `${rockBase}_diff_2k.png`,`${pebbleBase}_diff_2k.png`], { ...repeat, srgb: true }),
     createTexture2DArrayFromUrls(engine, [`${grassBase}_nor_gl_2k.png`, `${rockBase}_nor_gl_2k.png`,`${pebbleBase}_nor_gl_2k.png`], repeat),
     createTexture2DArrayFromUrls(engine, [`${grassBase}_arm_2k.png`, `${rockBase}_arm_2k.png`,`${pebbleBase}_arm_2k.png`], repeat),
     createTexture2DArrayFromUrls(engine, [`${grassBase}_disp_2k.png`, `${rockBase}_disp_2k.png`,`${pebbleBase}_disp_2k.png`], repeat),
   ]);
   const bindings = [['forestHeight', height], ['forestMask', mask], ['biomeColors', colors],
-    ['lakebedMask', lakebedMask],
     ['grassColor', grassColor], ['grassNormal', grassNormal], ['grassOrm', grassOrm], ['grassHeight', grassHeight]] as const;
-  const activeBindings=bindings.filter(([name])=>options.shore!==false||(!name.startsWith('pebble')&&name!=='lakebedMask'));
+  const activeBindings=bindings;
   const plugin: MaterialPlugin = {
     name: 'ForestGrassRockAndLakebedBiomeBlend',
     getUniforms:()=>({ubo:names.flatMap(name=>[{name:field(name),type:'vec4<f32>'},{name:`${field(name)}_fade`,type:'vec4<f32>'}])}),
@@ -98,7 +96,9 @@ export async function createForestGroundMaterial(engine: EngineContext,options:{
         roughness = mix(0.95, max(forestData.g, 0.55), forestBlend);
         occlusion = mix(1.0, forestData.r, forestBlend);
         N = normalize(mix(N_geom, normalize(TBN * forestNormal), forestBlend));
-        let lakebedData = textureSample(lakebedMask, lakebedMaskSampler, input.uv).rgb;
+        // Biome colour alpha carries linear shoreline coverage, freeing one
+        // texture binding for the second (moon) directional shadow light.
+        let lakebedData = vec3f(textureSample(biomeColors, biomeColorsSampler, input.uv).a,0.0,0.0);
         let pebbleFade = (1.0 - smoothstep(material.pom_pebbles_fade.x, material.pom_pebbles_fade.y, length(pebbleViewW)))
           * smoothstep(0.08, 0.25, pebbleViewTS.z) * lakebedData.r;
         let grassAmount = textureSample(forestMask, forestMaskSampler, input.uv).a;
@@ -164,7 +164,7 @@ export async function createForestGroundMaterial(engine: EngineContext,options:{
       `,
     } : null,
   };
-  // Optional shore-free consumers omit the lake mask and shore sampling.
+  // Optional shore-free consumers omit shore sampling; its mask is packed.
   // Pebbles share array layers with grass/rock, avoiding four extra samplers.
   if(options.shore===false){
     const original=plugin.getCustomCode!;

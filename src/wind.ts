@@ -3,7 +3,7 @@ import {createPbrMaterial,enablePbrMaterialPluginVertexData,getCameraPosition,ma
 import {WindState,WIND_DEFAULTS,WIND_STORAGE,validWind,type WindPlant} from './wind-settings';
 
 // Slow stem/branch bending only; no independent leaf or tip flutter.
-const RESPONSE={grass:[.045,.45],clover:[.025,.55],flowers:[.06,.5],bushes:[.035,.4],trees:[.006,.25]} as const;
+const RESPONSE={grass:[.045,.45],clover:[.025,.55],flowers:[.06,.5],bushes:[.035,.4],trees:[.010,.25]} as const;
 
 export function createWind(scene:SceneContext){
   enablePbrMaterialPluginVertexData();
@@ -12,13 +12,16 @@ export function createWind(scene:SceneContext){
   const state=new WindState(settings),materials=new Set<PbrMaterialProps>(),cache=new Map<PbrMaterialProps,Map<string,PbrMaterialProps>>();
   onBeforeRender(scene,delta=>{state.advance(Math.min(delta/1000,.1));for(const material of materials)markMaterialUboDirty(material);});
   onSceneDispose(scene,()=>{materials.clear();cache.clear();});
-  function attach(mesh:Mesh,plant:WindPlant,height:number){
-    const source=mesh.material as PbrMaterialProps,key=`${plant}:${height}`;
+  function attach(mesh:Mesh,plant:WindPlant,height:number,treeFoliage=false){
+    const source=mesh.material as PbrMaterialProps,key=`${plant}:${height}:${treeFoliage}`;
     let variants=cache.get(source);if(!variants){variants=new Map();cache.set(source,variants);}
     let material=variants.get(key);
     if(!material){
       const [bend,frequency]=RESPONSE[plant];
       const distanceFade=plant==='grass'||plant==='clover'||plant==='trees';
+      // Tree crowns need readable, slow motion across the nearby forest.
+      // Grass keeps its shorter range to suppress distant alpha shimmer.
+      const fadeNear=plant==='trees'?20:5,fadeFar=plant==='trees'?50:15;
       const plugin:MaterialPlugin={name:'world-wind',getUniforms:()=>({ubo:['windFlow','windWeather','windState','windPlant','windView'].map(name=>({name,type:'vec4<f32>',visibility:'vertex' as const}))}),
         getVaryings:()=>[{name:'windRotation',type:'vec4f'}],
         writeUbo(data,offsets){
@@ -37,9 +40,9 @@ export function createWind(scene:SceneContext){
         // MAIN_END, once finalWorld contains the actual instance transform.
         getCustomCode(stage){return stage==='vertex'?{CUSTOM_VERTEX_MAIN_END:`
           let windViewDistance=distance(finalWorld[3].xyz,material.windView.xyz);
-          let windDistanceFade=mix(1.0,1.0-smoothstep(5.0,15.0,windViewDistance),material.windView.w);
+          let windDistanceFade=mix(1.0,1.0-smoothstep(${fadeNear.toFixed(1)},${fadeFar.toFixed(1)},windViewDistance),material.windView.w);
           out.windRotation=vec4f(0.0,1.0,0.0,1.0);
-          // Distant grass and firs remain at rest and skip deformation work.
+          // Plants beyond their wind range remain at rest and skip deformation work.
           if(windDistanceFade>0.0){
           let windRoot=finalWorld[3].xz;
           let windBearing=material.windFlow.xy;
@@ -52,7 +55,20 @@ export function createWind(scene:SceneContext){
           let windTurn=material.windWeather.w*0.25*sin(windTime*0.7+dot(windRoot,vec2f(0.11,0.17))+material.windState.y);
           let windDirection=windBearing*cos(windTurn)+vec2f(-windBearing.y,windBearing.x)*sin(windTurn);
           let plantPhase=dot(windRoot,vec2f(0.173,0.317))+material.windState.y;
-          let windWeight=pow(clamp(position.y/material.windPlant.x,0.0,1.0),1.4)*windDistanceFade;
+          let plantHeight=clamp(position.y/material.windPlant.x,0.0,1.0);
+          ${plant==='trees'?`
+          // Shared stem curve keeps bark and foliage attached at the trunk.
+          // Roots and the lower fifth stay fixed; the crown takes most sway.
+          let crownWeight=smoothstep(.2,1.0,plantHeight);
+          let stemWeight=crownWeight*crownWeight*.6;
+          ${treeFoliage?`
+          // Branch flexibility grows away from the stem, with slow coherent
+          // motion across each crown. No per-leaf or high-frequency flutter.
+          let branchReach=smoothstep(.01,.22,length(position.xz)/material.windPlant.x);
+          let branchWeight=branchReach*smoothstep(.2,.55,plantHeight)*(.55+.15*sin(windTime*.35+plantPhase));
+          let windWeight=min(1.0,stemWeight+branchWeight)*windDistanceFade;
+          `:'let windWeight=stemWeight*windDistanceFade;'}
+          `:'let windWeight=pow(plantHeight,1.4)*windDistanceFade;'}
           let windSway=0.72+0.28*sin(windTime*material.windPlant.w+plantPhase);
           let windAngle=min(0.42,windSpeed*material.windPlant.y*material.windState.z)*windWeight*windSway;
           let windAxis=vec3f(windDirection.y,0.0,-windDirection.x);
@@ -80,7 +96,7 @@ export function createWind(scene:SceneContext){
       material=createPbrMaterial({...source,enableSpecularAA:source.enableSpecularAA??true,plugins:[...(source.plugins??[]),plugin]});variants.set(key,material);materials.add(material);
     }
     mesh.material=material;
-    // Bounds include maximum permitted bend/flutter for GPU and chunk culling.
+    // Bounds include maximum permitted bend for GPU and chunk culling.
     if(mesh.boundMin&&mesh.boundMax){
       const pad=height*Math.sin(.42)+.12;
       mesh.boundMin=[mesh.boundMin[0]-pad,mesh.boundMin[1]-pad,mesh.boundMin[2]-pad];

@@ -9,7 +9,7 @@ test('looting lab supports pickup, physical grabbing, containers and grid transf
     const response=await route.fetch(),body=await response.text(),marker='await registerSceneWithShadowSupport(scene);';
     expect(body).toContain(marker);
     await route.fulfill({response,body:body.replace(marker,`window.lootProbe={player,scene,world,items,containers,characterGrid,
-      get held(){return held;},get heldDistance(){return heldDistance;},
+      get held(){return session.held;},get heldDistance(){return session.heldDistance;},
       get look(){return {yaw,pitch};},turn(y,p){yaw+=y;pitch+=p;},
       aimAt(id){const t=items.get(id)?.mesh.position??containers.find(c=>c.grid.id===id)?.mesh.position;
         const dx=t.x-camera.position.x,dy=t.y-camera.position.y,dz=t.z-camera.position.z;
@@ -26,6 +26,8 @@ test('looting lab supports pickup, physical grabbing, containers and grid transf
   const middle=async()=>{await page.mouse.down({button:'middle'});await page.mouse.up({button:'middle'});};
   await page.locator('#walk').click();
   await position(1.7,5.3);await aim('ground-battery');await expect(page.locator('#loot-prompt')).toContainText('Battery');
+  await expect(page.locator('#crosshair')).toHaveAttribute('data-state','target');
+  expect(await page.evaluate(()=>(window as any).lootProbe.items.get('ground-battery').mesh.material._emissiveColor[1])).toBeGreaterThan(.2);
   await middle();await expect(page.locator('#item-count')).toHaveText('1');
   expect(await page.evaluate(()=>(window as any).lootProbe.items.get('ground-battery').state)).toBe('inventory');
   await page.keyboard.press('Tab');await expect(page.locator('#loot-panel')).toBeVisible();await expect(page.locator('#container-column')).toBeHidden();
@@ -36,12 +38,14 @@ test('looting lab supports pickup, physical grabbing, containers and grid transf
 
   await position(0,3.8);await aim('table-water');await expect(page.locator('#loot-prompt')).toContainText('Water bottle');
   await page.keyboard.press('g');await expect(page.locator('#holding')).toHaveText('Water bottle');
+  await expect(page.locator('#loot-prompt')).toHaveAttribute('data-state','grace');
   const before=await page.evaluate(()=>{const p=(window as any).lootProbe,h=p.held.mesh.position,c=p.scene.camera.position;return {distance:Math.hypot(h.x-c.x,h.y-c.y,h.z-c.z),setting:p.heldDistance};});
   await page.mouse.wheel(0,300);await page.waitForTimeout(200);
   const after=await page.evaluate(()=>{const p=(window as any).lootProbe,h=p.held.mesh.position,c=p.scene.camera.position;return {distance:Math.hypot(h.x-c.x,h.y-c.y,h.z-c.z),setting:p.heldDistance};});
   expect(after.setting).toBeLessThan(before.setting-.3);expect(after.distance).toBeLessThan(before.distance-.2);
   const orientation=()=>page.evaluate(()=>{const p=(window as any).lootProbe,q=p.held.mesh.rotationQuaternion;return {look:p.look,q:{x:q.x,y:q.y,z:q.z,w:q.w}};});
-  const first=await orientation();
+  // Compare stable holding after the short pickup-facing animation finishes.
+  await page.waitForTimeout(350);const first=await orientation();
   await page.evaluate(()=>(window as any).lootProbe.turn(.5,.2));await page.waitForTimeout(150);
   const turned=await orientation();
   const initialFace=lootRelativeRotation(lootCameraRotation(first.look.yaw),first.q);
@@ -62,10 +66,18 @@ test('looting lab supports pickup, physical grabbing, containers and grid transf
   await expect(page.locator('#holding')).toHaveText('Parts case');
   await page.mouse.wheel(0,400);await page.waitForTimeout(150);
   await expect(page.locator('#holding')).toHaveText('Parts case');
-  await page.evaluate(()=>{const p=(window as any).lootProbe;p.turn(0,-1.1-p.look.pitch);});
+  // Keep it clear of the floor while grace expires, then approach without
+  // touching. Amber warning should precede the automatic release.
+  const wheel=await page.evaluate(()=>{const p=(window as any).lootProbe;p.turn(0,-.3-p.look.pitch);return (p.heldDistance-2)/.0015;});
+  await page.mouse.wheel(0,wheel);await page.waitForTimeout(1000);
+  await page.evaluate(()=>{const p=(window as any).lootProbe,pitch=Math.asin((.17-p.scene.camera.position.y)/p.heldDistance);p.turn(0,pitch-p.look.pitch);});
+  await expect(page.locator('#loot-prompt')).toHaveAttribute('data-state','near');
+  await expect(page.locator('#loot-prompt')).toContainText('contact will drop');
+  await expect(page.locator('#holding')).toHaveText('Parts case');
+  await page.screenshot({path:'artifacts/looting-contact-warning.png'});
   await page.mouse.wheel(0,-1600);
-  await page.waitForTimeout(200);await expect(page.locator('#holding')).toHaveText('Parts case');
   await expect(page.locator('#holding')).toHaveText('Nothing');
+  await expect(page.locator('#loot-prompt')).toHaveAttribute('data-state','dropped');
   await expect(page.locator('#loot-message')).toContainText('dropped on contact');
   expect(await page.evaluate(()=>(window as any).lootProbe.items.get('ground-parts').state)).toBe('world');
   await expect(page.locator('#item-count')).toHaveText('2');
@@ -110,6 +122,7 @@ test('looting lab supports pickup, physical grabbing, containers and grid transf
     setPhysicsBodyTransform(p.world,p.items.get('ground-parts').body,{x:0,y:.1,z:1.8},{x:0,y:0,z:0,w:1});})()`);
   await page.locator('#walk').click();await aim('ground-parts');await middle();
   expect(await page.evaluate(()=>(window as any).lootProbe.items.get('ground-parts').state)).toBe('world');
+  await expect(page.locator('#crosshair')).toHaveAttribute('data-state','none');
   await page.keyboard.press('Escape');await page.screenshot({path:'artifacts/looting-world.png'});
   const fall=await page.evaluate(`(async()=>{const p=window.lootProbe,L=await import('/node_modules/.vite/deps/@babylonjs_lite.js'),item=p.items.get('table-bandage');
     L.setPhysicsBodyTransform(p.world,item.body,{x:5,y:4,z:5},{x:0,y:0,z:0,w:1});L.setPhysicsBodyLinearVelocity(p.world,item.body,{x:0,y:0,z:0});

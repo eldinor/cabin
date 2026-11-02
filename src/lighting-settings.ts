@@ -28,6 +28,9 @@ export function lightingProfile(s:LightingSettings){
   const x=Math.cos(phase),z=-Math.sin(phase)*Math.cos(tilt);
   const sunDirection:RGB=[x*Math.cos(rotation)+z*Math.sin(rotation),Math.sin(phase)*Math.sin(tilt),z*Math.cos(rotation)-x*Math.sin(rotation)];
   const elevation=sunDirection[1],day=smoothstep(-.12,.18,elevation),sunVisible=smoothstep(0,.18,elevation);
+  // First moon preset: a full-moon arc opposite the sun, sharing the clock.
+  const moonDirection=sunDirection.map(v=>-v) as RGB,moonColor:RGB=[.5,.65,1];
+  const moonVisible=smoothstep(0,.15,moonDirection[1])*(1-day);
   const twilight=(1-smoothstep(.05,.35,Math.abs(elevation)))*smoothstep(-.2,-.02,elevation);
   const warmth=1-smoothstep(.03,.45,elevation),cloud=s.cloudCover;
   const sunColor=mix(mix(mix([1,.96,.88],[1,.55,.3],warmth),[1,.96,.92],cloud*.4),[1,.43,.16],twilight*.4);
@@ -38,7 +41,9 @@ export function lightingProfile(s:LightingSettings){
   const zenith=mix(mix([.035,.065,.11],mix([.25,.4,.59],[.43,.51,.59],cloud),day),[.35,.19,.24],sunset*.25);
   const cloudDark=mix(mix([.055,.08,.12],[.47,.53,.6],day),[.4,.19,.12],sunset*.6);
   const cloudLight=mix(mix([.12,.17,.24],[.84,.86,.86],day),[.85,.46,.23],sunset*.7);
-  return {sunDirection,sunColor,day,twilight,horizon,zenith,cloudDark,cloudLight,
+  return {sunDirection,sunColor,moonDirection,moonColor,moonVisible,
+    moonIntensity:.055*Math.sqrt(Math.max(moonDirection[1],0))*moonVisible*(1-cloud*.75),
+    day,twilight,horizon,zenith,cloudDark,cloudLight,
     sunIntensity:1.8*Math.sqrt(Math.max(elevation,0))*sunVisible*(1-cloud*.72)*s.sunStrength,
     // Night fill is a navigation floor, not a second daylight source. Both sky
     // and ground hemispheres follow the clock so soil/props lose warm daylight.
