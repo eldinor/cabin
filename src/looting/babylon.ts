@@ -10,6 +10,8 @@ export function createBabylonLootAdapter(world:Parameters<typeof physicsRaycast>
   ignoreBody?:()=>PhysicsBody|undefined;
   /** Full local-space collision dimensions; only required for items, not containers. */
   dimensions:(handle:BabylonLootHandle)=>Vec3;
+  /** Restored after holding/stashing. Configure to exclude the player's collision group. */
+  worldCollideMask?:number;
 }):LootWorldAdapter<BabylonLootHandle,PhysicsBody>{
   const probes=new Map<BabylonLootHandle,PhysicsShape>();
   function probe(handle:BabylonLootHandle){
@@ -24,7 +26,7 @@ export function createBabylonLootAdapter(world:Parameters<typeof physicsRaycast>
       setPhysicsBodyTransform(world,handle.body,{x:0,y:-100,z:0},{x:0,y:0,z:0,w:1});zero(handle);},
     hold(handle){setPhysicsBodyMotionType(world,handle.body,PhysicsMotionType.ANIMATED);setPhysicsShapeFilterCollideMask(world,handle.shape,0);zero(handle);},
     release(handle,p,q){setMeshVisible(handle.mesh,true);setPhysicsBodyTransform(world,handle.body,p,q);setPhysicsBodyMotionType(world,handle.body,PhysicsMotionType.DYNAMIC);
-      setPhysicsShapeFilterCollideMask(world,handle.shape,~0);zero(handle);},
+      setPhysicsShapeFilterCollideMask(world,handle.shape,options.worldCollideMask??~0);zero(handle);},
     raycast(start,end){const hit=physicsRaycast(world,start,end);return hit.hasHit?(hit.body??undefined):undefined;},
     sweep:(handle,rotation,start,end)=>shapeCast(world,{shape:probe(handle),rotation,startPosition:start,endPosition:end,ignoreBody:options.ignoreBody?.()}),
     proximity:(handle,rotation,position,maxDistance)=>shapeProximity(world,{shape:probe(handle),rotation,position,maxDistance}),

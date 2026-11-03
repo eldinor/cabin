@@ -6,3 +6,9 @@
 .loot-inventory-panel button{pointer-events:auto;border:1px solid #a1b9c45c;border-radius:7px;padding:10px 15px;background:#172c3bec;color:inherit;font:12px Arial,sans-serif;cursor:pointer}
 .loot-inventory-panel button:disabled{opacity:.5;cursor:default}
 .loot-inventory-panel button:hover{background:#365365}
+.loot-inventory-panel .loot-stack-count{position:absolute;right:3px;bottom:2px;padding:2px 4px;border-radius:3px;background:#0a1927e8;color:#fff;font:700 12px Arial;line-height:1}
+.loot-inventory-panel .loot-context-menu{position:fixed;z-index:30;min-width:195px;max-width:calc(100vw - 16px);padding:6px;border:1px solid #9cb7c977;border-radius:8px;background:#112635;box-shadow:0 10px 32px #0008;display:flex;flex-direction:column;gap:3px}
+.loot-inventory-panel .loot-context-menu[hidden]{display:none}
+.loot-inventory-panel .loot-context-menu strong,.loot-inventory-panel .loot-context-menu>span{padding:7px 9px;font-size:12px;color:#bfd5df}
+.loot-inventory-panel .loot-context-menu button{text-align:left;border:0;background:transparent;border-radius:4px;padding:9px;font-size:13px}
+.loot-inventory-panel .loot-context-menu button:hover,.loot-inventory-panel .loot-context-menu button:focus-visible{background:#365365;outline:1px solid #a7e0c5}

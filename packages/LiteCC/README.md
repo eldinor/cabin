@@ -26,6 +26,7 @@ The exact Lite version is intentional: stance resizing uses a small, guarded ada
 - Terminal velocity
 - External impulses and teleporting
 - Configurable dynamic-body pushing through `characterStrength` and `characterMass`
+- Collision layers through `collisionMembershipMask` and `collisionCollideMask` (all groups by default), applied to the capsule and movement queries and preserved through stance changes.
 - Standing/crouching/crawling capsule resizing
 - Feet-preserving stance changes
 - Built-in five-ray standing-clearance test with optional override

@@ -24,7 +24,7 @@ export interface LootWorldAdapter<H,K> {
 export interface LootSettings {
   reach:number;contactGrace:number;holdMin:number;holdMax:number;holdDistance:number;
   inventoryDropDistance:number;inventoryDropClearance:number;
-  /** Seconds to ease the pickup pose into the authored front-facing pose. Zero disables it. */
+  /** Seconds to ease pickup and manual held-item turns. Zero disables animation. */
   grabTurnDuration:number;
 }
 export const DEFAULT_LOOT_SETTINGS:Readonly<LootSettings>={reach:3.5,contactGrace:1,holdMin:.7,holdMax:3,holdDistance:1.3,inventoryDropDistance:1.2,inventoryDropClearance:.65,grabTurnDuration:.3};
@@ -35,13 +35,15 @@ const identity=():Quat=>({x:0,y:0,z:0,w:1});
 export function createLootWorld<H extends object,K>(options:{
   inventory:LootInventory;character:LootGrid;adapter:LootWorldAdapter<H,K>;
   view:()=>LootView;settings?:Partial<LootSettings>;onEvent?:(event:LootEvent<H>)=>void;
+  /** Lazily creates a host-owned handle for split stacks when first dropped. */
+  createItemHandle?:(item:LootItem)=>H;
 }){
   const {inventory,character,adapter,view}=options,settings={...DEFAULT_LOOT_SETTINGS,...options.settings};
   if(![settings.reach,settings.holdMin,settings.holdMax,settings.holdDistance,settings.inventoryDropDistance,settings.inventoryDropClearance].every(v=>Number.isFinite(v)&&v>0)||
     !Number.isFinite(settings.contactGrace)||settings.contactGrace<0||!Number.isFinite(settings.grabTurnDuration)||settings.grabTurnDuration<0||settings.holdMax<settings.holdMin)throw Error('Invalid looting settings');
   const items=new Map<string,WorldLoot<H>>(),containers:LootContainer<H>[]=[],targets=new Map<K,WorldLoot<H>|LootContainer<H>>();
   let held:WorldLoot<H>|undefined,heldRotation=identity(),relativeRotation=identity(),pickupRelativeRotation=identity();
-  let heldAge=0,clearedContact=false,contactFlash=0,disposed=false;
+  let heldAge=0,turnAge=0,clearedContact=false,contactFlash=0,disposed=false;
   let heldDistance=clamp(settings.holdDistance);
   function clamp(value:number){return Math.max(settings.holdMin,Math.min(settings.holdMax,value));}
   function alive(){if(disposed)throw Error('Looting session is disposed');}
@@ -73,14 +75,32 @@ export function createLootWorld<H extends object,K>(options:{
     alive();if(held){dropHeld();return;}
     const target=aim();if(!target||'grid' in target)return;
     held=target;held.state='held';const pose=adapter.pose(held);heldRotation={...pose.rotation};
-    clearedContact=false;heldAge=0;contactFlash=0;
+    clearedContact=false;heldAge=0;turnAge=0;contactFlash=0;
     relativeRotation=lootFacingRotation(inventory.definition(held.type).orientation);
     pickupRelativeRotation=lootRelativeRotation(lootCameraRotation(view().yaw),heldRotation);
     const p=view().position;heldDistance=clamp(Math.hypot(pose.position.x-p.x,pose.position.y-p.y,pose.position.z-p.z));
     adapter.hold(held);emit('grabbed',held);return held;
   }
+  /** Add a local-X turn to the held target; restarting a turn never resets contact grace. */
+  function rotateHeldX(angle=Math.PI/2){
+    alive();if(!held||!Number.isFinite(angle))return false;
+    pickupRelativeRotation=lootRelativeRotation(lootCameraRotation(view().yaw),adapter.pose(held).rotation);
+    relativeRotation=multiplyLootRotation(relativeRotation,{x:Math.sin(angle/2),y:0,z:0,w:Math.cos(angle/2)});
+    turnAge=0;return true;
+  }
+  function registerItem(item:LootItem,handle:H,state:'world'|'inventory'='world'){
+    alive();inventory.quantity(item);
+    if(items.has(item.id)||targets.has(adapter.key(handle)))throw Error(`Duplicate loot registration: ${item.id}`);
+    const entry=Object.assign(handle,{...item,state}) as WorldLoot<H>;items.set(item.id,entry);targets.set(adapter.key(handle),entry);
+    if(state==='inventory')adapter.stash(entry);return entry;
+  }
   function dropFromInventory(id:string){
-    alive();const entry=character.items.find(i=>i.id===id),item=items.get(id);if(!entry||!item||item.state!=='inventory')return false;
+    alive();const entry=character.items.find(i=>i.id===id);if(!entry)return false;
+    inventory.quantity(entry);
+    let item=items.get(id);
+    if(!item&&options.createItemHandle)item=registerItem(entry,options.createItemHandle(entry),'inventory');
+    if(!item||item.state!=='inventory')return false;
+    if(entry.quantity===undefined)delete item.quantity;else item.quantity=entry.quantity;
     const rotation=multiplyLootRotation(lootCameraRotation(view().yaw),lootFacingRotation(inventory.definition(item.type).orientation));
     const spot=heldPosition(item,settings.inventoryDropDistance,rotation);if(spot.distance<settings.inventoryDropClearance)return false;
     release(item,spot.position,rotation);character.items.splice(character.items.indexOf(entry),1);emit('inventory-dropped',item);return true;
@@ -88,8 +108,8 @@ export function createLootWorld<H extends object,K>(options:{
   function update(dt:number,enabled=true){
     alive();dt=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));contactFlash=Math.max(0,contactFlash-dt);let nearSurface=false;
     if(held){
-      const item=held;heldAge+=dt;const canAutoDrop=heldAge>=settings.contactGrace;
-      const progress=settings.grabTurnDuration===0?1:Math.min(1,heldAge/settings.grabTurnDuration);
+      const item=held;heldAge+=dt;turnAge+=dt;const canAutoDrop=heldAge>=settings.contactGrace;
+      const progress=settings.grabTurnDuration===0?1:Math.min(1,turnAge/settings.grabTurnDuration);
       const ease=progress*progress*(3-2*progress);
       const facing=progress===1?relativeRotation:interpolateLootRotation(pickupRelativeRotation,relativeRotation,ease);
       heldRotation=multiplyLootRotation(lootCameraRotation(view().yaw),facing);
@@ -117,17 +137,12 @@ export function createLootWorld<H extends object,K>(options:{
     items:items as ReadonlyMap<string,WorldLoot<H>>,containers:containers as readonly LootContainer<H>[],settings:settings as Readonly<LootSettings>,
     get held(){return held;},get heldDistance(){return heldDistance;},
     adjustHeldDistance(delta:number){alive();if(Number.isFinite(delta))heldDistance=clamp(heldDistance+delta);},
-    registerItem(item:LootItem,handle:H,state:'world'|'inventory'='world'){
-      alive();inventory.definition(item.type);
-      if(items.has(item.id)||targets.has(adapter.key(handle)))throw Error(`Duplicate loot registration: ${item.id}`);
-      const entry=Object.assign(handle,{...item,state}) as WorldLoot<H>;items.set(item.id,entry);targets.set(adapter.key(handle),entry);
-      if(state==='inventory')adapter.stash(entry);return entry;
-    },
+    registerItem,
     registerContainer(grid:LootGrid,handle:H){
       alive();if(containers.some(c=>c.grid.id===grid.id)||targets.has(adapter.key(handle)))throw Error(`Duplicate container registration: ${grid.id}`);
       const entry=Object.assign(handle,{grid}) as LootContainer<H>;containers.push(entry);targets.set(adapter.key(handle),entry);return entry;
     },
-    aim,interact,grab,dropHeld,dropFromInventory,update,
+    aim,interact,grab,rotateHeldX,dropHeld,dropFromInventory,update,
     /** Host policy, e.g. recovery after falling beyond a test scene's bounds. */
     moveWorldItem(id:string,position:Vec3,rotation:Quat=identity()){
       alive();const item=items.get(id);if(!item||item.state!=='world')return false;release(item,position,rotation);return true;

@@ -25,6 +25,8 @@ import {addInstallationTrunks} from './trunks';
 
 // Keep the prepared variants available, without loading or colliding them for now.
 const INSTALLATION_TRUNKS_ENABLED=false;
+// Visual direction: fir-only forest. Retain the switch for archived maple comparisons.
+const FIR_ONLY_FOREST=true;
 import { addForestRocks } from './forest-rocks';
 import {addInstallationBoulders} from './boulders';
 import { addInstallationGrass,grassExclusions } from './grass';
@@ -194,11 +196,11 @@ async function boot(){
   },atmosphere.grassShadowFilter);
   createParallaxPanel(groundMaterial.terrainParallax,['forest','grass','rocky','pebbles'],pause,events.signal,'installation-terrain-parallax');
   createGrassPanel(grass,()=>{pause();closePlacement?.();},events.signal);
-  trees=await addInstallationTrees(engine,scene,world,terrain,vegetationExclusions,wind);
-  const maples=await addInstallationMaples(engine,scene,world,terrain,vegetationExclusions,trees,wind);
+  trees=await addInstallationTrees(engine,scene,world,terrain,vegetationExclusions,wind,{replaceMaples:FIR_ONLY_FOREST});
+  const maples=FIR_ONLY_FOREST?undefined:await addInstallationMaples(engine,scene,world,terrain,vegetationExclusions,trees,wind);
   createTreePanel(trees,()=>{pause();closePlacement?.();},events.signal);
   bushes=await addInstallationBushes(engine,scene,terrain,vegetationExclusions,wind);
-  const greenBushes=await addInstallationGreenBushes(engine,scene,terrain,vegetationExclusions,bushes,trees,()=>[...trees!.placements,...maples.placements],wind);
+  const greenBushes=await addInstallationGreenBushes(engine,scene,terrain,vegetationExclusions,bushes,trees,()=>[...trees!.vegetationRoots,...(maples?.placements??[])],wind);
   createBushPanel(bushes,()=>{pause();closePlacement?.();},events.signal,greenBushes);
   if(INSTALLATION_TRUNKS_ENABLED)trunks=await addInstallationTrunks(engine,scene,world,terrain,vegetationExclusions);
   createWindPanel(wind,()=>{pause();closePlacement?.();},events.signal);

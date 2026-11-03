@@ -8,6 +8,7 @@ reloading restores the starter items and containers.
 
 - MMB: pick up the targeted loose item, or open the targeted crate. Reach is 3.5 m (also used for G grabbing).
 - G: grab a loose item physically; press again to drop it with gravity. Contact with a collider also drops it automatically.
+- R: while holding loot, add a smooth 90-degree turn around the item's local X axis. Each press adds one step; keyboard repeat is ignored. Four presses return to the original holding orientation. This does not reset the player.
 - Wheel: adjust the held distance, clamped to 0.7–3 m. Scroll up moves farther; scroll down moves closer.
 - Tab: character inventory; closes the inventory and resumes movement when already open.
 - Esc: close the inventory / release the mouse.
@@ -20,6 +21,34 @@ an item to rotate it, or drop a character item back into the world as its physic
 loot mesh with gravity. It can be grabbed or looted again. A blocked drop keeps
 the item in the inventory. Take all
 transfers everything that fits and leaves the rest in the crate.
+
+## Stacks and context actions
+
+Right-click a loot item in either inventory grid:
+
+- **Drop** is available for character inventory items and drops the full stack
+  into the world. It also works with a container open, but is not offered on
+  container items. A blocked drop leaves the stack in inventory.
+
+- **Split** creates exactly the configured default split size in a free slot in
+  the same grid. Matches split by 20 (maximum 100), ammo by 30 (maximum 120).
+  The source must retain at least one unit. No room means no quantity changes.
+- **Use** consumes one unit of a consumable, deleting an empty stack. Rations,
+  water and bandages are enabled. A host callback is ready for future player-stat
+  effects; this pass only consumes the unit and shows confirmation.
+- **Transfer** moves the whole stack to the other grid. It is available only
+  while a container is open, and fills matching stacks before finding a new slot.
+  If the whole stack cannot fit, nothing moves.
+
+Drag a stack onto a matching one to fill it up to its limit; excess stays at the
+source. Stack quantity badges and total weights update immediately. Escape or an
+outside click dismisses the menu. Take all and double-click use the same stacking
+rules. Dropping a stack releases its full quantity as one loot mesh; picking it
+back up restores/merges that quantity. Split stacks receive unique IDs and create
+physics handles only if dropped, through the injected world-item factory.
+
+Examples: the storage crate contains 90 ammo and 80 matches; ground examples to
+its right contain 60 ammo and 80 matches. The original supply crate is unchanged.
 
 ## Structure
 
@@ -37,7 +66,8 @@ threshold and 1-second grace period still govern dropping.
 
 Gameplay inventory weights are defined per type in whole grams and displayed
 in kg. The character's carried total and the container's contents total update
-after transfers, Take all, and dropping. Hover or select an item to see its weight.
+after transfers, splitting, consumption, Take all, and dropping. Weights below are per unit;
+stack weights multiply by quantity. Hover or select an item to see its total weight.
 
 | Item | Game weight |
 | --- | ---: |
@@ -47,6 +77,8 @@ after transfers, Take all, and dropping. Hover or select an item to see its weig
 | Battery | 0.12 kg |
 | Tool | 0.90 kg |
 | Parts case | 1.80 kg |
+| Match (one unit) | 0.001 kg |
+| Ammo round (one unit) | 0.012 kg |
 
 These are inventory values, separate from the experimental 0.35 kg Havok mass.
 No carrying limit or movement penalty is applied yet.
@@ -54,7 +86,7 @@ No carrying limit or movement penalty is applied yet.
 The reusable system now lives in `src/looting/`; see [integration and ownership documentation](src/looting/README.md).
 It is a standalone source module, not an npm package. Its core entrypoint imports
 no Babylon, Havok, DOM, LiteCC or application modules. Item definitions are supplied
-by each app; the lab's six primitive definitions live in `src/looting-test-items.ts`.
+by each app; the lab's eight primitive definitions live in `src/looting-test-items.ts`.
 
 - `inventory.ts`: configurable catalog, footprints, weights and atomic transfers.
 - `world.ts`: item/container registration, targeting, ownership, grabbing,
@@ -72,7 +104,7 @@ plain serializable records instead of renderer/physics handles. Runtime cleanup
 releases owned probes and listeners while leaving host scene assets intact.
 
 IDs identify individual items; rotation swaps their footprint axes. Rejected
-transfers leave both grids intact. No stacking or equipment slots yet.
+transfers leave both grids intact. Stacking/splitting is supported; equipment slots are not implemented.
 
 World targeting uses Havok's closest ray hit, so intervening colliders block
 interaction. Item ownership is one of world, held, or inventory. Inventory
@@ -106,7 +138,16 @@ purple LEFT (-X), green TOP (+Y), and grey BASE (-Y). Each has a grid, upward
 arrow and asymmetric corner dot to reveal mirrored/rotated UVs. Cylinder sides
 use a matching wrap label; their caps are marked separately. The atlas and
 test-specific mesh UVs stay outside the reusable looting module.
+The long tool uses local +X as its front so its 0.48 × 0.12 m broad side faces
+the camera, rather than its small end cap. It uses a matching atlas variant with
+the gold FRONT (+X) label on that side. Other primitives retain their +Z fronts.
 Dropping retains the last displayed world orientation.
+Loose and dropped loot do not collide with the player. They still collide with
+ground, tables, walls and other loot, and pickup/grab targeting still sees them.
+The lab uses separate Havok groups (loot 2, player 4); the adapter restores its
+configured `worldCollideMask` after every drop. LiteCC filters both its native
+capsule and its step, snap, ledge and clearance rays, preserving the masks through
+stance changes. The default LiteCC masks remain all groups for other pages.
 A separate oriented box query checks camera-to-target clearance and the path
 from the previous position, ignoring the character's own body. A final proximity
 test rejects penetrating rotated poses near walls/corners. A blocked sweep or
@@ -121,7 +162,7 @@ for loose loot items, not the table or containers themselves.
 
 ## Verification
 
-`npx vitest run tests/loot-inventory.test.ts tests/loot-orientation.test.ts tests/looting-world.test.ts`
+`npx vitest run tests/loot-inventory.test.ts tests/loot-orientation.test.ts tests/looting-world.test.ts tests/loot-stacks.test.ts tests/loot-collision.test.ts`
 checks dimensions, rotation, rejected transfers, crate packing, custom catalogs,
 serializable inventory records, independent sessions, physical holding/grace,
 blocked inventory drops and idempotent cleanup using an engine-free adapter.
@@ -131,3 +172,7 @@ rotation, G grab/drop, wheel adjustment, crate grids, drag transfers, blocked
 drops, double-click transfers, inventory drops, and interaction occlusion.
 Its scene probe is injected by the test fixture and is not exposed by the app.
 Captures are in `artifacts/looting-world.png` and `artifacts/looting-inventory.png`.
+
+`npx playwright test tests/browser/loot-stacks.spec.ts` checks context actions in
+both grids, item-specific split amounts, drag merging, use, transfers, weights,
+menu dismissal and materializing split stacks as dropped world loot.

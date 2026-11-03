@@ -4,7 +4,7 @@ import {createBoxData,createCylinderData,createMeshFromData,createTexture2DFromP
 // Lab-only diagnostic atlas. It is deliberately outside the reusable looting module.
 // Boxes use six face tiles; cylinders share the last row as an unwrapped label.
 const TILE=256,WIDTH=TILE*4,HEIGHT=TILE*3;
-const faces=[
+const defaultFaces=[
   {name:'FRONT',axis:'+Z',color:'#e5b64c'},
   {name:'BACK',axis:'-Z',color:'#63a9dc'},
   {name:'RIGHT',axis:'+X',color:'#dc7968'},
@@ -13,7 +13,14 @@ const faces=[
   {name:'BASE',axis:'-Y',color:'#a2afbb'},
 ] as const;
 
-export function createLootTestTextures(engine:EngineContext){
+export function createLootTestTextures(engine:EngineContext,frontAxis:'z'|'x'='z'){
+  // Physical face order is +Z, -Z, +X, -X, +Y, -Y. For long Z-shaped
+  // items, +X is the broad front; labels and local-axis annotations must agree.
+  const faces=frontAxis==='z'?defaultFaces:[
+    {...defaultFaces[3],axis:'+Z'}, {...defaultFaces[2],axis:'-Z'},
+    {...defaultFaces[0],axis:'+X'}, {...defaultFaces[1],axis:'-X'},
+    defaultFaces[4],defaultFaces[5],
+  ];
   const canvas=document.createElement('canvas');canvas.width=WIDTH;canvas.height=HEIGHT;
   const ctx=canvas.getContext('2d')!;
   function label(x:number,y:number,width:number,name:string,axis:string,color:string){

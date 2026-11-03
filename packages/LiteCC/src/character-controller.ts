@@ -17,6 +17,7 @@ import {
   getAnimatedSupportBody,
   resetCharacterContacts,
   resizeCharacterCapsule,
+  setCharacterCollisionFilter,
 } from "./lite-internals";
 import type {
   CharacterStance,
@@ -313,7 +314,7 @@ export class LiteCharacterController {
         y: fromLow.y,
         z: position.z + direction.z * endDistance + lateralZ,
       };
-      const obstruction = physicsRaycast(this.world, fromLow, toLow);
+      const obstruction = this.raycast(fromLow, toLow);
       if (!obstruction.hasHit) continue;
       // Walkable ramps stay with Havok's slope solver; stepping is reserved
       // for a wall-like riser followed by a walkable top.
@@ -321,11 +322,11 @@ export class LiteCharacterController {
 
       const fromHigh = { x: fromLow.x, y: clearanceY, z: fromLow.z };
       const toHigh = { x: toLow.x, y: clearanceY, z: toLow.z };
-      if (physicsRaycast(this.world, fromHigh, toHigh).hasHit) continue;
+      if (this.raycast(fromHigh, toHigh).hasHit) continue;
 
       const downFrom = { x: toLow.x, y: clearanceY, z: toLow.z };
       const downTo = { x: toLow.x, y: feetY - this.config.stepSkin, z: toLow.z };
-      const landing = physicsRaycast(this.world, downFrom, downTo);
+      const landing = this.raycast(downFrom, downTo);
       if (!landing.hasHit || landing.hitNormal.y < this.physics.maxSlopeCosine) continue;
 
       const rise = landing.hitPoint.y - feetY;
@@ -360,7 +361,7 @@ export class LiteCharacterController {
     const clearance = this.physics.keepDistance + this.physics.keepContactTolerance;
     const from = { x: position.x, y: feetY + this.config.stepSkin, z: position.z };
     const to = { x: position.x, y: feetY - this.config.groundSnapDistance, z: position.z };
-    const hit = physicsRaycast(this.world, from, to);
+    const hit = this.raycast(from, to);
     if (!hit.hasHit || hit.hitNormal.y < this.physics.maxSlopeCosine) return null;
     // Snap-down is for flat stair tops and small ledges. Repeated vertical
     // correction on an inclined ramp fights Havok's support motion and causes
@@ -397,7 +398,7 @@ export class LiteCharacterController {
         z: position.z + direction.z * distance,
       };
       const to = { x: from.x, y: from.y - this.config.ledgeProbeDepth, z: from.z };
-      const hit = physicsRaycast(this.world, from, to);
+      const hit = this.raycast(from, to);
       if (!hit.hasHit) {
         nearLedge = true;
       } else if (hit.hitNormal.y >= this.physics.maxSlopeCosine) {
@@ -430,8 +431,7 @@ export class LiteCharacterController {
       [0, -radial],
     ];
     return offsets.every(([x, z]) => {
-      const hit = physicsRaycast(
-        this.world,
+      const hit = this.raycast(
         { x: position.x + x, y: startY, z: position.z + z },
         { x: position.x + x, y: endY, z: position.z + z },
       );
@@ -452,6 +452,7 @@ export class LiteCharacterController {
     }
 
     resizeCharacterCapsule(this.physics, oldHeight, newHeight, this.config.radius);
+    setCharacterCollisionFilter(this.physics,this.world,this.config.collisionMembershipMask,this.config.collisionCollideMask);
     this.stanceValue = requested;
     this.groundedValue = false;
     this.events.emit("stanceChanged", { stance: requested });
@@ -521,7 +522,12 @@ export class LiteCharacterController {
     this.animatedSupportRotation = currentSupportRotation;
   }
 
+  private raycast(from:Vec3,to:Vec3){
+    return physicsRaycast(this.world,from,to,{membership:this.config.collisionMembershipMask,collideWith:this.config.collisionCollideMask});
+  }
+
   private applyPhysicsConfig(): void {
+    setCharacterCollisionFilter(this.physics,this.world,this.config.collisionMembershipMask,this.config.collisionCollideMask);
     this.physics.maxSlopeCosine = Math.cos((this.config.maxSlopeDegrees * Math.PI) / 180);
     this.physics.maxAcceleration = this.config.groundAcceleration;
     this.physics.acceleration = 1;

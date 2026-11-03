@@ -5,11 +5,11 @@ import havokWasm from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import {LiteCharacterController} from '@bjs-cc/litecc';
 import {addToScene,createEngine,createSceneContext,createFreeCamera,createBox,createPbrMaterial,setPbrEmissive,markMaterialUboDirty,
   createDirectionalLight,createHemisphericLight,createCsmDirectionalShadowGenerator,setShadowTaskCasterMeshes,
-  createHavokWorld,createPhysicsAggregate,PhysicsShapeType,onBeforeRender,onPhysicsAfterStep,registerSceneWithShadowSupport,
+  createHavokWorld,createPhysicsAggregate,PhysicsShapeType,setPhysicsShapeFilterMembershipMask,setPhysicsShapeFilterCollideMask,onBeforeRender,onPhysicsAfterStep,registerSceneWithShadowSupport,
   startEngine,stopEngine,resizeEngine,disposePhysics,disposeScene,disposeEngine,decodeError,
-  type Mesh,type Vec3,type PbrMaterialProps} from '@babylonjs/lite';
+  type Mesh,type Vec3,type PhysicsBody,type PbrMaterialProps} from '@babylonjs/lite';
 import {StepCameraSmoothing} from './step-camera';
-import {createLootInventory,createLootWorld,formatLootWeight,type LootGrid} from './looting';
+import {createLootInventory,createLootWorld,formatLootWeight,type LootGrid,type LootItem} from './looting';
 import {createLootPanel} from './looting/panel';
 import {createBabylonLootAdapter,type BabylonLootHandle} from './looting/babylon';
 import {LOOT_TYPES,type LootType} from './looting-test-items';
@@ -22,14 +22,15 @@ const {addLoot}=inventory;
 const canvas=document.querySelector<HTMLCanvasElement>('#world')!;
 const LOOT_REACH=3.5;
 const LOOT_MASS_KG=.35;
+const LOOT_GROUP=2,PLAYER_GROUP=4,LOOT_COLLIDES_WITH=~PLAYER_GROUP;
 document.querySelector<HTMLDivElement>('#app')!.innerHTML=`<header><strong>CABIN<small>LOOTING LAB</small></strong>
   <span id="status" role="status">Preparing looting test</span><a href="./controller.html">Controller test</a>
   <a href="./installations.html">Installation test</a><button id="inventory-button" disabled>Inventory · Tab</button>
   <button id="walk" disabled>Loading…</button></header><div id="crosshair"></div>
   <p id="loot-message" role="status">Click Walk to capture the mouse. Esc releases it.</p><div id="loot-prompt" hidden></div>
-  <aside id="loot-info"><h1>Looting test</h1><p>Primitive items on the table and ground. Two searchable crates.</p><p>Gold FRONT (+Z) faces you when held. Other sides have different colors; arrows point up.</p>
-    <ul><li><b>MMB</b> · take an item / open a crate</li><li><b>G</b> · grab / drop held item</li><li><b>Mouse wheel</b> · holding distance</li><li><b>Tab</b> · character inventory</li><li><b>Esc</b> · close / release mouse</li></ul>
-    <p>Reach: ${LOOT_REACH} m<br>Hold distance: 0.7–3 m<br>Mint: target · Amber: near contact</p><dl><div><dt>Inventory items</dt><dd id="item-count">0</dd></div>
+  <aside id="loot-info"><h1>Looting test</h1><p>Primitive items on the table and ground. Two searchable crates.</p><p>Gold FRONT faces you when held. Long items use their broad side. Other sides have different colors; arrows point up.</p>
+    <ul><li><b>MMB</b> · take an item / open a crate</li><li><b>G</b> · grab / drop held item</li><li><b>R</b> · rotate held item 90° X</li><li><b>Mouse wheel</b> · holding distance</li><li><b>Tab</b> · character inventory</li><li><b>Esc</b> · close / release mouse</li></ul>
+    <p>Reach: ${LOOT_REACH} m<br>Hold distance: 0.7–3 m<br>Mint: target · Amber: near contact</p><dl><div><dt>Inventory stacks</dt><dd id="item-count">0</dd></div>
       <div><dt>Holding</dt><dd id="holding">Nothing</dd></div></dl></aside>
   <footer><span id="position"></span><span>WASD move · Shift run · Space jump · C crouch</span></footer>`;
 const el=(id:string)=>document.getElementById(id)!;
@@ -38,7 +39,7 @@ let ready=false,active=false,jump=false,crouch=false,yaw=Math.PI,pitch=-.11,drag
 let dispose:(()=>void)|undefined,interact:(()=>void)|undefined,grab:(()=>void)|undefined;
 let openInventory:(()=>void)|undefined,closeInventory:((resume:boolean)=>void)|undefined;
 let panel:ReturnType<typeof createLootPanel>|undefined;
-let looting:Pick<ReturnType<typeof createLootWorld>,'adjustHeldDistance'>|undefined;
+let looting:Pick<ReturnType<typeof createLootWorld>,'adjustHeldDistance'|'rotateHeldX'>|undefined;
 function message(text:string){el('loot-message').textContent=text;}
 function pause(){active=false;keys.clear();jump=false;dragging=false;if(ready)el('walk').textContent='Walk';
   if(document.pointerLockElement===canvas)document.exitPointerLock();}
@@ -72,6 +73,7 @@ window.addEventListener('keydown',event=>{
   if(event.target instanceof Element&&event.target.closest('input,textarea,select,button,a'))return;
   if(!active||panel?.opened)return;
   if(event.code==='KeyG'&&!event.repeat){grab?.();return;}
+  if(event.code==='KeyR'){if(!event.repeat)looting?.rotateHeldX();return;}
   if(event.code==='KeyC'){if(!event.repeat)crouch=!crouch;return;}
   if(event.code==='Space'){event.preventDefault();if(!event.repeat)jump=true;}
   keys.add(event.code);
@@ -83,13 +85,15 @@ async function boot(){
   const [engine,havok]=await Promise.all([createEngine(canvas,{msaaSamples:4,maxDevicePixelRatio:1.5}),HavokPhysics({locateFile:()=>havokWasm})]);
   const scene=createSceneContext(engine),world=createHavokWorld(scene,havok,{x:0,y:-CHARACTER_PHYSICS.gravity,z:0});
   const lootTextures=createLootTestTextures(engine);
+  const longLootTextures=createLootTestTextures(engine,'x');
   scene.clearColor={r:.52,g:.63,b:.7,a:1};
   let character:LiteCharacterController|undefined;
   const characterGrid:LootGrid={id:'character',name:'Character',width:8,height:6,items:[]};
   const casters:Mesh[]=[];
   const dimensions=new WeakMap<BabylonLootHandle,Vec3>();
-  const adapter=createBabylonLootAdapter(world,{ignoreBody:()=>character?.physics.getBody(),dimensions:handle=>dimensions.get(handle)!});
-  const session=createLootWorld({inventory,character:characterGrid,adapter,
+  const highlightMaterials=new Map<Mesh,{material:PbrMaterialProps;color:[number,number,number]}>();
+  const adapter=createBabylonLootAdapter(world,{ignoreBody:()=>character?.physics.getBody(),dimensions:handle=>dimensions.get(handle)!,worldCollideMask:LOOT_COLLIDES_WITH});
+  const session:ReturnType<typeof createLootWorld<BabylonLootHandle,PhysicsBody>>=createLootWorld({inventory,character:characterGrid,adapter,createItemHandle,
     view:()=>({position:camera.position,forward:forward(),yaw}),settings:{reach:LOOT_REACH},
     onEvent(event){const name=inventory.definition(event.item.type).name;
       message(event.type==='grabbed'?`Holding ${name}. Wheel adjusts distance; G drops.`:event.type==='picked-up'?`${name} added to inventory.`:
@@ -97,7 +101,7 @@ async function boot(){
   });
   looting=session;const {items,containers}=session;
   dispose=()=>{stopEngine(engine);panel?.dispose();session.dispose();character?.dispose();
-    disposePhysics(world);disposeScene(scene);lootTextures.dispose();disposeEngine(engine);};
+    disposePhysics(world);disposeScene(scene);lootTextures.dispose();longLootTextures.dispose();disposeEngine(engine);};
   const ambient=createHemisphericLight([0,1,0],.8);addToScene(scene,ambient);
   const sun=createDirectionalLight([-.5,-.85,.3],1.3);addToScene(scene,sun);
   const shadows=createCsmDirectionalShadowGenerator(engine,sun,{mapSize:1024,numCascades:2,shadowMaxZ:40,stabilizeCascades:true,worldSpaceBias:.006});sun.shadowGenerator=shadows;
@@ -109,15 +113,28 @@ async function boot(){
   box('loot-ground',0,-.2,0,24,.4,24,[.32,.4,.43]);
   for(const [x,z,w,d] of [[-12,0,.3,24],[12,0,.3,24],[0,-12,24,.3],[0,12,24,.3]])box('boundary',x,1,z,w,2,d,[.21,.29,.33]);
   box('loot-table',0,.45,2,3,.9,1.2,[.35,.28,.2]);
-  function makeItem(id:string,type:LootType,position:Vec3,inInventory=false){
+  function createItemHandle(item:LootItem):BabylonLootHandle{
+    const {id}=item,type=item.type as LootType;
     const def=LOOT_TYPES[type],[w,h,d]=def.size;
-    const mesh=lootTextures.mesh(def.shape,def.size);
-    mesh.name=`loot-${id}`;mesh.position.set(position.x,position.y,position.z);mesh.receiveShadows=true;
-    mesh.material=createPbrMaterial({baseColorTexture:lootTextures.texture,baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.85});
+    const textures=def.orientation.front.x===1?longLootTextures:lootTextures;
+    const mesh=textures.mesh(def.shape,def.size);
+    mesh.name=`loot-${id}`;mesh.position.set(0,-100,0);mesh.receiveShadows=true;
+    mesh.material=createPbrMaterial({baseColorTexture:textures.texture,baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.85});
+    const color:[number,number,number]=[0,0,0];setPbrEmissive(mesh.material,color);
+    highlightMaterials.set(mesh,{material:mesh.material,color});
     addToScene(scene,mesh);casters.push(mesh);
+    if(ready)setShadowTaskCasterMeshes(shadows,casters.filter(m=>m.name!=='loot-ground'));
     const aggregate=createPhysicsAggregate(world,mesh,def.shape==='cylinder'?PhysicsShapeType.CYLINDER:PhysicsShapeType.BOX,{mass:LOOT_MASS_KG,friction:.7,restitution:.03});
+    setPhysicsShapeFilterMembershipMask(world,aggregate.shape,LOOT_GROUP);
+    setPhysicsShapeFilterCollideMask(world,aggregate.shape,LOOT_COLLIDES_WITH);
     const handle={mesh,...aggregate};dimensions.set(handle,{x:w,y:h,z:d});
-    return session.registerItem({id,type},handle,inInventory?'inventory':'world');
+    return handle;
+  }
+  function makeItem(id:string,type:LootType,position:Vec3,inInventory=false,quantity=1){
+    const item:LootItem={id,type};if(quantity>1)item.quantity=quantity;
+    const handle=createItemHandle(item),entry=session.registerItem(item,handle,inInventory?'inventory':'world');
+    if(!inInventory)session.moveWorldItem(id,position);
+    return entry;
   }
   makeItem('table-ration','ration',{x:-.9,y:1.02,z:2});
   makeItem('table-water','water',{x:0,y:1.08,z:2.15});
@@ -125,6 +142,8 @@ async function boot(){
   makeItem('ground-battery','battery',{x:1.7,y:.12,z:4});
   makeItem('ground-tool','tool',{x:-1.25,y:.08,z:4.3});
   makeItem('ground-parts','parts',{x:2.4,y:.1,z:3.4});
+  makeItem('ground-ammo','ammo',{x:4.2,y:.2,z:2.6},false,60);
+  makeItem('ground-matches','matches',{x:4.8,y:.15,z:2.6},false,80);
   for(const [id,name,x,z,types] of [
     ['supply','Supply crate',-3,1.8,['ration','water','bandage','battery','tool','parts','bandage']],
     ['storage','Storage crate',3,0,['parts','water','ration','battery','tool']],
@@ -136,7 +155,10 @@ async function boot(){
   }
   // Prepare emissive support before Lite builds the materials. Only the active
   // target changes its small material UBO; no outline post-process is needed.
-  const highlightMaterials=new Map<Mesh,{material:PbrMaterialProps;color:[number,number,number]}>();
+  const storage=containers.find(c=>c.grid.id==='storage')!.grid;
+  addLoot(storage,makeItem('storage-ammo','ammo',{x:0,y:-100,z:0},true,90));
+  addLoot(storage,makeItem('storage-matches','matches',{x:0,y:-100,z:0},true,80));
+
   for(const mesh of [...items.values()].map(i=>i.mesh).concat(containers.map(c=>c.mesh))){
     const material=mesh.material as PbrMaterialProps,color:[number,number,number]=[0,0,0];
     setPbrEmissive(material,color);highlightMaterials.set(mesh,{material,color});
@@ -151,7 +173,8 @@ async function boot(){
     const next=mesh&&highlightMaterials.get(mesh);
     if(next){next.color[0]=highlightColors[tone][0];next.color[1]=highlightColors[tone][1];next.color[2]=highlightColors[tone][2];markMaterialUboDirty(next.material);}
   }
-  character=new LiteCharacterController(world,{x:0,y:1.1,z:6},{...CHARACTER_PHYSICS,standingHeight:1.65,radius:.25,walkSpeed:3,sprintSpeed:5.5});
+  character=new LiteCharacterController(world,{x:0,y:1.1,z:6},{...CHARACTER_PHYSICS,standingHeight:1.65,radius:.25,walkSpeed:3,sprintSpeed:5.5,
+    collisionMembershipMask:PLAYER_GROUP,collisionCollideMask:~LOOT_GROUP});
   const player=character;let snapshot=player.snapshot(),eye=.65;
   const camera=createFreeCamera({x:0,y:1.65,z:6},{x:0,y:1.2,z:2});camera.nearPlane=.04;camera.farPlane=70;camera.fov=1.18;scene.camera=camera;
   const smoothing=new StepCameraSmoothing(player.config.maxStepHeight+player.config.stepSkin+player.config.radius);
@@ -160,7 +183,8 @@ async function boot(){
   const forward=()=>({x:Math.sin(yaw)*Math.cos(pitch),y:Math.sin(pitch),z:Math.cos(yaw)*Math.cos(pitch)});
   const dropHeld=()=>session.dropHeld();
   panel=createLootPanel({inventory,character:characterGrid,parent:document.body,title:'Looting lab',
-    onClose:resume=>closeInventory?.(resume),onDrop:id=>session.dropFromInventory(id),signal:events.signal});
+    onClose:resume=>closeInventory?.(resume),onDrop:id=>session.dropFromInventory(id),
+    onUse:({item})=>message(`${inventory.definition(item.type).name} used.`),signal:events.signal});
   closeInventory=resume=>{panel!.close();canvas.focus();if(resume)void walk();};
   openInventory=()=>{if(!ready)return;dropHeld();pause();panel!.open();};
   interact=()=>{
@@ -194,8 +218,8 @@ async function boot(){
     if(feedback==='dropped')prompt.textContent='Released on contact';
     else if(held){
       const status=grace?`Pickup grace · ${graceRemaining.toFixed(1)} s`:nearSurface?'Near surface — contact will drop item':'Contact will release item';
-      prompt.textContent=`${inventory.definition(held.type).name} · ${status} · G drop · Wheel ${heldDistance.toFixed(1)} m`;
-    }else if(target)prompt.textContent='grid' in target?`${target.grid.name} · MMB open`:`${inventory.definition(target.type).name} · ${formatLootWeight(inventory.definition(target.type).weightGrams)} · MMB take · G grab`;
+      prompt.textContent=`${inventory.definition(held.type).name} · ${status} · G drop · R rotate X · Wheel ${heldDistance.toFixed(1)} m`;
+    }else if(target)prompt.textContent='grid' in target?`${target.grid.name} · MMB open`:`${inventory.definition(target.type).name} · ${formatLootWeight(inventory.itemWeightGrams(target))} · MMB take · G grab`;
     el('holding').textContent=held?inventory.definition(held.type).name:'Nothing';el('item-count').textContent=String(characterGrid.items.length);
     const p=snapshot.position;el('position').textContent=`X ${p.x.toFixed(1)} · Y ${p.y.toFixed(1)} · Z ${p.z.toFixed(1)} m`;
   });

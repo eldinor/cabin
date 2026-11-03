@@ -19,6 +19,9 @@ export interface LiteCCInput {
 }
 
 export interface LiteCCConfig {
+  /** Havok collision groups for the capsule and controller queries. Defaults include all groups. */
+  collisionMembershipMask: number;
+  collisionCollideMask: number;
   standingHeight: number;
   crouchingHeight: number;
   crawlingHeight: number;

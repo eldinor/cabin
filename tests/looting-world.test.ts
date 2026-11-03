@@ -1,6 +1,6 @@
 import {expect,it,vi} from 'vitest';
 // Import the public core in Node: no DOM, Babylon, Havok or LiteCC is loaded.
-import {createLootInventory,createLootWorld,lootCameraRotation,lootRelativeRotation,type LootGrid,type LootPose,type LootWorldAdapter,type LootOrientation,type LootSettings} from '../src/looting';
+import {createLootInventory,createLootWorld,lootCameraRotation,lootRelativeRotation,multiplyLootRotation,type LootGrid,type LootPose,type LootWorldAdapter,type LootOrientation,type LootSettings} from '../src/looting';
 
 const catalog={medicine:{name:'Medicine',width:1,height:2,weightGrams:75}};
 const grid=(id='character',width=3,height=3):LootGrid=>({id,name:id,width,height,items:[]});
@@ -118,4 +118,36 @@ it('keeps collision protection active throughout the turn and supports disabling
   const instant=fixture(undefined,{grabTurnDuration:0});instant.world.grab();instant.world.update(0);
   expect(instant.item.pose.rotation.y).toBeCloseTo(1,8);
   expect(()=>fixture(undefined,{grabTurnDuration:-1})).toThrow('Invalid looting settings');
+});
+it('adds animated 90-degree local-X turns and returns to the original pose after four presses',()=>{
+  const f=fixture();expect(f.world.rotateHeldX()).toBe(false);
+  f.world.grab();for(let i=0;i<3;i++)f.world.update(.1);
+  const base={...f.item.pose.rotation},quarter={x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2};
+  let expected=base;
+  for(let turn=0;turn<4;turn++){
+    const before={...f.item.pose.rotation};expect(f.world.rotateHeldX()).toBe(true);
+    f.world.update(0);for(const k of ['x','y','z','w'] as const)expect(f.item.pose.rotation[k]).toBeCloseTo(before[k],8);
+    expected=multiplyLootRotation(expected,quarter);
+    f.world.update(.1);expect(Math.abs(f.item.pose.rotation.x*expected.x+f.item.pose.rotation.y*expected.y+f.item.pose.rotation.z*expected.z+f.item.pose.rotation.w*expected.w)).toBeLessThan(.999);
+    for(let i=0;i<3;i++)f.world.update(.1);
+    const q=f.item.pose.rotation;
+    expect(Math.abs(q.x*expected.x+q.y*expected.y+q.z*expected.z+q.w*expected.w)).toBeCloseTo(1,8);
+  }
+  expect(Math.abs(f.item.pose.rotation.y*base.y+f.item.pose.rotation.w*base.w)).toBeCloseTo(1,8);
+});
+it('accumulates rapid X presses, follows camera yaw and retains the displayed rotation on drop',()=>{
+  const f=fixture();f.world.grab();for(let i=0;i<3;i++)f.world.update(.1);
+  f.world.rotateHeldX();f.world.update(.1);const before={...f.item.pose.rotation};
+  f.world.rotateHeldX();f.world.update(0);
+  for(const k of ['x','y','z','w'] as const)expect(f.item.pose.rotation[k]).toBeCloseTo(before[k],8);
+  f.turn(.8);for(let i=0;i<3;i++)f.world.update(.1);
+  const relative=lootRelativeRotation(lootCameraRotation(.8),f.item.pose.rotation);
+  expect(Math.abs(relative.z)).toBeCloseTo(1,8);
+  const pose=structuredClone(f.item.pose);f.world.dropHeld();expect(f.item.pose).toEqual(pose);
+  expect(f.world.rotateHeldX()).toBe(false);
+});
+it('manual turns do not restart pickup grace or bypass contact dropping',()=>{
+  const f=fixture();f.world.grab();for(let i=0;i<12;i++)f.world.update(.1);
+  f.world.rotateHeldX();f.penetrate();expect(f.world.update(.01).state).toBe('dropped');
+  expect(f.world.held).toBeUndefined();expect(f.item.state).toBe('world');
 });

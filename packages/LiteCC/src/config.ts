@@ -1,6 +1,8 @@
 import type { LiteCCConfig } from "./types";
 
 export const DEFAULT_LITE_CC_CONFIG: Readonly<LiteCCConfig> = Object.freeze({
+  collisionMembershipMask: -1,
+  collisionCollideMask: -1,
   standingHeight: 1.8,
   crouchingHeight: 1.15,
   crawlingHeight: 0.75,
@@ -35,6 +37,9 @@ export const DEFAULT_LITE_CC_CONFIG: Readonly<LiteCCConfig> = Object.freeze({
 
 export function resolveConfig(config: Partial<LiteCCConfig> = {}): LiteCCConfig {
   const result = { ...DEFAULT_LITE_CC_CONFIG, ...config };
+  for(const mask of [result.collisionMembershipMask,result.collisionCollideMask]){
+    if(!Number.isInteger(mask)||mask < -2147483648||mask > 4294967295)throw new RangeError('Collision masks must be 32-bit integers');
+  }
 
   if (result.radius <= 0) throw new RangeError("radius must be greater than zero");
   if (result.crouchingHeight < result.radius * 2) {
