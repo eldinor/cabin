@@ -45,7 +45,7 @@ export async function addOutdoorAtmosphere(engine:EngineContext,scene:SceneConte
     for(const mesh of meshes)if(mesh!==sky)mesh.receiveShadows=true;
     // Grass receives the tree/building shadows but does not multiply the caster workload.
     const casters=meshes.filter(mesh=>mesh!==sky&&mesh.name!=='installation-lake-water'&&!mesh.name.startsWith('grass-chunk-')
-      &&!mesh.name.includes('ground')&&!mesh.name.endsWith('mesh-decal')&&mesh.name!=='future-fence-footprint'
+      &&!mesh.name.includes('ground')&&!mesh.name.endsWith('mesh-decal')&&mesh.name!=='future-fence-footprint'&&!mesh.name.startsWith('entrance-debris-')
       &&(!mesh.name.startsWith('fir-chunk-')||mesh.name.endsWith('-lod0'))
       &&!mesh.name.startsWith('fir-impostor-')
       &&(!mesh.name.startsWith('maple-chunk-')||!mesh.name.endsWith('-lod3'))

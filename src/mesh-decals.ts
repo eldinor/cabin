@@ -1,10 +1,11 @@
 import {addToScene,createMeshFromData,createPbrMaterial,createTexture2DFromPixels,loadTexture2D,
-  invertMat4,removeFromScene,pickWithRayPrecise,type SceneNode,type Mesh,type EngineContext,type SceneContext,type MaterialPlugin} from '@babylonjs/lite';
+  invertMat4,removeFromScene,disposeMeshGpu,pickWithRayPrecise,type SceneNode,type Mesh,type EngineContext,type SceneContext,type MaterialPlugin} from '@babylonjs/lite';
 import {sampleHeight,smoothstep,type TerrainData} from './terrain';
 import {PARALLAX_WGSL} from './parallax';
 import type {DoorPlane} from './door-interaction';
 import {FENCE_GATE_X,FENCE_YARD} from './fence';
 import type {GrassExclusion} from './grass-placement';
+import {ENTRANCE_DETAILS_ENABLED,entranceDetailLayout} from './entrance-detail-layout';
 
 // Keep the facade projection code available for a later weathering pass.
 const CABIN_WEATHERING_ENABLED=false;
@@ -58,7 +59,9 @@ export async function addInstallationDecals(engine:EngineContext,scene:SceneCont
   const [soil,weather]=await Promise.all([material(engine,'soil'),CABIN_WEATHERING_ENABLED?material(engine,'weather'):Promise.resolve(null)]);
   const decals:Mesh[]=[];
   const exclusions:GrassExclusion[]=[];
+  const soilPatches:Array<{x:number;z:number;width:number;depth:number;angle:number}>=[];
   function groundPatch(x:number,z:number,width:number,depth:number,angle:number){
+    soilPatches.push({x,z,width,depth,angle});
     const grid=20,positions=new Float32Array((grid+1)**2*3),normals=new Float32Array(positions.length),uvs=new Float32Array((grid+1)**2*2),tangents=new Float32Array((grid+1)**2*4),indices:number[]=[];
     for(let row=0;row<=grid;row++)for(let col=0;col<=grid;col++){
       const i=row*(grid+1)+col,u=col/grid,v=row/grid,lx=(u-.5)*width,lz=(.5-v)*depth;
@@ -107,12 +110,14 @@ export async function addInstallationDecals(engine:EngineContext,scene:SceneCont
     mesh.parent=cabin;mesh.material=weather;mesh.pickable=false;addToScene(scene,mesh);decals.push(mesh);
   }
   function refresh(){
-    for(const mesh of decals)removeFromScene(scene,mesh);decals.length=0;
+    for(const mesh of decals){removeFromScene(scene,mesh);disposeMeshGpu(mesh);}decals.length=0;
     exclusions.length=0;
+    soilPatches.length=0;
     const door=doorPlane(),outward={x:-door.normal.x,z:-door.normal.z};
     const angle=Math.atan2(-outward.x,outward.z);
     groundPatch(door.center.x+outward.x*5.7,door.center.z+outward.z*5.7,1.5,4.4,angle+.06);
     groundPatch(door.center.x+outward.x*3.0,door.center.z+outward.z*3.0,1.7,3.2,angle-.09);
+    if(ENTRANCE_DETAILS_ENABLED)for(const p of entranceDetailLayout(door).patches)groundPatch(p.x,p.z,p.width,p.depth,p.angle);
     // Continue the existing worn approach to the fixed entrance in the fence.
     // Overlap short stamps instead of stretching one texture across the yard.
     const start={x:door.center.x+outward.x*5.7,z:door.center.z+outward.z*5.7};
@@ -155,5 +160,11 @@ export async function addInstallationDecals(engine:EngineContext,scene:SceneCont
       wallPatch(door,3.6,.7,1.3,1.1);
     }
   }
-  refresh();return {refresh,get meshes(){return decals;},get exclusions(){return exclusions;}};
+  refresh();return {refresh,get meshes(){return decals;},get exclusions(){return exclusions;},soilCoverage(x:number,z:number){
+    let coverage=0;
+    for(const p of soilPatches){const dx=x-p.x,dz=z-p.z,c=Math.cos(p.angle),s=Math.sin(p.angle),nx=(dx*c+dz*s)*2/p.width,ny=-(-dx*s+dz*c)*2/p.depth;
+      const variation=.04*Math.sin(nx*17+ny*8)+.04*Math.cos(ny*21-nx*11);
+      coverage=Math.max(coverage,1-smoothstep(.62,.96,Math.hypot(nx,ny)+variation));
+    }return coverage;
+  }};
 }

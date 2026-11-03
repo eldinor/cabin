@@ -1,4 +1,5 @@
 import {type WindControl} from './wind';
+import {ENTRANCE_DETAILS_ENABLED,entranceDetailLayout} from './entrance-detail-layout';
 import {addToScene,cloneTransformNode,composeMat4,disposeMeshGpu,enableThinInstanceWorldBounds,enableThinInstanceDynamicDrawCount,loadGltf,
   onBeforeRender,setMeshVisible,setThinInstances,setThinInstanceCount,setThinInstanceColors,setThinInstanceLodPartner,setThinInstanceCullBoundsPad,type PbrMaterialProps,type EngineContext,type FreeCamera,type Mesh,type SceneContext,type SceneNode} from '@babylonjs/lite';
 import {createGrassSlopeNormals,shearGrassMatrix} from './grass-slope';
@@ -121,5 +122,5 @@ export function grassExclusions(cabin:SceneNode,rocks:SceneNode[],door:DoorPlane
   const corners=[0,12].flatMap(distance=>[-1.15,1.15].map(side=>({
     x:door.center.x-door.normal.x*distance+door.right.x*side,z:door.center.z-door.normal.z*distance+door.right.z*side})));
   const approach={minX:Math.min(...corners.map(p=>p.x)),maxX:Math.max(...corners.map(p=>p.x)),minZ:Math.min(...corners.map(p=>p.z)),maxZ:Math.max(...corners.map(p=>p.z))};
-  return [building,approach,...rocks.map(root=>footprint(root,.2))];
+  return [building,...(ENTRANCE_DETAILS_ENABLED?entranceDetailLayout(door).clearance:[approach]),...rocks.map(root=>footprint(root,.2))];
 }

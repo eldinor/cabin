@@ -48,3 +48,5 @@
 .bush-species{display:grid;gap:4px;margin:10px 0;color:var(--muted)}.bush-species select{width:100%;background:#13251e;border:1px solid #b7c5b344;border-radius:4px;padding:6px;color:#edece2;font:11px monospace}
 .lights-tuning .installation-info{visibility:hidden}#lights-panel .lights-picker{display:grid;gap:6px;margin:12px 0;color:var(--muted)}#lights-panel select{width:100%;min-width:0;background:#13251e;border:1px solid #b7c5b344;border-radius:4px;padding:7px;color:#edece2;font:11px monospace}#lights-panel input[type=color]{height:29px;padding:2px}#lights-range-label[hidden]{display:none}#lights-details,#lights-live,#lights-status{font-size:10px;line-height:1.5;color:var(--accent)}
 #lights-hour{width:100%;min-width:0;background:#13251e;border:1px solid #b7c5b344;border-radius:4px;padding:5px 6px;color:#edece2;font:11px monospace}
+.sounds-tuning .installation-info{visibility:hidden}
+.installation-info a.primary{text-decoration:none}

@@ -29,7 +29,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML=`<header><strong>CABIN
   <button id="walk" disabled>Loading…</button></header><div id="crosshair"></div>
   <p id="loot-message" role="status">Click Walk to capture the mouse. Esc releases it.</p><div id="loot-prompt" hidden></div>
   <aside id="loot-info"><h1>Looting test</h1><p>Primitive items on the table and ground. Two searchable crates.</p><p>Gold FRONT faces you when held. Long items use their broad side. Other sides have different colors; arrows point up.</p>
-    <ul><li><b>MMB</b> · take an item / open a crate</li><li><b>G</b> · grab / drop held item</li><li><b>R</b> · rotate held item 90° X</li><li><b>Mouse wheel</b> · holding distance</li><li><b>Tab</b> · character inventory</li><li><b>Esc</b> · close / release mouse</li></ul>
+    <ul><li><b>MMB</b> · take an item / open a crate</li><li><b>G</b> · grab / drop held item</li><li><b>E</b> · rotate held item 90° X</li><li><b>Q</b> · rotate held item 90° Z</li><li><b>Mouse wheel</b> · holding distance</li><li><b>Tab</b> · character inventory</li><li><b>Esc</b> · close / release mouse</li></ul>
     <p>Reach: ${LOOT_REACH} m<br>Hold distance: 0.7–3 m<br>Mint: target · Amber: near contact</p><dl><div><dt>Inventory stacks</dt><dd id="item-count">0</dd></div>
       <div><dt>Holding</dt><dd id="holding">Nothing</dd></div></dl></aside>
   <footer><span id="position"></span><span>WASD move · Shift run · Space jump · C crouch</span></footer>`;
@@ -39,7 +39,7 @@ let ready=false,active=false,jump=false,crouch=false,yaw=Math.PI,pitch=-.11,drag
 let dispose:(()=>void)|undefined,interact:(()=>void)|undefined,grab:(()=>void)|undefined;
 let openInventory:(()=>void)|undefined,closeInventory:((resume:boolean)=>void)|undefined;
 let panel:ReturnType<typeof createLootPanel>|undefined;
-let looting:Pick<ReturnType<typeof createLootWorld>,'adjustHeldDistance'|'rotateHeldX'>|undefined;
+let looting:Pick<ReturnType<typeof createLootWorld>,'adjustHeldDistance'|'rotateHeldX'|'rotateHeldZ'|'held'>|undefined;
 function message(text:string){el('loot-message').textContent=text;}
 function pause(){active=false;keys.clear();jump=false;dragging=false;if(ready)el('walk').textContent='Walk';
   if(document.pointerLockElement===canvas)document.exitPointerLock();}
@@ -73,7 +73,9 @@ window.addEventListener('keydown',event=>{
   if(event.target instanceof Element&&event.target.closest('input,textarea,select,button,a'))return;
   if(!active||panel?.opened)return;
   if(event.code==='KeyG'&&!event.repeat){grab?.();return;}
-  if(event.code==='KeyR'){if(!event.repeat)looting?.rotateHeldX();return;}
+  if(looting?.held&&(event.code==='KeyE'||event.code==='KeyQ')){
+    event.preventDefault();if(!event.repeat){if(event.code==='KeyE')looting.rotateHeldX();else looting.rotateHeldZ();}return;
+  }
   if(event.code==='KeyC'){if(!event.repeat)crouch=!crouch;return;}
   if(event.code==='Space'){event.preventDefault();if(!event.repeat)jump=true;}
   keys.add(event.code);
@@ -218,7 +220,7 @@ async function boot(){
     if(feedback==='dropped')prompt.textContent='Released on contact';
     else if(held){
       const status=grace?`Pickup grace · ${graceRemaining.toFixed(1)} s`:nearSurface?'Near surface — contact will drop item':'Contact will release item';
-      prompt.textContent=`${inventory.definition(held.type).name} · ${status} · G drop · R rotate X · Wheel ${heldDistance.toFixed(1)} m`;
+      prompt.textContent=`${inventory.definition(held.type).name} · ${status} · G drop · E rotate X · Q rotate Z · Wheel ${heldDistance.toFixed(1)} m`;
     }else if(target)prompt.textContent='grid' in target?`${target.grid.name} · MMB open`:`${inventory.definition(target.type).name} · ${formatLootWeight(inventory.itemWeightGrams(target))} · MMB take · G grab`;
     el('holding').textContent=held?inventory.definition(held.type).name:'Nothing';el('item-count').textContent=String(characterGrid.items.length);
     const p=snapshot.position;el('position').textContent=`X ${p.x.toFixed(1)} · Y ${p.y.toFixed(1)} · Z ${p.z.toFixed(1)} m`;

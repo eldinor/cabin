@@ -17,7 +17,7 @@ import { FENCE_YARD } from './fence';
 import { createModelEditor } from './model-editor';
 import { clamp,sampleHeight } from './terrain';
 import { createInstallationTerrain,INSTALLATION_GROUND } from './installation-terrain';
-import {addInstallationWater,INSTALLATION_WATER_LEVEL,installationLakeDistance} from './installation-lake';
+import {addInstallationWater,INSTALLATION_WATER_LEVEL} from './installation-lake';
 import { createForestGroundMaterial } from './forest-ground-material';
 import { createParallaxPanel } from './parallax-panel';
 import { addInstallationDecals } from './mesh-decals';
@@ -49,6 +49,9 @@ import {addWallLamp} from './wall-lamp';
 import {addCabinInteriorLight} from './cabin-interior-light';
 import {addStreetLampLight} from './street-lamp-light';
 import {addPointLampShadows} from './point-lamp-shadows';
+import {createInstallationFootsteps} from './installation-footsteps';
+import {createFootstepsPanel} from './footsteps-panel';
+import {addEntranceDetails} from './entrance-details';
 
 const width=INSTALLATION_GROUND.maxX-INSTALLATION_GROUND.minX;
 const depth=INSTALLATION_GROUND.maxZ-INSTALLATION_GROUND.minZ;
@@ -67,18 +70,20 @@ app.innerHTML=`<header class="topbar">
   <p class="installation-size">15 × 18 m</p><p>Marked yard footprint</p>
   <dl><div><dt>Cabin footprint</dt><dd id="cabin-size">Loading…</dd></div><div><dt>Outside each side</dt><dd>50 m</dd></div><div><dt>Total ground</dt><dd>${width} × ${depth} m</dd></div><div><dt>Yard elevation</dt><dd>0 m · flat</dd></div></dl>
   <p>50% grass · 50% forest floor · no rocks in yard.<br>The outline marks the future fence.</p>
-  <button id="test-reset" class="primary" disabled>Return to cabin</button>
-  <button id="test-lake" class="primary" disabled>View lake</button>
-  <button id="test-boulders" class="primary" disabled>View boulders</button>
+  <a href="./looting.html" class="primary">Looting system</a>
+  <a href="./footsteps.html" class="primary">Footsteps system</a>
 </aside><footer class="bottom-bar"><span id="zone">INSTALLATION TEST</span><span id="position"></span><span id="movement">PLACEMENT</span><span class="bottom-help">WASD · Move &nbsp; Space · Jump &nbsp; Esc · Pause</span></footer>`;
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const events=new AbortController(),options={signal:events.signal},keys=new Set<string>();
 let active=false,placement=false,ready=false,dragging=false,jump=false,yaw=Math.PI,pitch=-.25,lastX=0,lastY=0;
 let crouchToggled=false;
 let closePlacement:(()=>void)|undefined,reset:(()=>void)|undefined,dispose:(()=>void)|undefined;
-function pause(){active=false;keys.clear();jump=false;dragging=false;if(ready)el('enter-label').textContent='Walk';if(document.pointerLockElement===canvas)document.exitPointerLock();}
+let footsteps:Awaited<ReturnType<typeof createInstallationFootsteps>>|undefined;
+function pause(){active=false;keys.clear();jump=false;dragging=false;footsteps?.reset();if(ready)el('enter-label').textContent='Walk';if(document.pointerLockElement===canvas)document.exitPointerLock();}
 async function walk(){if(!ready)return;closePlacement?.();active=true;el('enter-label').textContent='Pause';
-  try{await canvas.requestPointerLock();}catch{el('hint').textContent='Drag the scene to look; WASD moves.';el('hint').hidden=false;}}
+  // Resume audio while still inside the user's click gesture.
+  const unlock=footsteps?.unlock().catch(error=>{el('hint').textContent=`Sound unavailable: ${decodeError(error)}`;el('hint').hidden=false;});
+  try{await canvas.requestPointerLock();}catch{el('hint').textContent='Drag the scene to look; WASD moves.';el('hint').hidden=false;}await unlock;}
 el('enter').addEventListener('click',()=>active?pause():void walk(),options);
 canvas.addEventListener('click',()=>{if(!placement&&!active)void walk();},options);
 canvas.addEventListener('contextmenu',event=>{if(placement)event.preventDefault();},options);
@@ -106,7 +111,6 @@ window.addEventListener('mousemove',event=>{
   pitch=clamp(pitch-(locked?event.movementY:event.clientY-lastY)*.002,-1.45,1.45);
   lastX=event.clientX;lastY=event.clientY;
 },options);
-el('test-reset').addEventListener('click',()=>reset?.(),options);
 
 async function boot(){
   if(!navigator.gpu)throw new Error('WebGPU is unavailable. Use a WebGPU-enabled browser on localhost.');
@@ -125,7 +129,7 @@ async function boot(){
   const groundMaterial=await createForestGroundMaterial(engine,{maps:'installations/biomes',width,depth,reliefScale:.5,waterLevel:INSTALLATION_WATER_LEVEL});ground.material=groundMaterial;enableMaterialPlugins(scene);addToScene(scene,ground);
   const water=addInstallationWater(engine,scene,INSTALLATION_GROUND,wind,atmosphere.lighting);
   const groundShape=createPhysicsShape(world,{type:PhysicsShapeType.MESH,mesh:ground});
-  createPhysicsAggregate(world,ground,PhysicsShapeType.MESH,{shape:groundShape,mass:0,friction:.8,restitution:0});
+  const groundPhysics=createPhysicsAggregate(world,ground,PhysicsShapeType.MESH,{shape:groundShape,mass:0,friction:.8,restitution:0});
   const guideMaterial=createPbrMaterial({baseColorFactor:[.85,.91,.65,1],metallicFactor:0,roughnessFactor:1});setPbrEmissive(guideMaterial,[.2,.24,.13]);
   const yardWidth=FENCE_YARD.maxX-FENCE_YARD.minX,yardDepth=FENCE_YARD.maxZ-FENCE_YARD.minZ;
   for(const [x,z,w,d] of [
@@ -142,7 +146,7 @@ async function boot(){
   const cabin=await addCabin(engine,scene,world,terrain,{x:-8,z:-15});
   const dimensions=(cabin.placement.metadata as {dimensionsMetres:{width:number;depth:number}}).dimensionsMetres;
   el('cabin-size').textContent=`${dimensions.width.toFixed(1)} × ${dimensions.depth.toFixed(1)} m`;
-  const character=new LiteCharacterController(world,{x:-5.76,y:1.1,z:-3},{...CHARACTER_PHYSICS,standingHeight:1.65,radius:.25,walkSpeed:3,sprintSpeed:5.5});
+  const character=new LiteCharacterController(world,{x:-5.76,y:1.1,z:-3},{...CHARACTER_PHYSICS,standingHeight:1.65,radius:.25,walkSpeed:3,sprintSpeed:5.5,collisionMembershipMask:4});
   let snapshot=character.snapshot();
   const camera=createFreeCamera({x:-5.76,y:4,z:5},{x:-5.76,y:1,z:-7});camera.nearPlane=.05;camera.farPlane=200;camera.fov=1.18;scene.camera=camera;
   const smoothing=new StepCameraSmoothing(character.config.maxStepHeight+character.config.stepSkin+character.config.radius);
@@ -156,7 +160,8 @@ async function boot(){
   let trees:Awaited<ReturnType<typeof addInstallationTrees>>|undefined;
   let bushes:Awaited<ReturnType<typeof addInstallationBushes>>|undefined;
   let trunks:Awaited<ReturnType<typeof addInstallationTrunks>>|undefined;
-  closePlacement=editor.close;editor.registerBuiltin('world-cabin','Cabin',CABIN_FILE,cabin.placement,()=>{cabin.refreshCollision();decals?.refresh();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();});
+  let entranceDetails:ReturnType<typeof addEntranceDetails>|undefined;
+  closePlacement=editor.close;editor.registerBuiltin('world-cabin','Cabin',CABIN_FILE,cabin.placement,()=>{cabin.refreshCollision();decals?.refresh();entranceDetails?.refresh();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();});
   const rocks=await addForestRocks(engine,scene,world,terrain);
   rocks.forEach(rock=>editor.registerBuiltin(rock.id,rock.label,rock.source,rock.root,()=>{rock.refreshCollision();grass?.refresh();trees?.refresh();bushes?.refresh();trunks?.refresh();}));
   const boulders=await addInstallationBoulders(engine,scene,world,terrain,rocks.map(rock=>rock.root));
@@ -190,6 +195,7 @@ async function boot(){
   addCabinInteriorLight(scene,cabin.placement,atmosphere.lighting);
   const streetLight=addStreetLampLight(scene,streetLamp.root,atmosphere.lighting);
   decals=await addInstallationDecals(engine,scene,terrain,cabin.placement,cabin.door.closedPlane,well.root);
+  entranceDetails=addEntranceDetails(engine,scene,terrain,cabin.door.closedPlane,pallet.root,boulders[0].levels[1].material as import('@babylonjs/lite').PbrMaterialProps);
   const vegetationExclusions=()=>[...grassExclusions(cabin.placement,[...rocks.map(rock=>rock.root),...boulders.map(rock=>rock.root),oldShed.root,logPile.root,wheelbarrow.root,well.root,pallet.root,bonfire.root,bench.root,benchChair.root,waterTower.root,streetLamp.root],cabin.door.closedPlane()),...decals!.exclusions];
   grass=await addInstallationGrass(engine,scene,terrain,vegetationExclusions,wind,()=>{
     const m=well.root.worldMatrix;return [{x:m[12],z:m[14],radius:3.6}];
@@ -205,19 +211,19 @@ async function boot(){
   if(INSTALLATION_TRUNKS_ENABLED)trunks=await addInstallationTrunks(engine,scene,world,terrain,vegetationExclusions);
   createWindPanel(wind,()=>{pause();closePlacement?.();},events.signal);
   createLightingPanel(atmosphere.lighting,()=>{pause();closePlacement?.();},events.signal);
-  reset=()=>{keys.clear();jump=false;smoothing.reset();yaw=Math.PI;pitch=placement?-.30:-.25;
+  const surfaceNodes=new Map<string,string>([
+    [cabin.placement.name,'wood'],[oldShed.root.name,'wood'],[logPile.root.name,'wood'],[pallet.root.name,'wood'],
+    [bench.root.name,'wood'],[benchChair.root.name,'wood'],[well.root.name,'rock'],[wheelbarrow.root.name,'metal'],
+    [waterTower.root.name,'metal'],[streetLamp.root.name,'metal'],[wallLight.root.name,'metal'],[bonfire.root.name,'metal'],
+    ...rocks.map(r=>[r.root.name,'rock'] as [string,string]),...boulders.map(r=>[r.root.name,'rock'] as [string,string]),
+  ]);
+  try{
+    footsteps=await createInstallationFootsteps({world,character,groundBody:groundPhysics.body,surfaceNodes,stairBody:()=>cabin.stairRamp.body,
+      soilCoverage:(x,z)=>decals!.soilCoverage(x,z),terrainHeight:(x,z)=>sampleHeight(terrain,x,z),foliage:[bushes,greenBushes,trees],isActive:()=>active&&!placement});
+    createFootstepsPanel(footsteps,()=>{pause();closePlacement?.();},events.signal);
+  }catch(error){el('hint').textContent=`Movement audio could not load: ${decodeError(error)}`;el('hint').hidden=false;}
+  reset=()=>{footsteps?.reset();keys.clear();jump=false;smoothing.reset();yaw=Math.PI;pitch=placement?-.30:-.25;
     if(placement)camera.position.set(-8,7,12);else{character.teleport({x:-5.76,y:1.1,z:-3});snapshot=character.snapshot();}};
-  el('test-lake').addEventListener('click',()=>{pause();closePlacement?.();smoothing.reset();yaw=Math.PI/2;pitch=-.1;
-    character.teleport({x:2,y:sampleHeight(terrain,2,-13)+1.1,z:-13});snapshot=character.snapshot();},options);
-  let boulderView=0;
-  el('test-boulders').addEventListener('click',()=>{
-    pause();closePlacement?.();smoothing.reset();const rock=boulders[boulderView++%boulders.length].root,p=rock.position;
-    const candidates=Array.from({length:8},(_,i)=>{const a=rock.rotation.y+i*Math.PI/4;
-      return {x:p.x+Math.sin(a)*7,z:p.z+Math.cos(a)*7};});
-    const eye=candidates.find(v=>installationLakeDistance(v.x,v.z)<-2)??candidates[0],y=sampleHeight(terrain,eye.x,eye.z)+1.1;
-    character.teleport({x:eye.x,y,z:eye.z});snapshot=character.snapshot();
-    yaw=Math.atan2(p.x-eye.x,p.z-eye.z);pitch=Math.atan2(p.y+.8-y-.65,7);
-  },options);
   function doorTarget(){if(!active)return false;const forward={x:Math.sin(yaw)*Math.cos(pitch),y:Math.sin(pitch),z:Math.cos(yaw)*Math.cos(pitch)};
     const distance=doorAimDistance(cabin.door.plane(),camera.position,forward);if(distance===null)return false;
     const hit=physicsRaycast(world,camera.position,{x:camera.position.x+forward.x*distance,y:camera.position.y+forward.y*distance,z:camera.position.z+forward.z*distance});
@@ -245,6 +251,7 @@ async function boot(){
     const forward=active?Number(keys.has('KeyW'))-Number(keys.has('KeyS')):0,strafe=active?Number(keys.has('KeyD'))-Number(keys.has('KeyA')):0;
     snapshot=character.step(dt,{move:{x:Math.sin(yaw)*forward+Math.cos(yaw)*strafe,y:0,z:Math.cos(yaw)*forward-Math.sin(yaw)*strafe},
       sprint:active&&(keys.has('ShiftLeft')||keys.has('ShiftRight')),crouch:crouchToggled,jumpPressed:active&&jump});jump=false;yaw+=snapshot.supportYawDelta;
+    footsteps?.advance(dt,previous,snapshot,!!(forward||strafe),keys.has('ShiftLeft')||keys.has('ShiftRight'));
     smoothing.finishStep(snapshot.position.y-previous.position.y,snapshot.velocity.y*dt,previous.grounded||snapshot.grounded);
     if(snapshot.position.y<-10)reset?.();
   });
@@ -267,7 +274,7 @@ async function boot(){
     el('movement').textContent=placement?'PLACEMENT':snapshot.stance==='crouching'?'CROUCHING':snapshot.grounded?(snapshot.horizontalSpeed>.2?'WALKING':'STANDING'):'AIRBORNE';
   });
   window.addEventListener('resize',()=>resizeEngine(engine),options);
-  dispose=()=>{stopEngine(engine);editor.dispose();character.dispose();disposePhysics(world);disposeScene(scene);disposeEngine(engine);};
+  dispose=()=>{stopEngine(engine);footsteps?.dispose();editor.dispose();character.dispose();disposePhysics(world);disposeScene(scene);disposeEngine(engine);};
   atmosphere.lighting.apply();atmosphere.refreshShadows();atmosphere.aerial.refresh();
   const lampShadows=addPointLampShadows(engine,scene,[cabinLamp.light,streetLight.light]);
   const pipeline=addOutdoorPipeline(engine,scene,atmosphere.lighting,water,true);
@@ -278,7 +285,7 @@ async function boot(){
   createPostProcessPanel(pipeline,atmosphere.lighting,()=>{pause();closePlacement?.();},events.signal);
   await createLightsPanel(engine,scene,pause,enabled=>{pause();placement=enabled;app.classList.toggle('placement-mode',enabled);},events.signal,atmosphere.lighting);
   await startEngine(engine);
-  ready=true;el<HTMLButtonElement>('enter').disabled=false;el<HTMLButtonElement>('test-reset').disabled=false;el<HTMLButtonElement>('test-lake').disabled=false;el<HTMLButtonElement>('test-boulders').disabled=false;el('enter-label').textContent='Walk';el('status').textContent='Test ground ready';
+  ready=true;el<HTMLButtonElement>('enter').disabled=false;el('enter-label').textContent='Walk';el('status').textContent='Test ground ready';
   reset();
 }
 boot().catch(error=>{console.error(error);dispose?.();el('status').textContent='Unable to start';el('hint').hidden=false;el('hint').textContent=decodeError(error);});

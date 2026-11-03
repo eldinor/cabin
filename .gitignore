@@ -31,8 +31,10 @@ coverage/
 *.[kK][tT][xX]2
 *.[eE][nN][vV]
 
+# Local footstep recordings (keep src/footsteps code trackable)
+/public/footsteps/
+
 # Asset / transfer archives
-footsteps/
 *.zip
 *.7z
 *.rar

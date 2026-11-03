@@ -155,9 +155,9 @@ is released on disposal. The core installs no global listeners or render loops.
 The optional panel currently uses one set of element IDs: create one panel per
 document. Core sessions themselves are independent and can coexist.
 
-`loot.rotateHeldX()` adds a 90-degree local-X turn to a held item's target pose
+`loot.rotateHeldX()` / `loot.rotateHeldZ()` add a 90-degree local-X / local-Z turn to a held item's target pose
 (or pass an angle in radians). It returns false when nothing is held. The lab binds
-this to R without keyboard repeat. Turns use `grabTurnDuration` easing, accumulate
+these to E / Q only while holding loot, without keyboard repeat. Turns use `grabTurnDuration` easing, accumulate
 across rapid presses and follow camera yaw. Dropping retains the displayed pose.
 The animation timer is separate from pickup grace, so rotating never prolongs
 collision immunity. Manual rotation can tilt the initially upright held item.

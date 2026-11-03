@@ -81,13 +81,15 @@ export function createLootWorld<H extends object,K>(options:{
     const p=view().position;heldDistance=clamp(Math.hypot(pose.position.x-p.x,pose.position.y-p.y,pose.position.z-p.z));
     adapter.hold(held);emit('grabbed',held);return held;
   }
-  /** Add a local-X turn to the held target; restarting a turn never resets contact grace. */
-  function rotateHeldX(angle=Math.PI/2){
+  /** Add a local-axis turn; restarting a turn never resets contact grace. */
+  function rotateHeld(axis:'x'|'z',angle:number){
     alive();if(!held||!Number.isFinite(angle))return false;
     pickupRelativeRotation=lootRelativeRotation(lootCameraRotation(view().yaw),adapter.pose(held).rotation);
-    relativeRotation=multiplyLootRotation(relativeRotation,{x:Math.sin(angle/2),y:0,z:0,w:Math.cos(angle/2)});
+    relativeRotation=multiplyLootRotation(relativeRotation,{x:axis==='x'?Math.sin(angle/2):0,y:0,z:axis==='z'?Math.sin(angle/2):0,w:Math.cos(angle/2)});
     turnAge=0;return true;
   }
+  function rotateHeldX(angle=Math.PI/2){return rotateHeld('x',angle);}
+  function rotateHeldZ(angle=Math.PI/2){return rotateHeld('z',angle);}
   function registerItem(item:LootItem,handle:H,state:'world'|'inventory'='world'){
     alive();inventory.quantity(item);
     if(items.has(item.id)||targets.has(adapter.key(handle)))throw Error(`Duplicate loot registration: ${item.id}`);
@@ -142,7 +144,7 @@ export function createLootWorld<H extends object,K>(options:{
       alive();if(containers.some(c=>c.grid.id===grid.id)||targets.has(adapter.key(handle)))throw Error(`Duplicate container registration: ${grid.id}`);
       const entry=Object.assign(handle,{grid}) as LootContainer<H>;containers.push(entry);targets.set(adapter.key(handle),entry);return entry;
     },
-    aim,interact,grab,rotateHeldX,dropHeld,dropFromInventory,update,
+    aim,interact,grab,rotateHeldX,rotateHeldZ,dropHeld,dropFromInventory,update,
     /** Host policy, e.g. recovery after falling beyond a test scene's bounds. */
     moveWorldItem(id:string,position:Vec3,rotation:Quat=identity()){
       alive();const item=items.get(id);if(!item||item.state!=='world')return false;release(item,position,rotation);return true;

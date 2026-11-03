@@ -14,8 +14,8 @@ export const INDUSTRIAL_WALL_LIGHT:StoredModel={
 
 export const WATER_TOWER:StoredModel={
   id:'011eea5b-b40e-42df-9135-d5bc137b5f19',filename:'water_tower_water_tanker_14_mb-opt.glb',source:'glb/water_tower_water_tanker_14_mb-opt.glb',
-  position:[-39.76147788037082,3.7640393111804817,15.100247313602253],
-  rotation:[0,0,0],scale:[.2,.2,.2],pivot:'bottom-center',layoutRevision:'cabin-back-7m',
+  position:[-39.761478424072266,3.0233571213291603,15.100247383117676],
+  rotation:[0,0,0],scale:[.4,.4,.4],pivot:'bottom-center',layoutRevision:'cabin-back-7m',placementRevision:'water-tower-position-v2',
 };
 
 export const OLD_WOODEN_SHED:StoredModel={

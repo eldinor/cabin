@@ -11,5 +11,6 @@ export default defineConfig({
     installations:fileURLToPath(new URL('./installations.html',import.meta.url)),
     controller:fileURLToPath(new URL('./controller.html',import.meta.url)),
     looting:fileURLToPath(new URL('./looting.html',import.meta.url)),
+    footsteps:fileURLToPath(new URL('./footsteps.html',import.meta.url)),
   } } },
 });

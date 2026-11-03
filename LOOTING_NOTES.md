@@ -8,7 +8,7 @@ reloading restores the starter items and containers.
 
 - MMB: pick up the targeted loose item, or open the targeted crate. Reach is 3.5 m (also used for G grabbing).
 - G: grab a loose item physically; press again to drop it with gravity. Contact with a collider also drops it automatically.
-- R: while holding loot, add a smooth 90-degree turn around the item's local X axis. Each press adds one step; keyboard repeat is ignored. Four presses return to the original holding orientation. This does not reset the player.
+- E / Q: only while holding loot, add a smooth 90-degree turn around the item's local X / Z axis respectively. Each press adds one step; keyboard repeat is ignored. Four presses on one axis return to the original holding orientation. R no longer rotates held loot. These bindings apply only in the looting page's held-item mode.
 - Wheel: adjust the held distance, clamped to 0.7–3 m. Scroll up moves farther; scroll down moves closer.
 - Tab: character inventory; closes the inventory and resumes movement when already open.
 - Esc: close the inventory / release the mouse.

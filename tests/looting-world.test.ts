@@ -146,6 +146,20 @@ it('accumulates rapid X presses, follows camera yaw and retains the displayed ro
   const pose=structuredClone(f.item.pose);f.world.dropHeld();expect(f.item.pose).toEqual(pose);
   expect(f.world.rotateHeldX()).toBe(false);
 });
+it('animates local Z turns and composes mixed X/Z turns in press order',()=>{
+  const f=fixture();expect(f.world.rotateHeldZ()).toBe(false);
+  f.world.grab();for(let i=0;i<3;i++)f.world.update(.1);
+  let expected={...f.item.pose.rotation};
+  for(const axis of ['z','x','z'] as const){
+    const before={...f.item.pose.rotation};
+    expect(axis==='x'?f.world.rotateHeldX():f.world.rotateHeldZ()).toBe(true);
+    f.world.update(0);for(const k of ['x','y','z','w'] as const)expect(f.item.pose.rotation[k]).toBeCloseTo(before[k],8);
+    expected=multiplyLootRotation(expected,{x:axis==='x'?Math.SQRT1_2:0,y:0,z:axis==='z'?Math.SQRT1_2:0,w:Math.SQRT1_2});
+    for(let i=0;i<3;i++)f.world.update(.1);
+    const q=f.item.pose.rotation;expect(Math.abs(q.x*expected.x+q.y*expected.y+q.z*expected.z+q.w*expected.w)).toBeCloseTo(1,8);
+  }
+  f.world.dropHeld();expect(f.world.rotateHeldZ()).toBe(false);
+});
 it('manual turns do not restart pickup grace or bypass contact dropping',()=>{
   const f=fixture();f.world.grab();for(let i=0;i<12;i++)f.world.update(.1);
   f.world.rotateHeldX();f.penetrate();expect(f.world.update(.01).state).toBe('dropped');

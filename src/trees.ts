@@ -35,6 +35,8 @@ export async function addInstallationTrees(engine:EngineContext,scene:SceneConte
   if(options.replaceMaples){const response=await fetch(`${import.meta.env.BASE_URL}trees/maples.json`);
     if(!response.ok)throw Error('Forest gap layout metadata could not be loaded');mapleDimensions=await response.json();}
   function visit(n:SceneNode){if('boundMin' in n)templates.set(n.name,n as unknown as Mesh);n.children.forEach(visit);}asset.entities.forEach(visit);
+  // Original needle geometry bounds, before render bounds are padded for wind/LOD.
+  const foliageBounds=new Map(descriptors.map(d=>{const m=templates.get(`fir-${d.variant}-lod0-foliage`)!;return [d.variant,{min:[...m.boundMin!],max:[...m.boundMax!]}] as const;}));
   const farMaterial=createFirImpostorMaterials(scene,height=>firImpostorBand(settings.lodDistance,settings.lodBand,height));
   const impostors:Array<{variant:number;mesh:Mesh;key:string}>=[];
   if(FIR_IMPOSTORS_ENABLED){
@@ -109,7 +111,7 @@ export async function addInstallationTrees(engine:EngineContext,scene:SceneConte
       impostorCount+=selected.length;if(key!==group.key){group.key=key;upload(group.mesh,selected);}setMeshVisible(group.mesh,selected.length>0);
     }
   }updateDistanceLods();onBeforeRender(scene,updateDistanceLods);
-  return {refresh,get placements(){return placements;},get basePlacements(){return basePlacements;},get replacedMaplePlacements(){return gapPlacements;},
+  return {refresh,foliageBounds,get placements(){return placements;},get basePlacements(){return basePlacements;},get replacedMaplePlacements(){return gapPlacements;},
     get vegetationRoots(){return [...basePlacements,...gapPlacements];},
     onPlacementChange(listener:()=>void){placementListeners.add(listener);return ()=>{placementListeners.delete(listener);};},get settings(){return settings;},get stats(){return {trees:count,baseFirs:basePlacements.length,replacedMaples:gapPlacements.length,chunks:chunks.length,colliders:colliders.length,impostors:impostorCount};},update(next:TreeSettings){
     const distanceKeys=new Set(['lodDistance','lodBand','drawDistance']);

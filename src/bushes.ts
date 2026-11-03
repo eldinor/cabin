@@ -24,6 +24,7 @@ export async function addInstallationBushes(engine:EngineContext,scene:SceneCont
   const [asset,response]=await Promise.all([loadGltf(engine,`${import.meta.env.BASE_URL}bushes/lilacs-lod0-lod2-optimized.glb`),fetch(`${import.meta.env.BASE_URL}bushes/lilacs.json`)]);
   if(!response.ok)throw new Error('Lilac dimensions could not be loaded');const descriptors=await response.json() as LilacDescriptor[],templates=new Map<string,Mesh>();
   function visit(n:SceneNode){if('boundMin' in n)templates.set(n.name,n as unknown as Mesh);n.children.forEach(visit);}asset.entities.forEach(visit);
+  const foliageBounds=new Map(descriptors.map(d=>{const m=templates.get(`lilac-${d.variant}-lod0-foliage`)!;return [d.variant,{min:[...m.boundMin!],max:[...m.boundMax!]}] as const;}));
   const chunks:Array<{x:number;z:number;visible:boolean;pairs:Array<{variant:number;full:Mesh;low:Mesh;capacity:number;active:number}>}>=[];
   for(let z=-24;z<=-8;z+=16)for(let x=-24;x<=8;x+=16)chunks.push({x,z,visible:true,pairs:descriptors.flatMap(d=>['bark','foliage'].map(part=>{
     const full=cloneTransformNode(templates.get(`lilac-${d.variant}-lod0-${part}`)!) as Mesh,low=cloneTransformNode(templates.get(`lilac-${d.variant}-lod2-${part}`)!) as Mesh;
@@ -55,7 +56,7 @@ export async function addInstallationBushes(engine:EngineContext,scene:SceneCont
       }
     }
   });
-  return {refresh,get placements(){return placements;},onPlacementChange(listener:()=>void){placementListeners.add(listener);return ()=>{placementListeners.delete(listener);};},get settings(){return settings;},get stats(){return {bushes:count,chunks:chunks.length};},update(next:BushSettings){
+  return {refresh,foliageBounds,get placements(){return placements;},onPlacementChange(listener:()=>void){placementListeners.add(listener);return ()=>{placementListeners.delete(listener);};},get settings(){return settings;},get stats(){return {bushes:count,chunks:chunks.length};},update(next:BushSettings){
     const distanceKeys=new Set(['lodDistance','lodBand','drawDistance','thinningStart','thinningEnd','farDensity']);
     const replant=(Object.keys(next) as Array<keyof BushSettings>).some(key=>!distanceKeys.has(key)&&next[key]!==settings[key]);
     settings={...next};if(replant)refresh();chunks.forEach(c=>c.pairs.forEach(({full,low})=>setThinInstanceLodPartner(full,low,{distance:settings.lodDistance,band:settings.lodBand})));

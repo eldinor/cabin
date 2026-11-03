@@ -21,6 +21,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML=`
     <span id="status" role="status">Preparing physics</span>
     <a href="./installations.html">Installation test</a><a href="./">Main world</a>
     <a href="./looting.html">Looting test</a>
+    <a href="./footsteps.html">Footsteps test</a>
     <button id="motion-toggle" aria-expanded="true" aria-controls="motion-settings">Camera settings</button>
     <button id="reset" disabled>Reset · R</button><button id="walk" disabled>Loading…</button></header>
   <div id="crosshair"></div><p id="message">Click Walk to capture the mouse. Esc releases it.</p>
