@@ -44,6 +44,7 @@ export async function addInstallationTrees(engine:EngineContext,scene:SceneConte
     const farTemplates=new Map<string,Mesh>();function find(n:SceneNode){if('boundMin' in n)farTemplates.set(n.name,n as Mesh);n.children.forEach(find);}farAsset.entities.forEach(find);
     for(const d of descriptors){const template=farTemplates.get(`fir-${d.variant}-lod3-impostor`)!;const mesh=cloneTransformNode(template) as Mesh;
       mesh.name=`fir-impostor-${d.variant}-lod3`;mesh.pickable=false;mesh.material=distantMaterial(mesh.material as import('@babylonjs/lite').PbrMaterialProps);
+      wind?.attach(mesh,'trees',d.height,false,true);
       farMaterial(mesh,true,d.height);stabilizeFoliage(mesh);setThinInstances(mesh,new Float32Array(0),0);enableThinInstanceWorldBounds(mesh);setMeshVisible(mesh,false);addToScene(scene,mesh);
       impostors.push({variant:d.variant,mesh,key:''});
     }farTemplates.forEach(disposeMeshGpu);

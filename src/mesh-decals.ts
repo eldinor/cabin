@@ -6,12 +6,13 @@ import type {DoorPlane} from './door-interaction';
 import {FENCE_GATE_X,FENCE_YARD} from './fence';
 import type {GrassExclusion} from './grass-placement';
 import {ENTRANCE_DETAILS_ENABLED,entranceDetailLayout} from './entrance-detail-layout';
+import {installationTextureUrl} from './installation-assets';
 
 // Keep the facade projection code available for a later weathering pass.
 const CABIN_WEATHERING_ENABLED=false;
 
 async function pixels(url:string){
-  const img=new Image();img.src=url;await img.decode();
+  const img=new Image();img.src=installationTextureUrl(url);await img.decode();
   const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
   const ctx=canvas.getContext('2d',{willReadFrequently:true})!;ctx.drawImage(img,0,0);
   return {width:img.width,height:img.height,data:ctx.getImageData(0,0,img.width,img.height).data};
@@ -24,7 +25,7 @@ async function material(engine:EngineContext,kind:'soil'|'weather'){
       rough:'decals_0008_2k_T80tFS/decals_0008_roughness_2k.jpg',ao:'decals_0008_2k_T80tFS/decals_0008_ao_2k.jpg',height:'decals_0008_2k_T80tFS/decals_0008_height_2k.png',opacity:'decals_0008_2k_T80tFS/decals_0008_opacity_2k.jpg'};
   const options={mipMaps:true,invertY:false,addressModeU:'clamp-to-edge' as const,addressModeV:'clamp-to-edge' as const};
   const [color,rough,ao,opacity,normal,height]=await Promise.all([pixels(base+files.color),pixels(base+files.rough),pixels(base+files.ao),files.opacity?pixels(base+files.opacity):null,
-    loadTexture2D(engine,base+files.normal,options),loadTexture2D(engine,base+files.height,options)]);
+    loadTexture2D(engine,installationTextureUrl(base+files.normal),options),loadTexture2D(engine,installationTextureUrl(base+files.height),options)]);
   const rgba=new Uint8Array(color.data),orm=new Uint8Array(rgba.length);
   for(let y=0;y<color.height;y++)for(let x=0;x<color.width;x++){
     const i=(y*color.width+x)*4,nx=x/(color.width-1)*2-1,ny=y/(color.height-1)*2-1;

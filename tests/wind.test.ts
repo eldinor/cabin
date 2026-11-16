@@ -1,5 +1,16 @@
 import {expect,it} from 'vitest';
 import {WindState,WIND_DEFAULTS,validWind,windJSON} from '../src/wind-settings';
+import {windBendResponse,WIND_BEND_LIMIT,WIND_BEND_KNEE} from '../src/wind-response';
+
+it('preserves light wind and keeps high-speed bend responsive below its safety limit',()=>{
+  expect(windBendResponse(0)).toBe(0);expect(windBendResponse(.105)).toBe(.105);
+  expect(windBendResponse(WIND_BEND_KNEE+1e-6)-windBendResponse(WIND_BEND_KNEE)).toBeCloseTo(1e-6,8);
+  expect(windBendResponse(18*.035)).toBeGreaterThan(windBendResponse(9*.035)*1.25);
+  for(const response of [.035,.045,.06]){
+    let previous=-1;
+    for(let speed=0;speed<=20;speed++){const angle=windBendResponse(speed*response);expect(angle).toBeGreaterThan(previous);expect(angle).toBeLessThan(WIND_BEND_LIMIT);previous=angle;}
+  }
+});
 
 it('shares repeatable travelling gusts with plant and future water consumers',()=>{
   const a=new WindState({...WIND_DEFAULTS,turbulence:0}),b=new WindState({...WIND_DEFAULTS,turbulence:0});a.advance(1);b.advance(1);

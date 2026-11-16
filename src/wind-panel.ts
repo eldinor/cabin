@@ -14,10 +14,10 @@ export function createWindPanel(control:WindControl,pause:()=>void,signal:AbortS
   panel.innerHTML=`<div class="eyebrow"><span>SHARED WIND</span><button id="wind-close" aria-label="Close wind panel">Close</button></div>
     <label class="parallax-enabled"><input id="wind-enabled" type="checkbox"> Enable wind</label>
     <div class="grass-controls">${fields.map(([key,label,min,max,step])=>`<label>${label}<input id="wind-${key}" type="number" aria-label="${label}" min="${min}" max="${max}" step="${step}"></label>`).join('')}</div>
-    <p class="model-description">Direction travels toward: 0 north, 90 east. Grass and clover wind fades between 5 and 15 m; tree sway fades between 20 and 50 m. Distant tree billboards stay still. Bush wind stays active. No leaf flutter. Changes blend smoothly.</p>
+    <p class="model-description">Direction travels toward: 0 north, 90 east. Grass and clover wind fades between 5 and 15 m; tree sway fades between 25 and 70 m. Distant fir billboards have gentle crown sway. Bush wind stays active. No leaf flutter. Changes blend smoothly.</p>
     <div class="model-actions"><button id="wind-reset">Reset defaults</button><button id="wind-save">Save settings</button></div>
     <div class="model-actions"><button id="wind-copy">Copy JSON</button><button id="wind-export">Export JSON</button></div>
-    <p id="wind-status" role="status">Plants share one wind field. Water response will follow later.</p>`;
+    <p id="wind-status" role="status">Plants and water share one wind field.</p>`;
   app.append(panel);
   const get=<T extends HTMLElement=HTMLElement>(id:string)=>panel.querySelector<T>(`#${id}`)!,status=(text:string)=>get('wind-status').textContent=text;
   function refresh(){get<HTMLInputElement>('wind-enabled').checked=control.settings.enabled;for(const [key] of fields)get<HTMLInputElement>(`wind-${key}`).value=String(control.settings[key]);}

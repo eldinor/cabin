@@ -3,11 +3,12 @@ import {addToScene,createTransformNode,loadGltf,createPhysicsBody,createPhysicsS
   cloneTransformNode,composeMat4,multiplyMat4,invertMat4,setThinInstances,enableThinInstanceWorldBounds,
   type EngineContext,type SceneContext,type PhysicsWorld,type SceneNode,type Mesh} from '@babylonjs/lite';
 import {type StoredModel} from './model-store';
+import {installationModelUrl} from './installation-assets';
 
 /** Use the same unscaled bottom-centre pivot as uploaded editor models. */
 export async function addStaticModel(engine:EngineContext,scene:SceneContext,world:PhysicsWorld,record:StoredModel,stackYawDegrees?:readonly number[]){
   if(!record.source)throw new Error('Static model source is required');
-  const asset=await loadGltf(engine,`${import.meta.env.BASE_URL}${record.source}`),root=createTransformNode(record.id),pivot=createTransformNode('model-base-pivot');
+  const asset=await loadGltf(engine,installationModelUrl(`${import.meta.env.BASE_URL}${record.source}`)),root=createTransformNode(record.id),pivot=createTransformNode('model-base-pivot');
   if(record.placementRevision)root.metadata={placementRevision:record.placementRevision};
   pivot.parent=root;root.children.push(pivot);
   function link(node:SceneNode){node.children.forEach(child=>{child.parent=node;link(child);});}

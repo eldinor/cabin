@@ -52,13 +52,14 @@ import {addPointLampShadows} from './point-lamp-shadows';
 import {createInstallationFootsteps} from './installation-footsteps';
 import {createFootstepsPanel} from './footsteps-panel';
 import {addEntranceDetails} from './entrance-details';
+import {installation1kEnabled,installationPgGrassEnabled} from './installation-assets';
 
 const width=INSTALLATION_GROUND.maxX-INSTALLATION_GROUND.minX;
 const depth=INSTALLATION_GROUND.maxZ-INSTALLATION_GROUND.minZ;
 const canvas=document.querySelector<HTMLCanvasElement>('#world')!,app=document.querySelector<HTMLDivElement>('#app')!;
 app.classList.add('installation-app');
 app.innerHTML=`<header class="topbar">
-  <a class="brand" href="./"><span class="brand-mark">⌂</span><span>CABIN<small>INSTALLATION TEST</small></span></a>
+  <a class="brand" href="./"><span class="brand-mark">⌂</span><span>CABIN<small>${installationPgGrassEnabled()?'INSTALLATION · PG GRASS · 1K':installation1kEnabled()?'INSTALLATION · 1K WEBP':'INSTALLATION TEST'}</small></span></a>
   <div class="world-tag"><span class="status-dot"></span><span id="status">Preparing test ground</span></div>
   <a class="test-page-link" href="./">Main world</a>
   <a class="test-page-link" href="./controller.html">Controller test</a>
@@ -72,6 +73,10 @@ app.innerHTML=`<header class="topbar">
   <p>50% grass · 50% forest floor · no rocks in yard.<br>The outline marks the future fence.</p>
   <a href="./looting.html" class="primary">Looting system</a>
   <a href="./footsteps.html" class="primary">Footsteps system</a>
+  <a href="./texture-test.html" class="primary">Texture test ground</a>
+  <a href="./pg-plants.html" class="primary">Playground plants · Lite</a>
+  <a href="${installationPgGrassEnabled()?'./inst_1k.html':'./newgrass.html'}" class="primary">${installationPgGrassEnabled()?'Installation 1K · original grass':'Installation 1K · PG grass'}</a>
+  <a href="${installation1kEnabled()?'./installations.html':'./inst_1k.html'}" class="primary">${installation1kEnabled()?'Original installation':'Installation · 1K WebP'}</a>
 </aside><footer class="bottom-bar"><span id="zone">INSTALLATION TEST</span><span id="position"></span><span id="movement">PLACEMENT</span><span class="bottom-help">WASD · Move &nbsp; Space · Jump &nbsp; Esc · Pause</span></footer>`;
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const events=new AbortController(),options={signal:events.signal},keys=new Set<string>();

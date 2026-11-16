@@ -1,10 +1,11 @@
 import {createPbrMaterial,loadTexture2D,type EngineContext,type MaterialPlugin} from '@babylonjs/lite';
+import {installationTextureUrl} from './installation-assets';
 
 export async function createBoulderMaterials(engine:EngineContext){
   const base=`${import.meta.env.BASE_URL}boulders/rock-face-03/`,options={mipMaps:true,addressModeU:'repeat' as const,addressModeV:'repeat' as const,invertY:false};
   const [color,normal,orm]=await Promise.all([
-    loadTexture2D(engine,`${base}rock_face_03_diff_2k.png`,{...options,srgb:true}),
-    loadTexture2D(engine,`${base}rock_face_03_nor_gl_2k.png`,options),loadTexture2D(engine,`${base}rock_face_03_arm_2k.png`,options),
+    loadTexture2D(engine,installationTextureUrl(`${base}rock_face_03_diff_2k.png`),{...options,srgb:true}),
+    loadTexture2D(engine,installationTextureUrl(`${base}rock_face_03_nor_gl_2k.png`),options),loadTexture2D(engine,installationTextureUrl(`${base}rock_face_03_arm_2k.png`),options),
   ]);
   function material(detail:boolean){
     const bindings=detail?[['boulderColor',color],['boulderNormal',normal],['boulderOrm',orm]] as const:[['boulderColor',color]] as const;

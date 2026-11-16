@@ -1,0 +1,13 @@
+@import './controller-test.css';
+#plant-controls{left:24px;right:auto;top:110px;bottom:auto;width:280px;pointer-events:auto}
+#plant-controls label{display:grid;grid-template-columns:1fr auto;gap:5px;margin:9px 0}
+#plant-controls input,#plant-controls select{grid-column:1/-1;width:100%;accent-color:#b9d7a0}
+#plant-controls select{padding:7px;background:#172c3b;color:#eef3f6;border:1px solid #a1b9c45c;border-radius:5px}
+#plant-controls output{color:#d4e7af}#plant-controls button{width:100%}
+.plant-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.plant-actions button{padding:9px 5px}
+#plant-controls[hidden]{display:none}#message{max-width:550px}#plant-stats{font-variant-numeric:tabular-nums}
+#ground-controls{top:110px;bottom:auto;width:260px;pointer-events:auto}#ground-controls h1{font-size:18px}
+#ground-controls select{display:block;width:100%;margin-top:7px;padding:7px;background:#172c3b;color:#eef3f6;border:1px solid #a1b9c45c;border-radius:5px}
+#ground-controls[hidden]{display:none}
+@media(max-width:750px){#ground-controls{top:auto;bottom:78px;width:210px;padding:12px}#plant-controls{width:230px;left:15px}}
+@media(max-height:720px){#plant-controls{top:94px;padding:12px}#plant-controls label{margin:8px 0}#plant-controls p{margin:5px 0}}

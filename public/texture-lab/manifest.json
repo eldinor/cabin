@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "format": "RGBA8 PNG; generated consistently from the supplied 16-bit 2K sources",
+  "textures": {
+    "forest": {
+      "color": {
+        "1024": {
+          "file": "texture-lab/forest/color-1024.png",
+          "bytes": 2720953,
+          "width": 1024,
+          "height": 1024
+        },
+        "2048": {
+          "file": "texture-lab/forest/color-2048.png",
+          "bytes": 10139397,
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "normal": {
+        "1024": {
+          "file": "texture-lab/forest/normal-1024.png",
+          "bytes": 3097568,
+          "width": 1024,
+          "height": 1024
+        },
+        "2048": {
+          "file": "texture-lab/forest/normal-2048.png",
+          "bytes": 11475604,
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "orm": {
+        "1024": {
+          "file": "texture-lab/forest/orm-1024.png",
+          "bytes": 1953933,
+          "width": 1024,
+          "height": 1024
+        },
+        "2048": {
+          "file": "texture-lab/forest/orm-2048.png",
+          "bytes": 7058701,
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "height": {
+        "1024": {
+          "file": "texture-lab/forest/height-1024.png",
+          "bytes": 1890091,
+          "width": 1024,
+          "height": 1024
+        },
+        "2048": {
+          "file": "texture-lab/forest/height-2048.png",
+          "bytes": 5816205,
+          "width": 2048,
+          "height": 2048
+        }
+      }
+    },
+    "grass": {
+      "color": {
+        "1024": {
+          "file": "texture-lab/grass/color-1024.png",
+          "bytes": 2710340,
+          "width": 1024,
+          "height": 1024
+        },
+        "2048": {
+          "file": "texture-lab/grass/color-2048.png",
+          "bytes": 10747655,
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "normal": {
+        "1024": {
+          "file": "texture-lab/grass/normal-1024.png",
+          "bytes": 3142525,
+          "width": 1024,
+          "height": 1024
+        },
+        "2048": {
+          "file": "texture-lab/grass/normal-2048.png",
+          "bytes": 12343769,
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "orm": {
+        "1024": {
+          "file": "texture-lab/grass/orm-1024.png",
+          "bytes": 1895668,
+          "width": 1024,
+          "height": 1024
+        },
+        "2048": {
+          "file": "texture-lab/grass/orm-2048.png",
+          "bytes": 7643071,
+          "width": 2048,
+          "height": 2048
+        }
+      },
+      "height": {
+        "1024": {
+          "file": "texture-lab/grass/height-1024.png",
+          "bytes": 2303494,
+          "width": 1024,
+          "height": 1024
+        },
+        "2048": {
+          "file": "texture-lab/grass/height-2048.png",
+          "bytes": 7742892,
+          "width": 2048,
+          "height": 2048
+        }
+      }
+    }
+  }
+}

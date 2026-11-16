@@ -4,6 +4,7 @@ import { WATER_LEVEL, WORLD_SIZE } from './terrain';
 import { PARALLAX_ARRAY_WGSL, PARALLAX_WGSL } from './parallax';
 import { GRASS_PATCH_WGSL } from './grass-texture';
 import { defaultTerrainParallax,TERRAIN_TEXTURES,type TerrainTexture,type TerrainParallaxControl } from './terrain-parallax';
+import {installationTextureUrl} from './installation-assets';
 
 export const TERRAIN_RELIEF_METRES = { forest: 0.06, grass: 0.06, rocky: 0.08, pebbles: 0.06 } as const;
 
@@ -22,21 +23,22 @@ export async function createForestGroundMaterial(engine: EngineContext,options:{
   const pebbleBase = `${import.meta.env.BASE_URL}roads/add/ganges_river_pebbles_2k/textures/ganges_river_pebbles`;
   const grassBase = `${import.meta.env.BASE_URL}roads/add/leafy_grass_2k/textures/leafy_grass`;
   const rockBase = `${import.meta.env.BASE_URL}roads/add/rock_ground_02_2k/textures/rock_ground_02`;
+  const mapUrl=(base:string,channel:string)=>installationTextureUrl(`${base}_${channel}_2k.png`);
   const repeat = { mipMaps: true, addressModeU: 'repeat' as const, addressModeV: 'repeat' as const, invertY: false };
   const clamp = { mipMaps: true, addressModeU: 'clamp-to-edge' as const, addressModeV: 'clamp-to-edge' as const, invertY: false };
   const [baseColorTexture, normalTexture, ormTexture, height, mask, colors,
     grassColor, grassNormal, grassOrm, grassHeight] = await Promise.all([
-    loadTexture2D(engine, `${base}_diff_2k.png`, { ...repeat, srgb: true }),
-    loadTexture2D(engine, `${base}_nor_gl_2k.png`, repeat),
-    loadTexture2D(engine, `${base}_arm_2k.png`, repeat),
-    loadTexture2D(engine, `${base}_disp_2k.png`, repeat),
-    loadTexture2D(engine, `${import.meta.env.BASE_URL}${options.maps}/forest-mask.png`, clamp),
+    loadTexture2D(engine, mapUrl(base,'diff'), { ...repeat, srgb: true }),
+    loadTexture2D(engine, mapUrl(base,'nor_gl'), repeat),
+    loadTexture2D(engine, mapUrl(base,'arm'), repeat),
+    loadTexture2D(engine, mapUrl(base,'disp'), repeat),
+    loadTexture2D(engine, installationTextureUrl(`${import.meta.env.BASE_URL}${options.maps}/forest-mask.png`), clamp),
     // Biome colors were previously authored directly as display-space vertex colors.
-    loadTexture2D(engine, `${import.meta.env.BASE_URL}${options.maps}/biome-colors.png`, { ...clamp, srgb: true }),
-    createTexture2DArrayFromUrls(engine, [`${grassBase}_diff_2k.png`, `${rockBase}_diff_2k.png`,`${pebbleBase}_diff_2k.png`], { ...repeat, srgb: true }),
-    createTexture2DArrayFromUrls(engine, [`${grassBase}_nor_gl_2k.png`, `${rockBase}_nor_gl_2k.png`,`${pebbleBase}_nor_gl_2k.png`], repeat),
-    createTexture2DArrayFromUrls(engine, [`${grassBase}_arm_2k.png`, `${rockBase}_arm_2k.png`,`${pebbleBase}_arm_2k.png`], repeat),
-    createTexture2DArrayFromUrls(engine, [`${grassBase}_disp_2k.png`, `${rockBase}_disp_2k.png`,`${pebbleBase}_disp_2k.png`], repeat),
+    loadTexture2D(engine, installationTextureUrl(`${import.meta.env.BASE_URL}${options.maps}/biome-colors.png`), { ...clamp, srgb: true }),
+    createTexture2DArrayFromUrls(engine, [mapUrl(grassBase,'diff'),mapUrl(rockBase,'diff'),mapUrl(pebbleBase,'diff')], { ...repeat, srgb: true }),
+    createTexture2DArrayFromUrls(engine, [mapUrl(grassBase,'nor_gl'),mapUrl(rockBase,'nor_gl'),mapUrl(pebbleBase,'nor_gl')], repeat),
+    createTexture2DArrayFromUrls(engine, [mapUrl(grassBase,'arm'),mapUrl(rockBase,'arm'),mapUrl(pebbleBase,'arm')], repeat),
+    createTexture2DArrayFromUrls(engine, [mapUrl(grassBase,'disp'),mapUrl(rockBase,'disp'),mapUrl(pebbleBase,'disp')], repeat),
   ]);
   const bindings = [['forestHeight', height], ['forestMask', mask], ['biomeColors', colors],
     ['grassColor', grassColor], ['grassNormal', grassNormal], ['grassOrm', grassOrm], ['grassHeight', grassHeight]] as const;

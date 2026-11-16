@@ -69,3 +69,30 @@ there are no debug globals in the application.
 Next detail area: continue toward the well, using localized damp soil and
 purposeful clutter. Firepit ash/charcoal and shed/log-pile wood waste remain later
 passes. Avoid spreading uniform debris over the whole island.
+
+## Road texture as stone decals — findings, 2026-11-13
+
+The main-world rocky road shown in the reference uses `brown_mud_rocks_01`
+across its broad core, with `rocky_terrain_02` providing mossy edge transitions.
+See `src/rock-road-material.ts` and [road material notes](ROADS_NOTES.md).
+
+`brown_mud_rocks_01` is the proposed source for localized stone/gravel decals
+around the installation entrance. Reuse its color, normal, packed AO/roughness/
+metallic and displacement maps from
+`public/roads/add/brown_mud_rocks_01_2k/textures/`.
+
+- Use the existing Lite mesh-decal approach, conforming patches to terrain.
+- Keep the road's 3 m square texture scale independently of decal dimensions;
+  smaller patches crop the material rather than shrinking all its stones.
+- Use irregular masks with soft, broken edges; vary patch shape and rotation.
+- Add subtle height-map parallax with distance and grazing-angle fading. The
+  road's 3 cm relief is a reference to tune against, not an approved decal value.
+- Blend a few physical stones into the gravel patches for visible silhouettes
+  and close-range depth. The decal supplies the smaller gravel and soil detail.
+- Start with sparse patches around the entrance shoulders; retain readable
+  walking space and limit transparent overlap. Share one material across patches.
+- Keep the approved planks. Mossy road-edge blending is optional and should only
+  be added where it fits the surrounding ground.
+
+This is a proposed next pass, not yet implemented or visually/performance tested.
+The current entrance still uses Ground103 soil decals and instanced stone debris.

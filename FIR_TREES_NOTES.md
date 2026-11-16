@@ -53,7 +53,11 @@ The default switch is 8 m with a 5 m per-instance threshold band; this spreads
 the switching distances and is not a crossfade. Chunks hide past 50 m from their
 padded edge, with 4 m hysteresis. LOD2 remains in the original source; authored
 billboard LOD3 is now used for distant trees as described below. Slow wind bending has no flutter and fades
-from 5 to 15 m; see WIND_NOTES.md.
+from 25 to 70 m, with gentler whole-crown motion on distant impostors; see WIND_NOTES.md.
+
+Near geometry also has local branch flex shared by bark and needles, including
+lower branches. Distant atlas impostors retain broad crown motion only; their
+individual baked branches are not independently articulated.
 
 Bark renders explicitly opaque and two-sided at both geometry LODs. Runtime
 `src/fir-bark-material.ts` sets alpha and base-factor alpha to 1, disables alpha
@@ -136,7 +140,8 @@ switch. No animated noise or independent distant flutter is introduced.
 `src/fir-impostor-material.ts` selects the nearest authored side/top view and
 discards the other atlas views before texture shading. Impostors use lit,
 albedo-only opaque/cutout PBR with the existing MSAA coverage treatment. They
-follow time-of-day lighting/fog, with no normal/ORM maps, specular AA or wind.
+follow time-of-day lighting/fog, with no normal/ORM maps or specular AA. Wind now
+adds gentle whole-crown bending while keeping atlas UVs and view selection stable.
 The limited four-view atlas can show a silhouette change when orbiting a tree;
 it is reserved for distance. They do not cast shadows or enter mesh blending.
 

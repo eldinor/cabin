@@ -1,4 +1,5 @@
 import {type WindControl} from './wind';
+import {installationModelUrl} from './installation-assets';
 import {createDistantPlantMaterials} from './distant-plant-material';
 import {grassDensityFraction,grassPriority} from './grass-thinning';
 import {addToScene,cloneTransformNode,composeMat4,disposeMeshGpu,enableThinInstanceWorldBounds,loadGltf,
@@ -21,7 +22,7 @@ export async function addInstallationBushes(engine:EngineContext,scene:SceneCont
       localStorage.setItem(BUSH_STORAGE,JSON.stringify({version:1,bushes:settings}));localStorage.setItem(`${BUSH_STORAGE}-render-revision`,BUSH_RENDER_REVISION);
     }
   }catch{/* Use defaults. */}
-  const [asset,response]=await Promise.all([loadGltf(engine,`${import.meta.env.BASE_URL}bushes/lilacs-lod0-lod2-optimized.glb`),fetch(`${import.meta.env.BASE_URL}bushes/lilacs.json`)]);
+  const [asset,response]=await Promise.all([loadGltf(engine,installationModelUrl(`${import.meta.env.BASE_URL}bushes/lilacs-lod0-lod2-optimized.glb`)),fetch(`${import.meta.env.BASE_URL}bushes/lilacs.json`)]);
   if(!response.ok)throw new Error('Lilac dimensions could not be loaded');const descriptors=await response.json() as LilacDescriptor[],templates=new Map<string,Mesh>();
   function visit(n:SceneNode){if('boundMin' in n)templates.set(n.name,n as unknown as Mesh);n.children.forEach(visit);}asset.entities.forEach(visit);
   const foliageBounds=new Map(descriptors.map(d=>{const m=templates.get(`lilac-${d.variant}-lod0-foliage`)!;return [d.variant,{min:[...m.boundMin!],max:[...m.boundMax!]}] as const;}));

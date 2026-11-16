@@ -1,5 +1,11 @@
 # Road materials and parallax notes
 
+Reuse finding (2026-11-13): the rocky road's `brown_mud_rocks_01` set is a candidate
+for terrain-conforming gravel decals around the installation entrance, preserving
+its 3 m tile scale. See [entrance detail findings](ENTRANCE_DETAILS_NOTES.md) for
+the proposed masks, PBR/parallax treatment and geometry/decal combination. This
+decal reuse has not been implemented yet.
+
 Updated: 2026-10-11. These notes describe the current approved road pass and the findings from tuning it.
 
 ## Current layout and appearance
