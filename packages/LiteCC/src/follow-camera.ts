@@ -17,6 +17,7 @@ export interface LiteFollowCameraConfig {
   firstPersonRadius: number;
   firstPersonStandingEyeHeight: number;
   firstPersonCrouchingEyeHeight: number;
+  firstPersonCrawlingEyeHeight: number;
   firstPersonNearPlane: number;
   modeTransitionDamping: number;
   firstPersonTargetDamping: number;
@@ -36,6 +37,7 @@ export const DEFAULT_LITE_FOLLOW_CAMERA_CONFIG: Readonly<LiteFollowCameraConfig>
   firstPersonRadius: 0.05,
   firstPersonStandingEyeHeight: 0.65,
   firstPersonCrouchingEyeHeight: 0.35,
+  firstPersonCrawlingEyeHeight: 0.18,
   firstPersonNearPlane: 0.03,
   modeTransitionDamping: 10,
   firstPersonTargetDamping: 60,
@@ -111,7 +113,7 @@ export class LiteFollowCamera {
     const lookX = speed > 1e-5 ? character.velocity.x / speed * lookDistance : 0;
     const lookZ = speed > 1e-5 ? character.velocity.z / speed * lookDistance : 0;
     const direction = orbitDirection(this.camera.alpha, this.camera.beta);
-    const eyeHeight = character.stance === "crouching"
+    const eyeHeight = character.stance === "crawling" ? this.config.firstPersonCrawlingEyeHeight : character.stance === "crouching"
       ? this.config.firstPersonCrouchingEyeHeight
       : this.config.firstPersonStandingEyeHeight;
     const thirdPersonTarget = {

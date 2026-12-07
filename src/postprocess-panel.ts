@@ -1,5 +1,6 @@
 import {type addOutdoorPipeline} from './atmosphere';
 import {type OutdoorLightingControl} from './outdoor-lighting';
+import {COLOR_LUT_NAMES} from './color-lut';
 
 type Field={key:string;label:string;min?:number;max?:number;step?:number;options?:string[];get:()=>number|boolean;set:(value:number|boolean)=>void};
 type Group={id:string;label:string;note:string;fields:Field[];update:()=>void};
@@ -9,8 +10,12 @@ export function createPostProcessPanel(p:ReturnType<typeof addOutdoorPipeline>,l
   const number=(key:string,label:string,min:number,max:number,step:number,get:()=>number,set:(v:number)=>void):Field=>
     ({key,label,min,max,step,get,set:v=>set(v as number)});
   const boolean=(key:string,label:string,get:()=>boolean,set:(v:boolean)=>void):Field=>({key,label,get,set:v=>set(v as boolean)});
-  const contacts=p.contacts,grade=p.grading.settings,smaa=p.smaa,bloom=p.bloom,taa=p.taa;
+  const contacts=p.contacts,grade=p.grading.settings,smaa=p.smaa,bloom=p.bloomControls,taa=p.taa;
   const groups:Group[]=[
+    {id:'lut',label:'Color LUT',note:'A subtle finishing grade after tone mapping. Off or strength 0 bypasses it. Black and white remain neutral; works through the day/night cycle.',update:p.grading.update,fields:[
+      {...number('preset','Look',0,COLOR_LUT_NAMES.length-1,1,()=>p.grading.lut.preset,v=>p.grading.lut.preset=v),options:[...COLOR_LUT_NAMES]},
+      number('strength','LUT strength',0,1,.01,()=>p.grading.lut.strength,v=>p.grading.lut.strength=v),
+    ]},
     {id:'contacts',label:'Contact shadows',note:'Half resolution. Strength follows daylight. Distances are in metres.',update:()=>{contacts.resetVersion++;},fields:[
       boolean('enabled','Enabled',()=>contacts.enabled,v=>contacts.enabled=v),
       number('intensity','Daylight strength',0,1,.01,()=>lighting.contactStrength,v=>lighting.setContactStrength(v)),
@@ -25,7 +30,7 @@ export function createPostProcessPanel(p:ReturnType<typeof addOutdoorPipeline>,l
         const tint:[number,number,number]=[...contacts.tint];tint[i]=v;contacts.tint=tint;
       })),
     ]},
-    {id:'grading',label:'Color grading',note:'Strength 0 bypasses the grade. Tints affect shadows and highlights separately.',update:p.grading.update,fields:[
+    {id:'grading',label:'Color grading',note:'Strength 0 bypasses this grade. Tints affect shadows and highlights separately. Color LUT has its own bypass and strength.',update:p.grading.update,fields:[
       number('saturation','Saturation',0,2,.01,()=>grade.saturation,v=>grade.saturation=v),
       number('strength','Strength',0,1,.01,()=>grade.strength,v=>grade.strength=v),
       number('shadowTint','Cool shadow tint',0,3,.05,()=>grade.shadowTint,v=>grade.shadowTint=v),
@@ -39,9 +44,9 @@ export function createPostProcessPanel(p:ReturnType<typeof addOutdoorPipeline>,l
       boolean('cornerDetection','Detect corners',()=>smaa.cornerDetection,v=>smaa.cornerDetection=v),
       boolean('dominantAxisBlend','Prefer stronger edge',()=>smaa.dominantAxisBlend,v=>smaa.dominantAxisBlend=v),
     ]},
-    {id:'bloom',label:'Bloom',note:'Half resolution. Weight 0 removes glow; exposure here affects only bloom extraction.',update:()=>bloom.updateUniforms(),fields:[
+    {id:'bloom',label:'Bloom',note:'Linear HDR highlights before tone mapping. Extraction exposure multiplies the shared Lighting exposure. Weight 0 removes glow.',update:()=>bloom.updateUniforms(),fields:[
       number('weight','Glow weight',0,1,.005,()=>bloom.weight,v=>bloom.weight=v),
-      number('threshold','Highlight threshold',0,2,.01,()=>bloom.threshold,v=>bloom.threshold=v),
+      number('threshold','Exposed HDR threshold',0,10,.01,()=>bloom.threshold,v=>bloom.threshold=v),
       number('kernel','Blur width (px)',1,128,1,()=>bloom.kernel,v=>bloom.kernel=v),
       number('exposure','Highlight exposure',.1,4,.05,()=>bloom.exposure,v=>bloom.exposure=v),
     ]},
@@ -49,7 +54,8 @@ export function createPostProcessPanel(p:ReturnType<typeof addOutdoorPipeline>,l
       number('factor','Current frame weight',.01,1,.01,()=>taa.factor,v=>taa.factor=v),
       boolean('disableOnCameraMove','Reset when camera moves',()=>taa.disableOnCameraMove,v=>taa.disableOnCameraMove=v),
     ]},
-    {id:'aces',label:'ACES exposure / contrast',note:'Applied in materials. These are shared with Lighting; time of day still adjusts exposure.',update:()=>{},fields:[
+    {id:'tonemapping',label:'Tone mapping · AgX / ACES',note:'One final display transform after HDR bloom and grading. Exposure is shared with Lighting and follows time of day.',update:p.grading.update,fields:[
+      {...number('operator','Tone mapper',0,1,1,()=>p.grading.tone.operator,v=>p.grading.tone.operator=v),options:['AgX','ACES']},
       number('exposure','Exposure',.25,3,.05,()=>lighting.settings.exposure,v=>lighting.update({...lighting.settings,exposure:v})),
       number('contrast','Contrast',.8,1.2,.01,()=>lighting.settings.contrast,v=>lighting.update({...lighting.settings,contrast:v})),
     ]},
@@ -75,7 +81,11 @@ export function createPostProcessPanel(p:ReturnType<typeof addOutdoorPipeline>,l
       }g.update();
     }
   }
-  try{const saved=JSON.parse(localStorage.getItem(STORAGE)??'null');if(saved?.version===1)restore(saved.effects);}catch{/* Use pipeline defaults. */}
+  try{const saved=JSON.parse(localStorage.getItem(STORAGE)??'null');if(saved?.version===2)restore(saved.effects);
+    else if(saved?.version===1){const {aces,bloom:oldBloom,...effects}=saved.effects??{};
+      // The old display-space bloom threshold has no equivalent HDR meaning.
+      restore({...effects,tonemapping:{...aces,operator:0},bloom:oldBloom?{weight:oldBloom.weight,kernel:oldBloom.kernel}:undefined});}
+  }catch{/* Use pipeline defaults. */}
   const app=document.getElementById('app')!,button=document.createElement('button');
   button.id='postprocess-toggle';button.className='explore-button';button.textContent='PostProcess';button.setAttribute('aria-expanded','false');
   app.querySelector('.topbar')!.insertBefore(button,document.getElementById('parallax-toggle'));
@@ -83,7 +93,7 @@ export function createPostProcessPanel(p:ReturnType<typeof addOutdoorPipeline>,l
   panel.innerHTML=`<div class="eyebrow"><span>POSTPROCESS</span><button id="postprocess-close" aria-label="Close postprocess panel">Close</button></div>
     <label class="model-label">Effect<select id="postprocess-effect">${groups.map(g=>`<option value="${g.id}">${g.label}</option>`).join('')}</select></label>
     <p id="postprocess-description" class="model-description"></p><div id="postprocess-controls" class="grass-controls"></div>
-    <p class="model-description">Pipeline: MSAA 4x / depth resolve, mesh blending, contact shadows, grading, SMAA, bloom, TAA. Changes apply live.</p>
+    <p class="model-description">HDR / MSAA 4x → mesh blending → contacts → bloom → grading / tone mapping → SMAA → TAA. Changes apply live.</p>
     <div class="model-actions"><button id="postprocess-reset">Reset defaults</button><button id="postprocess-save">Save settings</button></div>
     <div class="model-actions"><button id="postprocess-copy">Copy JSON</button><button id="postprocess-export">Export JSON</button></div>
     <p id="postprocess-status" role="status">Choose an effect to tune.</p>`;app.append(panel);
@@ -99,7 +109,7 @@ export function createPostProcessPanel(p:ReturnType<typeof addOutdoorPipeline>,l
     if(values.some((v,i)=>typeof v==='number'&&(!Number.isFinite(v)||v<g.fields[i].min!||v>g.fields[i].max!||(g.fields[i].step===1&&!Number.isInteger(v))))){status('Check the parameter ranges.');return false;}
     g.fields.forEach((f,i)=>f.set(values[i]));g.update();status('Updated. Save to keep these settings.');return true;
   }
-  const json=()=>JSON.stringify({version:1,effects:snapshot()},null,2);
+  const json=()=>JSON.stringify({version:2,colorPipeline:'linear-hdr',effects:snapshot()},null,2);
   function close(){panel.hidden=true;button.setAttribute('aria-expanded','false');app.classList.remove('postprocess-tuning');}
   button.addEventListener('click',()=>{if(!panel.hidden){close();return;}pause();for(const id of ['grass','trees','bushes','wind','lighting','parallax'])document.getElementById(`${id}-close`)?.click();
     refresh();panel.hidden=false;button.setAttribute('aria-expanded','true');app.classList.add('postprocess-tuning');},{signal});

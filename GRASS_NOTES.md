@@ -1,7 +1,135 @@
 # Grass first pass
 
-The installation page uses a 32 × 32 m trial region around the cabin, partitioned
-into 8 × 8 m chunks. Grass is visual foliage, without character collision or
+## Material comparisons (October 30, 2026)
+
+Tested the three candidates individually against the original material. See
+[GRASS_OPTIMIZATION_COMPARISON.md](GRASS_OPTIMIZATION_COMPARISON.md) for timings,
+quality checks and regeneration instructions. Compact distant shadows and
+removing distant specular gave no consistent speedup and remain disabled.
+Nearby surface packing is enabled: normal XY, roughness and AO share one linear
+atlas, saving approximately 26.7 MiB including mipmaps. This is a memory saving;
+the benchmark did not establish an FPS improvement. Colour/alpha, geometry,
+population, near PBR and native distant lighting remain intact.
+
+## Static distant shader experiment (October 30, 2026, not retained)
+
+Tested grass materials with the wind plugin removed once the entire chunk was
+past the 15 m wind fade AND the furthest LOD threshold. A 0.5 m one-sided
+hysteresis kept every static tuft in the resting region. Native PBR textures,
+alpha cutout, instance colours, root shading, slope normals, CSM, HDR and aerial
+lighting were preserved. Browser checks passed boundary movement, custom LOD
+distances, identical instance matrices and a masked image difference below
+0.5 RGB byte values on average. No quality simplification was required.
+
+A standalone static LOD1 draw path was slower, so a second prototype retained
+the original paired GPU LOD/culling path. That avoided the regression but needed
+two additional prebuilt instance pools per grass variant, with approximately
+160 extra bytes per grass placement for matrix/colour buffers before culling
+and renderable overhead. CPU arrays and geometry/textures were shared.
+
+Final comparison: Intel Gen-12LP, 1440 x 900, fixed wind phase, identical scene
+and settings, AB/BA order, two rounds, 60 animation frames per block. Each block
+verified fresh varied raw GPU snapshots. Walking uses the same per-frame path.
+Numbers are means of two run medians, not inferred FPS:
+
+| View | Original GPU time | Static prototype | Reduction |
+| --- | ---: | ---: | ---: |
+| Yard, still | 79.09 ms | 77.46 ms | 2.05% |
+| Yard, walking | 84.82 ms | 84.80 ms | 0.03% |
+| Meadow, still | 66.93 ms | 66.62 ms | 0.46% |
+| Meadow, walking | 72.09 ms | 71.68 ms | 0.57% |
+
+Frame cadence was effectively unchanged. Tiny differences are within normal
+run variation. The existing vertex shader already skips deformation beyond
+15 m, leaving little work for a separate static variant to remove. The modest
+or negligible measured gain did not justify extra pools, memory, startup and
+visibility management, so the prototype and UI toggle were removed. Production
+grass remains unchanged. Captures/raw results remain in `artifacts/grass-static/`;
+`standalone-first-pass.json` records the slower first approach.
+
+Remaining candidates, to test individually: cheaper distant shadow filtering
+(check moving-camera shimmer); distant specular simplification while retaining
+sky diffuse and shadows; nearby roughness/AO texture packing with normal detail
+preserved. None of these changes are part of this experiment.
+
+## Island-wide meadow coverage (October 22, 2026)
+
+Plain grass now populates every meadow region across the installation terrain.
+The original sixteen 8 m chunks around the cabin retain their exact placements,
+mix of forest grass, clover and flowers, and lush well-side grass. A fingerprint
+test checks the unchanged original population. New chunks use only the four
+ordinary grass variants, with independent spatial seeds, meadow-mask weighting
+and the current density/scale/mix controls. No flowers or clover are added there.
+
+The layout scans the existing biome mask, retaining only extra chunks that
+overlap grass. Candidates outside the terrain, in non-grass regions, underwater
+or in prop/path exclusion footprints do not populate the new area. Matrix slope
+shear, PBR materials and normal detail are unchanged. Density edits retain stable
+subsets on the fixed grid. Disabled/empty chunks keep stable layout identities.
+
+New chunks create four variant pairs instead of the original fifteen. Empty
+chunks stay hidden, and the same 28 m draw range, LOD and distance thinning apply
+around the current player camera. The expanded coverage increases population,
+startup and instance-buffer memory; it does not draw the whole island at once.
+Placement refresh uses a coordinate map rather than a quadratic chunk search.
+
+## Rejected diffuse shader experiment
+
+The simplified grass shader was reverted because its visual quality was worse.
+The original PBR grass materials are restored, including near normal/ORM detail.
+The earlier density and LOD budget remains. Benchmark captures/results are kept
+in artifacts/grass-material for reference; the roughly 5% saving did not justify
+the visual tradeoff. Saved experimental diffuse flags are ignored.
+
+## Denser foreground budget (October 22, 2026)
+
+The current defaults trade distant detail for denser nearby grass:
+
+| Setting | Previous | Current |
+| --- | ---: | ---: |
+| Grass candidate density / m² | 20 | 24 |
+| LOD distance | 12 m | 7 m |
+| LOD threshold band | 3 m | 2 m |
+| Draw distance | 35 m | 28 m |
+| Density thinning start / end | 8 / 28 m | 5 / 22 m |
+| Minimum distant density | 30% | 18% |
+
+Thinning distance is measured from the nearest edge of each 8 m chunk, not its
+centre. Foreground chunks keep full density. Existing coverage-focused LOD1,
+cheaper distant PBR, alpha cutout, fixed-rank subsets and count hysteresis remain.
+There is no new alpha fade, wind motion or rendering pass. Flowers and clover
+keep their separate density rates and follow the same distance budget.
+
+The fixed candidate grid now supports up to 32 grass candidates/m², exposed in
+the Grass panel. This one-time grid change redistributes procedural plants;
+density edits on the new grid remain nested and deterministic. Biome masks and
+prop/path exclusions are retained. Custom saved budgets remain unchanged; the
+complete previous default budget upgrades once, preserving other tuning.
+Reset defaults explicitly selects the new budget for custom profiles.
+
+Validation: placement, slope and thinning/migration unit tests; TypeScript;
+same-scene old/new GPU comparison in `scripts/benchmark-grass-budget.mjs`.
+The comparison reverses budget order on round 2 and excludes replanting/startup.
+Both budgets use the current candidate grid and identical rendering/assets.
+
+Same-scene measurements on Intel Gen-12LP at 1440 x 900 (mean of two GPU run
+medians, reversing budget order): yard 76.52 -> 72.89 ms, about 4.7% lower.
+The second camera, named `meadow` in the report, is now occluded by a nearby fir;
+that foliage-dominated view was essentially unchanged (100.03 -> 100.35 ms).
+Do not treat it as an open-meadow benchmark. Total placed grass increased from
+5,408 to 6,500 (+20.2%); flower/clover counts stayed 29/437. Submitted plants in
+the yard fell from 4,808 to roughly 4,465 (-7.1%) despite the denser foreground.
+These timings are two static views, not a general FPS guarantee. More placements
+also mean larger instance pools and more work when replanting from UI changes.
+The earlier separate-process captures in `lighting-upgrade/grass-before` and
+`grass-after` showed inconsistent large changes; use the same-scene comparison
+instead of attributing those changes to grass optimisation.
+
+## Original system and subsequent improvements
+
+The original 32 × 32 m trial region around the cabin is retained, with ordinary
+grass extended to the island's other meadow regions in 8 × 8 m chunks.
+Grass is visual foliage, without character collision or
 model-editor selection. The main world remains unchanged.
 
 Dandelions from `undergrowth_pack_lowpoly_game-ready.glb` are added as a sparse
@@ -16,7 +144,7 @@ density is 0.15 candidates/m² before meadow/clearing-edge and patch weights;
 setting it to zero removes flowers. The master visibility checkbox controls
 both layers. Existing saved grass settings inherit these flower defaults.
 
-Flowers share the 8 m chunks, 12 m LOD switch, transition band and draw-distance
+Flowers share the 8 m chunks, grass LOD switch, transition band and draw-distance
 controls. Their double-sided material uses alpha cutout. The LOD compiler locks
 complete triangles touching the flower-head atlas region, including connecting
 stems, and simplifies the remaining leaves. Full/simplified triangle counts are
@@ -39,9 +167,9 @@ tuft count. Settings are restored from `installation-vegetation-settings` in
 browser storage. The export uses `{version:1, grass:{...}}`, leaving room for a
 separate tree settings section later.
 
-Placement uses a stable candidate pool of 20 tufts/m². Density changes select
+Placement uses a stable candidate pool of 32 tufts/m². Density changes select
 more or fewer of these candidates, retaining existing tuft positions for the
-same seed and other settings. All sixteen chunks are kept even at zero density,
+same seed and other settings. All layout chunks are kept even at zero density,
 so disabled grass can be re-enabled without rebuilding the LOD mesh hierarchy.
 
 Four source tufts are prepared: fresh, aged, dry and low tall grass. Their
@@ -56,7 +184,7 @@ is high relative to sparse forest tufts; rocky pixels receive very little grass.
 Jitter, rotation, scale and patch variation reduce a regular grid appearance.
 
 Each chunk/variant has a Lite `setThinInstanceLodPartner` pair. LOD0 switches to
-LOD1 at 12 m, with a 3 m per-instance threshold band. This spreads the switches
+LOD1 at 7 m, with a 2 m per-instance threshold band. This spreads the switches
 across distances; it is not a visual crossfade. LOD1 uses conservative short-edge
 collapses that retain the source height and silhouette extremes and reject face
 flips. The original tall-high/tall-low meshes are not used as LOD pairs.

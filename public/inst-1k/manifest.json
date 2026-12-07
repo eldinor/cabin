@@ -1,0 +1,479 @@
+{
+  "version": 1,
+  "size": 1024,
+  "format": "WebP",
+  "quality": 80,
+  "filter": "Lanczos; normal vectors renormalized before lossy encoding; alpha retained",
+  "textures": [
+    {
+      "source": "roads/add/forrest_ground_01_2k/textures/forrest_ground_01_diff_2k.png",
+      "output": "inst-1k/roads/add/forrest_ground_01_2k/textures/forrest_ground_01_diff_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 26253635,
+      "bytes": 340226,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/forrest_ground_01_2k/textures/forrest_ground_01_nor_gl_2k.png",
+      "output": "inst-1k/roads/add/forrest_ground_01_2k/textures/forrest_ground_01_nor_gl_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 27037479,
+      "bytes": 514504,
+      "normalRenormalized": true
+    },
+    {
+      "source": "roads/add/forrest_ground_01_2k/textures/forrest_ground_01_arm_2k.png",
+      "output": "inst-1k/roads/add/forrest_ground_01_2k/textures/forrest_ground_01_arm_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 18233670,
+      "bytes": 267680,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/forrest_ground_01_2k/textures/forrest_ground_01_disp_2k.png",
+      "output": "inst-1k/roads/add/forrest_ground_01_2k/textures/forrest_ground_01_disp_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 8254943,
+      "bytes": 103126,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/leafy_grass_2k/textures/leafy_grass_diff_2k.png",
+      "output": "inst-1k/roads/add/leafy_grass_2k/textures/leafy_grass_diff_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 23606854,
+      "bytes": 335058,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/leafy_grass_2k/textures/leafy_grass_nor_gl_2k.png",
+      "output": "inst-1k/roads/add/leafy_grass_2k/textures/leafy_grass_nor_gl_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 24430051,
+      "bytes": 527908,
+      "normalRenormalized": true
+    },
+    {
+      "source": "roads/add/leafy_grass_2k/textures/leafy_grass_arm_2k.png",
+      "output": "inst-1k/roads/add/leafy_grass_2k/textures/leafy_grass_arm_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 18216000,
+      "bytes": 215022,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/leafy_grass_2k/textures/leafy_grass_disp_2k.png",
+      "output": "inst-1k/roads/add/leafy_grass_2k/textures/leafy_grass_disp_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 7311977,
+      "bytes": 1926,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/rock_ground_02_2k/textures/rock_ground_02_diff_2k.png",
+      "output": "inst-1k/roads/add/rock_ground_02_2k/textures/rock_ground_02_diff_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 27090509,
+      "bytes": 426294,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/rock_ground_02_2k/textures/rock_ground_02_nor_gl_2k.png",
+      "output": "inst-1k/roads/add/rock_ground_02_2k/textures/rock_ground_02_nor_gl_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 26958699,
+      "bytes": 507152,
+      "normalRenormalized": true
+    },
+    {
+      "source": "roads/add/rock_ground_02_2k/textures/rock_ground_02_arm_2k.png",
+      "output": "inst-1k/roads/add/rock_ground_02_2k/textures/rock_ground_02_arm_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 19690372,
+      "bytes": 320246,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/rock_ground_02_2k/textures/rock_ground_02_disp_2k.png",
+      "output": "inst-1k/roads/add/rock_ground_02_2k/textures/rock_ground_02_disp_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 8247522,
+      "bytes": 105516,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/ganges_river_pebbles_2k/textures/ganges_river_pebbles_diff_2k.png",
+      "output": "inst-1k/roads/add/ganges_river_pebbles_2k/textures/ganges_river_pebbles_diff_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 25719715,
+      "bytes": 169734,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/ganges_river_pebbles_2k/textures/ganges_river_pebbles_nor_gl_2k.png",
+      "output": "inst-1k/roads/add/ganges_river_pebbles_2k/textures/ganges_river_pebbles_nor_gl_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 26934132,
+      "bytes": 317628,
+      "normalRenormalized": true
+    },
+    {
+      "source": "roads/add/ganges_river_pebbles_2k/textures/ganges_river_pebbles_arm_2k.png",
+      "output": "inst-1k/roads/add/ganges_river_pebbles_2k/textures/ganges_river_pebbles_arm_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 15602386,
+      "bytes": 127650,
+      "normalRenormalized": false
+    },
+    {
+      "source": "roads/add/ganges_river_pebbles_2k/textures/ganges_river_pebbles_disp_2k.png",
+      "output": "inst-1k/roads/add/ganges_river_pebbles_2k/textures/ganges_river_pebbles_disp_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 6458113,
+      "bytes": 1934,
+      "normalRenormalized": false
+    },
+    {
+      "source": "installations/biomes/forest-mask.png",
+      "output": "inst-1k/installations/biomes/forest-mask.webp",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 70626,
+      "bytes": 97528,
+      "normalRenormalized": false
+    },
+    {
+      "source": "installations/biomes/biome-colors.png",
+      "output": "inst-1k/installations/biomes/biome-colors.webp",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 131604,
+      "bytes": 46352,
+      "normalRenormalized": false
+    },
+    {
+      "source": "decals/Ground103_2K-PNG/Ground103_2K-PNG_Color.png",
+      "output": "inst-1k/decals/Ground103_2K-PNG/Ground103_2K-PNG_Color.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 9048500,
+      "bytes": 267018,
+      "normalRenormalized": false
+    },
+    {
+      "source": "decals/Ground103_2K-PNG/Ground103_2K-PNG_NormalGL.png",
+      "output": "inst-1k/decals/Ground103_2K-PNG/Ground103_2K-PNG_NormalGL.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 26338628,
+      "bytes": 340032,
+      "normalRenormalized": true
+    },
+    {
+      "source": "decals/Ground103_2K-PNG/Ground103_2K-PNG_Roughness.png",
+      "output": "inst-1k/decals/Ground103_2K-PNG/Ground103_2K-PNG_Roughness.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 3251971,
+      "bytes": 343340,
+      "normalRenormalized": false
+    },
+    {
+      "source": "decals/Ground103_2K-PNG/Ground103_2K-PNG_AmbientOcclusion.png",
+      "output": "inst-1k/decals/Ground103_2K-PNG/Ground103_2K-PNG_AmbientOcclusion.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 3462166,
+      "bytes": 387944,
+      "normalRenormalized": false
+    },
+    {
+      "source": "decals/Ground103_2K-PNG/Ground103_2K-PNG_Displacement.png",
+      "output": "inst-1k/decals/Ground103_2K-PNG/Ground103_2K-PNG_Displacement.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 6517825,
+      "bytes": 1926,
+      "normalRenormalized": false
+    },
+    {
+      "source": "boulders/rock-face-03/rock_face_03_diff_2k.png",
+      "output": "inst-1k/boulders/rock-face-03/rock_face_03_diff_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 22809381,
+      "bytes": 189672,
+      "normalRenormalized": false
+    },
+    {
+      "source": "boulders/rock-face-03/rock_face_03_nor_gl_2k.png",
+      "output": "inst-1k/boulders/rock-face-03/rock_face_03_nor_gl_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 23159678,
+      "bytes": 293956,
+      "normalRenormalized": true
+    },
+    {
+      "source": "boulders/rock-face-03/rock_face_03_arm_2k.png",
+      "output": "inst-1k/boulders/rock-face-03/rock_face_03_arm_2k.webp",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 17501637,
+      "bytes": 93540,
+      "normalRenormalized": false
+    },
+    {
+      "source": "glb/pine_wood_stone_1-opt.glb#image-0",
+      "output": "inst-1k/glb/pine_wood_stone_1-opt.glb#image-0",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 1191308,
+      "bytes": 316802,
+      "normalRenormalized": false
+    },
+    {
+      "source": "glb/pine_wood_stone_1-opt.glb#image-1",
+      "output": "inst-1k/glb/pine_wood_stone_1-opt.glb#image-1",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 1334362,
+      "bytes": 299334,
+      "normalRenormalized": true
+    },
+    {
+      "source": "glb/pine_wood_stone_1-opt.glb#image-2",
+      "output": "inst-1k/glb/pine_wood_stone_1-opt.glb#image-2",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "quality": 80,
+      "sourceBytes": 192720,
+      "bytes": 56420,
+      "normalRenormalized": false
+    }
+  ],
+  "rockModel": {
+    "source": "glb/pine_wood_stone_1-opt.glb",
+    "output": "inst-1k/glb/pine_wood_stone_1-opt.glb",
+    "sourceBytes": 3513924,
+    "bytes": 1468080
+  }
+}

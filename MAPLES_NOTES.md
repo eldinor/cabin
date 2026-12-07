@@ -1,7 +1,29 @@
 # Maple pack inspection
 
+## Current status — parked, 2026-11-03
+
+Maples are disabled on the installation page by `FIR_ONLY_FOREST=true`. All tree
+visuals use firs; former maple positions are filled one-for-one by fir variants.
+The maple GLB, textures and colliders are not loaded/created. The small dimension
+JSON remains available to reproduce the gap layout for those replacements.
+
+Keep the source/prepared assets and implementation for later reuse. Before
+disabling them, maple near LODs were changed to follow the fir Trees-panel LOD
+distance/band: defaults center at 8 m, transition from 5.5 to 10.5 m. CPU binning
+and shader dithering share `src/maple-lod.ts`; the former 15–19 m transition is
+obsolete. The maple reduced-geometry-to-impostor band remains 34–42 m, with
+distance fade at 80–90 m. This closer near-LOD setup was verified but was not
+included in the historical mixed/fir-only performance comparison.
+
+The maple browser test explicitly enables the retained mixed path for coverage;
+the normal application remains fir-only. See `FIR_TREES_NOTES.md` for the active
+visual direction and `FOREST_BENCHMARK.md` for the trial results.
+
+## Original inspection and integration
+
 Inspected 2026-10-18: `public/glb/maple_trees_pack_lowpoly_game_ready_lods.glb`.
-Source file is unchanged. First pass is now placed on `installations.html`.
+Source file is unchanged. The first pass was placed on `installations.html`;
+it is now parked as described above.
 
 The 59,554,788-byte GLB contains 12 maple variants: three saplings, three
 small, three medium and three large trees. Each has LOD0, LOD1, LOD2 and

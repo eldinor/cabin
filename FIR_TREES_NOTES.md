@@ -1,4 +1,39 @@
-# Fir first pass
+# Fir forest
+
+## Current visual direction — 2026-11-03
+
+Use firs for all installation-page tree visuals. `FIR_ONLY_FOREST=true` in
+`src/installations.ts` disables maple rendering/loading and enables the existing
+one-for-one replacements through `src/fir-replacements.ts` and `src/trees.ts`.
+The main world is unchanged.
+
+- With fresh/default settings, the island contains 47 firs: 42 original firs and
+  5 replacements at the former maple roots. Counts vary with saved tree settings
+  and model/terrain exclusions.
+- Replacements preserve root positions, heading and approximate former heights.
+  Their scale can exceed the original fir placement range to retain those heights.
+  Large/medium/young fir silhouettes provide variety within a single species.
+- All replacements share the fir thin-instance batches, near/far geometry,
+  authored distant impostors, wind and solid trunk capsules. Additional 16 m
+  chunks are created when a root lies beyond the original placement grid.
+- Other plant placement uses the original root exclusion scales so replacing
+  the trees does not unnecessarily move surrounding bushes.
+- Trees panel visibility, LOD and draw-distance settings apply to the fir forest.
+  Defaults remain an 8 m near-LOD switch, 5 m threshold band, and 50 m chunk
+  draw distance. Replanting and stance-independent trunk collisions are retained.
+- No maple GLB or maple textures are loaded. Only the small maple dimension JSON
+  is retained at runtime to reproduce the previous gap-placement layout.
+
+This is the chosen visual direction, not a claim of a large overall FPS gain.
+The hardware trial found almost no yard GPU-time change, modest woodland gains,
+and a larger edge-view improvement; whole-frame draw calls increased slightly.
+See `FOREST_BENCHMARK.md` for measurements and limitations.
+
+Maple assets, placement logic and the closer near-LOD tuning are preserved for
+future reuse; see `MAPLES_NOTES.md`. Do not re-enable them in the installation
+page without an explicit request.
+
+## Original fir integration
 
 The installation test page uses all nine fir silhouettes from
 `realistic_fir_trees_pack_lods_gameready.glb`: three large (8–9.3 m), three
@@ -18,9 +53,22 @@ The default switch is 8 m with a 5 m per-instance threshold band; this spreads
 the switching distances and is not a crossfade. Chunks hide past 50 m from their
 padded edge, with 4 m hysteresis. LOD2 remains in the original source; authored
 billboard LOD3 is now used for distant trees as described below. Slow wind bending has no flutter and fades
-from 5 to 15 m; see WIND_NOTES.md.
+from 25 to 70 m, with gentler whole-crown motion on distant impostors; see WIND_NOTES.md.
 
-Bark renders opaque with back-face culling. Needles use double-sided alpha cutout
+Near geometry also has local branch flex shared by bark and needles, including
+lower branches. Distant atlas impostors retain broad crown motion only; their
+individual baked branches are not independently articulated.
+
+Bark renders explicitly opaque and two-sided at both geometry LODs. Runtime
+`src/fir-bark-material.ts` sets alpha and base-factor alpha to 1, disables alpha
+blending, cutout and alpha-to-coverage, and disables back-face culling so reverse
+faces at trunk/branch junctions remain visible. The existing prepared material is
+updated before registration, preserving its wind, textures and LOD bindings.
+This is applied only to bark; needles and far-tree impostors keep their masks.
+The browser check includes an actual visible-bark pixel comparison, not only
+material flags. These settings do not repair genuinely missing/cut-open geometry.
+
+Needles use double-sided alpha cutout
 at 0.45. Prepared assets contain only the six shared bark/branch texture maps and
 the selected geometry, reducing the GLB from 17.2 MB to about 11.2 MB.
 
@@ -92,7 +140,8 @@ switch. No animated noise or independent distant flutter is introduced.
 `src/fir-impostor-material.ts` selects the nearest authored side/top view and
 discards the other atlas views before texture shading. Impostors use lit,
 albedo-only opaque/cutout PBR with the existing MSAA coverage treatment. They
-follow time-of-day lighting/fog, with no normal/ORM maps, specular AA or wind.
+follow time-of-day lighting/fog, with no normal/ORM maps or specular AA. Wind now
+adds gentle whole-crown bending while keeping atlas UVs and view selection stable.
 The limited four-view atlas can show a silhouette change when orbiting a tree;
 it is reserved for distance. They do not cast shadows or enter mesh blending.
 

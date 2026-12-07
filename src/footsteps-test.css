@@ -1,0 +1,19 @@
+@import './controller-test.css';
+#footsteps-settings{left:24px;right:auto;top:110px;bottom:auto;width:275px;pointer-events:auto}
+#footsteps-settings[hidden]{display:none}
+.surface-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}
+.surface-buttons button{font-size:11px;padding:9px 3px;border-bottom:3px solid var(--surface-color)}
+.surface-buttons button[aria-current=true]{background:#365365;outline:1px solid #b4d9df}
+#footstep-info{width:270px}
+#footstep-info h1{font-size:25px;color:#d7edbd}
+#footstep-info #last-sound{overflow-wrap:anywhere;font-size:10px;color:#c5d8e1;min-height:26px}
+#footsteps-settings .motion-control{margin:11px 0}
+#footsteps-settings p{font-size:11px}
+#footsteps-settings .motion-check{margin:8px 0}
+#footsteps-settings #settings-reset{width:100%;margin-top:8px}
+#bush-test{width:100%}
+#foliage-state{overflow-wrap:anywhere;font-size:10px!important}
+@media(max-height:850px){#footsteps-settings{top:95px;padding:12px}#footsteps-settings .motion-control{margin:6px 0;gap:2px}#footsteps-settings .motion-check{margin:5px 0}#footsteps-settings p{margin:5px 0}.surface-buttons{margin:7px 0}.surface-buttons button{padding:6px 2px}}
+#message{top:84px;max-width:none;left:320px;right:24px;font-size:12px}
+@media(max-width:850px){#footsteps-settings{left:12px;top:130px;width:235px}#footstep-info{right:12px;width:210px;padding:12px}}
+@media(max-height:720px){#footsteps-settings{top:90px;padding:12px;font-size:11px}#footsteps-settings .motion-control{margin:7px 0;gap:3px}.surface-buttons{margin:7px 0}.surface-buttons button{padding:6px 2px}#footsteps-settings p{margin:5px 0}}

@@ -1,5 +1,21 @@
 # Installation lake water
 
+Stage 3: water reflection, refraction, absorption and aerial shading now compose
+unexposed linear HDR. Sky samples need no display-colour conversion, and water
+uses the same final AgX/ACES transform as the world. See HDR_NOTES.md. Existing
+wave filtering and shallow-angle seabed safeguards are retained.
+
+Height-dependent aerial perspective now replaces the water's independent flat
+haze. The same function shades terrain, props and foliage; the far water backdrop
+also blends into the shared sky before the active camera far plane. Details and
+controls: AERIAL_NOTES.md. Refraction/shoreline safeguards remain active.
+
+Shared-sky update: water reflections now sample the same worker-baked linear
+panorama as the visible sky and PBR environment, with the analytic sun disk added
+separately. Repeated procedural cloud-noise evaluation is removed from the water
+fragment shader. Existing refraction, waves and the shallow-angle seabed-edge
+fix remain. See LIGHTING_BASELINE.md for the colour audit and GPU comparison.
+
 The test-page lake now uses a custom Lite WGSL water material instead of the
 flat Standard material. Terrain, shoreline and water level remain unchanged.
 The lake sheet still extends beyond the terrain to maintain the horizon.

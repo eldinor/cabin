@@ -16,6 +16,7 @@ export async function addInstallationGreenBushes(engine:EngineContext,scene:Scen
   const [asset,response]=await Promise.all([loadGltf(engine,`${import.meta.env.BASE_URL}bushes/green-bushes.glb`),fetch(`${import.meta.env.BASE_URL}bushes/green-bushes.json`)]);
   if(!response.ok)throw new Error('Green bush dimensions could not be loaded');const descriptors=await response.json() as GreenBushDescriptor[],templates=new Map<string,Mesh>();
   function visit(n:SceneNode){if('boundMin' in n)templates.set(n.name,n as Mesh);n.children.forEach(visit);}asset.entities.forEach(visit);
+  const foliageBounds=new Map(descriptors.map(d=>{const m=templates.get(`green-bush-${d.variant}-lod0-foliage`)!;return [d.variant,{min:[...m.boundMin!],max:[...m.boundMax!]}] as const;}));
   const stabilize=createFoliageStability(scene),distant=createDistantPlantMaterials(),lodMaterial=createGreenBushLodMaterials(scene,()=>settings);
   for(const d of descriptors)for(const lod of [0,2,3] as const)for(const part of lod===3?['impostor']:d.hasBark?['bark','foliage']:['foliage']){
     const mesh=templates.get(`green-bush-${d.variant}-lod${lod}-${part}`)!;
@@ -49,7 +50,7 @@ export async function addInstallationGreenBushes(engine:EngineContext,scene:Scen
   }
   refresh();onBeforeRender(scene,updateLods);const unsubLilacs=lilacs.onPlacementChange(refresh),unsubFirs=firs.onPlacementChange(refresh);
   onSceneDispose(scene,()=>{unsubLilacs();unsubFirs();templates.forEach(disposeMeshGpu);});
-  return {refresh,get placements(){return placements;},get settings(){return settings;},get stats(){return {bushes:placements.length,chunks:new Set(placements.map(p=>`${Math.floor(p.x/16)}:${Math.floor(p.z/16)}`)).size,active,impostors};},update(next:BushSettings){
+  return {refresh,foliageBounds,get placements(){return placements;},get settings(){return settings;},get stats(){return {bushes:placements.length,chunks:new Set(placements.map(p=>`${Math.floor(p.x/16)}:${Math.floor(p.z/16)}`)).size,active,impostors};},update(next:BushSettings){
     const replant=['enabled','density','scale','spacing','seed'].some(key=>next[key as keyof BushSettings]!==settings[key as keyof BushSettings]);settings={...next};lastEye.fill(NaN);if(replant)refresh();else updateLods();
   }};
 }

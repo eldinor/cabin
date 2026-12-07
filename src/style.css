@@ -43,6 +43,10 @@
 
 .lighting-presets button{color:var(--accent);background:#13251e;border:1px solid var(--line);border-radius:4px;cursor:pointer}.lighting-presets button:hover{background:#2b4335}#lighting-environment{font-size:10px;color:var(--muted);margin:6px 0}
 .postprocess-tuning .installation-info{visibility:hidden}#postprocess-status{font-size:10px;color:var(--accent);line-height:1.4}#postprocess-panel .postprocess-check{display:flex;align-items:center;gap:6px;min-height:36px}#postprocess-panel input[type=checkbox]{width:auto}#postprocess-panel{width:340px}
-@media(max-width:1350px){.installation-app .topbar{gap:7px}.installation-app .topbar .explore-button{padding:9px 11px;font-size:10px}}
+@media(max-width:1600px){.installation-app .topbar{gap:7px}.installation-app .topbar .explore-button{padding:9px 11px;font-size:10px}}
 @media(max-height:850px){#grass-panel .grass-controls{gap:5px 10px}#grass-panel .grass-controls label{gap:2px;font-size:9px}#grass-panel .grass-controls input{padding:3px 5px;font-size:10px}#grass-panel .parallax-enabled{margin:9px 0}#grass-panel p{margin:7px 0}#grass-panel .model-actions{margin-top:7px}}
 .bush-species{display:grid;gap:4px;margin:10px 0;color:var(--muted)}.bush-species select{width:100%;background:#13251e;border:1px solid #b7c5b344;border-radius:4px;padding:6px;color:#edece2;font:11px monospace}
+.lights-tuning .installation-info{visibility:hidden}#lights-panel .lights-picker{display:grid;gap:6px;margin:12px 0;color:var(--muted)}#lights-panel select{width:100%;min-width:0;background:#13251e;border:1px solid #b7c5b344;border-radius:4px;padding:7px;color:#edece2;font:11px monospace}#lights-panel input[type=color]{height:29px;padding:2px}#lights-range-label[hidden]{display:none}#lights-details,#lights-live,#lights-status{font-size:10px;line-height:1.5;color:var(--accent)}
+#lights-hour{width:100%;min-width:0;background:#13251e;border:1px solid #b7c5b344;border-radius:4px;padding:5px 6px;color:#edece2;font:11px monospace}
+.sounds-tuning .installation-info{visibility:hidden}
+.installation-info a.primary{text-decoration:none}

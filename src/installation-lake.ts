@@ -1,10 +1,11 @@
 import {smoothstep} from './terrain';
 import {addToScene,createMeshFromData,createShaderMaterial,createSolidTexture2D,onBeforeRender,onSceneDispose,releaseTexture,setShaderTexture,setShaderUniform,
   type EngineContext,type SceneContext,type SceneColorGrab,type Texture2D} from '@babylonjs/lite';
-import {CLOUD_SKY_UNIFORMS,CLOUD_SKY_WGSL,updateCloudSky} from './sky';
+import {CLOUD_SKY_UNIFORMS,CLOUD_SKY_WGSL,updateCloudSky,bindSharedSky} from './sky';
 import {type WindControl} from './wind';
 import {type OutdoorLightingControl} from './outdoor-lighting';
 import {WaterMotion} from './water-motion';
+import {AERIAL_WGSL} from './aerial-perspective';
 
 export const INSTALLATION_WATER_LEVEL=-.8;
 /** Original east coast, retained beside the cabin. */
@@ -68,14 +69,14 @@ export function addInstallationWater(engine:EngineContext,scene:SceneContext,are
   const motion=new WaterMotion(wind.state);
   const material=createShaderMaterial({name:'wind-driven-lake-water',attributes:['position'],
     uniforms:['world','viewProjection','cameraPosition','screenSize',...CLOUD_SKY_UNIFORMS,
-      ...['waterWind','waterGust','waterClock','waterLight'].map(name=>({name,type:'vec4<f32>' as const}))],
-    samplers:['opaqueScene'],needAlphaBlending:true,transmissive:true,backFaceCulling:false,depthWrite:false,
+      ...['waterWind','waterGust','waterClock','waterLight','waterAerial','waterHorizon'].map(name=>({name,type:'vec4<f32>' as const}))],
+    samplers:['opaqueScene','sharedSky'],needAlphaBlending:true,transmissive:true,backFaceCulling:false,depthWrite:false,
     vertexSource:`${SHORE_WAVE_WGSL}
       struct WaterVertex{@builtin(position) clip:vec4f,@location(0) world:vec3f};
       @vertex fn mainVertex(@location(0) position:vec3f)->WaterVertex{
         var out:WaterVertex;var p=shaderSystem.world*vec4f(position,1.0);p.y+=shoreLapping(p.xz);out.world=p.xyz;out.clip=scene.viewProjection*p;return out;
       }`,
-    fragmentSource:`${CLOUD_SKY_WGSL}${SHORE_WAVE_WGSL}
+    fragmentSource:`${CLOUD_SKY_WGSL}${SHORE_WAVE_WGSL}${AERIAL_WGSL}
       // Wave gradients are analytic and filtered as their wavelengths become subpixel.
       fn waterWave(p:vec2f,d:vec2f,k:f32,phase:f32,a:f32)->vec2f{
         let angle=dot(p,d)*k-phase;
@@ -124,7 +125,7 @@ export function addInstallationWater(engine:EngineContext,scene:SceneContext,are
         let opticalDepth=max(waterDepth,0.0)/max(abs(view.y),0.06);
         let transmittance=exp(-vec3f(1.65,0.9,0.65)*opticalDepth);
         let body=vec3f(0.016,0.033,0.036)*(0.05+0.95*shaderUniforms.skySun.w);
-        var transmitted=mix(body,pow(max(behind,vec3f(0)),vec3f(2.2)),transmittance);
+        var transmitted=mix(body,max(behind,vec3f(0)),transmittance);
         // The grabbed pixel sees farther along the viewing ray than the water
         // surface point. Test that ray's deepest possible bottom intersection
         // (the bed is at most 2 m deep), so its rectangular edge cannot leak
@@ -134,16 +135,20 @@ export function addInstallationWater(engine:EngineContext,scene:SceneContext,are
           min(bedPoint.y-(${area.minZ}),(${area.maxZ})-bedPoint.y));
         let hideBed=max(smoothstep(8.0,22.0,shore),1.0-smoothstep(0.0,6.0,bedMargin));
         transmitted=mix(transmitted,body,hideBed);
-        var color=mix(transmitted,pow(max(sky,vec3f(0)),vec3f(2.2)),fresnel);
+        var color=mix(transmitted,max(sky,vec3f(0)),fresnel);
         let sun=normalize(shaderUniforms.skySun.xyz);
         let highlight=pow(max(dot(reflected,sun),0.0),mix(650.0,180.0,strength));
         color+=shaderUniforms.skySunColor.rgb*highlight*shaderUniforms.waterLight.x*0.35*(1.0-shaderUniforms.skyZenith.w*0.7);
-        color=pow(clamp(color,vec3f(0),vec3f(1)),vec3f(1.0/2.2));
-        let haze=1.0-exp(-viewDistance*shaderUniforms.waterLight.y);
-        color=mix(color,shaderUniforms.skyHorizon.rgb,haze);
+        color=aerialPerspective(color,eye,world,shaderUniforms.waterAerial,shaderUniforms.skySun,
+          vec4f(shaderUniforms.skySunColor.rgb,shaderUniforms.skyCloudLight.w),sharedSky,sharedSkySampler);
+        // The water sheet extends beyond the camera's far plane. Converge to
+        // the actual sky before clipping, rather than exposing a horizontal cut.
+        let horizon=smoothstep(shaderUniforms.waterHorizon.x*.6,shaderUniforms.waterHorizon.x*.95,viewDistance);
+        if(horizon>0.0){color=mix(color,cloudSky(world-eye),horizon);}
         if(shoreOpacity<0.001){discard;}
         return vec4f(color,shoreOpacity);
       }`});
+  bindSharedSky(material,scene);
   const placeholder=createSolidTexture2D(engine,.05,.08,.09);setShaderTexture(material,'opaqueScene',placeholder);
   let grab:SceneColorGrab|undefined,bound:Texture2D|undefined;
   water.material=material;
@@ -154,6 +159,8 @@ export function addInstallationWater(engine:EngineContext,scene:SceneContext,are
     setShaderUniform(material,'waterGust',[motion.gustStrength,s.gustInterval,s.gustSize,0]);
     setShaderUniform(material,'waterClock',[motion.phase,wind.state.time,wind.state.travel,(s.seed%4096)*.01]);
     setShaderUniform(material,'waterLight',[lighting.profile.sunIntensity,lighting.profile.fogDensity,0,0]);
+    setShaderUniform(material,'waterAerial',[lighting.profile.fogDensity,lighting.settings.fogHeightFalloff,lighting.settings.fogStart,lighting.settings.aerialStrength]);
+    setShaderUniform(material,'waterHorizon',[scene.camera?.farPlane??200,0,0,0]);
     if(grab?.texture&&grab.texture!==bound){bound=grab.texture;setShaderTexture(material,'opaqueScene',bound);}
   }
   update();addToScene(scene,water);onBeforeRender(scene,update);

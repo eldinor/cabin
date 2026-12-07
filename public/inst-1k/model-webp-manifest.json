@@ -1,0 +1,529 @@
+{
+  "version": 1,
+  "quality": 80,
+  "format": "WebP",
+  "resize": false,
+  "models": [
+    {
+      "source": "glb/worn_shed_pbr_game-ready.glb",
+      "output": "inst-1k/glb/worn_shed_pbr_game-ready.glb",
+      "sourceBytes": 42813704,
+      "bytes": 13993640,
+      "images": [
+        {
+          "index": 1,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 2609456,
+          "bytes": 174724
+        },
+        {
+          "index": 2,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 2098230,
+          "bytes": 66702
+        },
+        {
+          "index": 4,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3983311,
+          "bytes": 456054
+        },
+        {
+          "index": 5,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3675643,
+          "bytes": 101546
+        },
+        {
+          "index": 7,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 4278105,
+          "bytes": 444358
+        },
+        {
+          "index": 8,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3078874,
+          "bytes": 106396
+        },
+        {
+          "index": 10,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 1846093,
+          "bytes": 51018
+        },
+        {
+          "index": 11,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 2117755,
+          "bytes": 75060
+        },
+        {
+          "index": 13,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3925096,
+          "bytes": 142870
+        },
+        {
+          "index": 14,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 2918825,
+          "bytes": 92132
+        }
+      ]
+    },
+    {
+      "source": "glb/old_wooden_shed.glb",
+      "output": "inst-1k/glb/old_wooden_shed.glb",
+      "sourceBytes": 41597556,
+      "bytes": 6777164,
+      "images": [
+        {
+          "index": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 7625764,
+          "bytes": 890102
+        },
+        {
+          "index": 1,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 4019798,
+          "bytes": 731024
+        },
+        {
+          "index": 2,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 8036297,
+          "bytes": 997732
+        },
+        {
+          "index": 3,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 8079606,
+          "bytes": 849600
+        },
+        {
+          "index": 4,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 2485223,
+          "bytes": 394836
+        },
+        {
+          "index": 5,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 9932415,
+          "bytes": 1495106
+        }
+      ]
+    },
+    {
+      "source": "glb/log_pile_game_ready__2k_pbr.glb",
+      "output": "inst-1k/glb/log_pile_game_ready__2k_pbr.glb",
+      "sourceBytes": 7899764,
+      "bytes": 6206556,
+      "images": [
+        {
+          "index": 1,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 1964645,
+          "bytes": 271300
+        }
+      ]
+    },
+    {
+      "source": "glb/rusty_wheelbarrow.glb",
+      "output": "inst-1k/glb/rusty_wheelbarrow.glb",
+      "sourceBytes": 13752208,
+      "bytes": 4683072,
+      "images": [
+        {
+          "index": 1,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 5363650,
+          "bytes": 697006
+        },
+        {
+          "index": 2,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 4732188,
+          "bytes": 329532
+        }
+      ]
+    },
+    {
+      "source": "glb/old_well_from_soviet_village.glb",
+      "output": "inst-1k/glb/old_well_from_soviet_village.glb",
+      "sourceBytes": 84833128,
+      "bytes": 11128344,
+      "images": [
+        {
+          "index": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 6310881,
+          "bytes": 523686
+        },
+        {
+          "index": 1,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3834955,
+          "bytes": 289002
+        },
+        {
+          "index": 2,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 8606543,
+          "bytes": 1101192
+        },
+        {
+          "index": 3,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3972427,
+          "bytes": 222602
+        },
+        {
+          "index": 4,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3653503,
+          "bytes": 178124
+        },
+        {
+          "index": 5,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 9498974,
+          "bytes": 1736782
+        },
+        {
+          "index": 6,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 4655095,
+          "bytes": 324120
+        },
+        {
+          "index": 7,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 2887129,
+          "bytes": 207294
+        },
+        {
+          "index": 8,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 8956558,
+          "bytes": 1620520
+        },
+        {
+          "index": 9,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 4652093,
+          "bytes": 406316
+        },
+        {
+          "index": 10,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3440823,
+          "bytes": 250768
+        },
+        {
+          "index": 11,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 8431445,
+          "bytes": 1504000
+        },
+        {
+          "index": 12,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3148038,
+          "bytes": 236002
+        },
+        {
+          "index": 13,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 2938124,
+          "bytes": 160062
+        },
+        {
+          "index": 14,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 9292978,
+          "bytes": 1813672
+        }
+      ]
+    },
+    {
+      "source": "glb/wooden_pallet_low-poly.glb",
+      "output": "inst-1k/glb/wooden_pallet_low-poly.glb",
+      "sourceBytes": 8741056,
+      "bytes": 964560,
+      "images": [
+        {
+          "index": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 3757736,
+          "bytes": 254772
+        },
+        {
+          "index": 1,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 748903,
+          "bytes": 59114
+        },
+        {
+          "index": 2,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 4151522,
+          "bytes": 567578
+        }
+      ]
+    },
+    {
+      "source": "glb/fire_pit_game_ready__2k_pbr.glb",
+      "output": "inst-1k/glb/fire_pit_game_ready__2k_pbr.glb",
+      "sourceBytes": 7277224,
+      "bytes": 5661832,
+      "images": [
+        {
+          "index": 1,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 1846501,
+          "bytes": 230976
+        }
+      ]
+    },
+    {
+      "source": "glb/wooden_bench_wooden_chair-_15mb.glb",
+      "output": "inst-1k/glb/wooden_bench_wooden_chair-_15mb.glb",
+      "sourceBytes": 16871260,
+      "bytes": 3237048,
+      "images": [
+        {
+          "index": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 6835109,
+          "bytes": 871068
+        },
+        {
+          "index": 1,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 2065163,
+          "bytes": 646750
+        },
+        {
+          "index": 2,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 7772038,
+          "bytes": 1520074
+        }
+      ]
+    },
+    {
+      "source": "grass/grass-packed-lods.glb",
+      "output": "inst-1k/grass/grass-packed-lods.glb",
+      "sourceBytes": 4406304,
+      "bytes": 2169616,
+      "images": [
+        {
+          "index": 2,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 1222592,
+          "bytes": 294380
+        },
+        {
+          "index": 3,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 2031417,
+          "bytes": 722810
+        }
+      ]
+    },
+    {
+      "source": "bushes/lilacs-lod0-lod2-optimized.glb",
+      "output": "inst-1k/bushes/lilacs-lod0-lod2-optimized.glb",
+      "sourceBytes": 7656396,
+      "bytes": 1715008,
+      "images": [
+        {
+          "index": 0,
+          "dimensions": [
+            256,
+            2048
+          ],
+          "sourceBytes": 690913,
+          "bytes": 21104
+        },
+        {
+          "index": 1,
+          "dimensions": [
+            256,
+            2048
+          ],
+          "sourceBytes": 519120,
+          "bytes": 29944
+        },
+        {
+          "index": 2,
+          "dimensions": [
+            256,
+            2048
+          ],
+          "sourceBytes": 980181,
+          "bytes": 94472
+        },
+        {
+          "index": 3,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 1946083,
+          "bytes": 351740
+        },
+        {
+          "index": 4,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 1095372,
+          "bytes": 172988
+        },
+        {
+          "index": 5,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 1804656,
+          "bytes": 424426
+        }
+      ]
+    }
+  ]
+}

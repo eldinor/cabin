@@ -12,7 +12,8 @@ test('maples fill repeatable forest gaps with fir clearance and no yard/prop ove
   const terrain=createInstallationTerrain(),excluded={minX:-30,maxX:-20,minZ:-35,maxZ:-25},firs=createTreePlacement(terrain,[excluded]);
   const trees=createMaplePlacement(terrain,[excluded],firs,descriptors),map=createInstallationBiomes(),area=INSTALLATION_GROUND;
   console.log('Maple placement:',trees.length,'variants',descriptors.map(d=>trees.filter(t=>t.variant===d.variant).length));
-  expect(trees.length).toBeGreaterThan(15);expect(trees.length).toBeLessThan(100);expect(new Set(trees.map(t=>t.variant)).size).toBe(4);
+  // The island conversion leaves fewer eligible gaps than the former full land map.
+  expect(trees.length).toBeGreaterThan(0);expect(trees.length).toBeLessThan(100);expect(new Set(trees.map(t=>t.variant)).size).toBe(4);
   expect(trees).toEqual(createMaplePlacement(terrain,[excluded],firs,descriptors));
   for(const t of trees){
     expect(t.x>FENCE_YARD.minX-3&&t.x<FENCE_YARD.maxX+3&&t.z>FENCE_YARD.minZ-3&&t.z<FENCE_YARD.maxZ+3).toBe(false);

@@ -4,6 +4,7 @@ import {addToScene,cloneTransformNode,createMeshFromData,createPhysicsBody,creat
 import {type TerrainData} from './terrain';
 import {pineGroundPose} from './pine-grounding';
 import {installationRockPlacements,ROCK_PLACEMENT_REVISION} from './rock-placement';
+import {installationRockUrl} from './installation-assets';
 
 function measure(root:SceneNode){
   const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
@@ -19,7 +20,7 @@ function link(node:SceneNode){node.children.forEach(child=>{child.parent=node;li
 
 export async function addForestRocks(engine:EngineContext,scene:SceneContext,world:PhysicsWorld,terrain:TerrainData){
   const files=['glb/pine_wood_stone_1-opt.glb'];
-  const assets=await Promise.all(files.map(file=>loadGltf(engine,`${import.meta.env.BASE_URL}${file}`)));
+  const assets=await Promise.all(files.map(file=>loadGltf(engine,installationRockUrl(`${import.meta.env.BASE_URL}${file}`))));
   // Treat the pine scans as solid rocks, overriding their exported BLEND mode.
   // Opaque rendering writes depth and avoids transparency triangle sorting.
   const configured=new Set<PbrMaterialProps>();

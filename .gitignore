@@ -31,6 +31,12 @@ coverage/
 *.[kK][tT][xX]2
 *.[eE][nN][vV]
 
+# Local footstep recordings (keep src/footsteps code trackable)
+/public/footsteps/
+
+# Extracted Playground reference assets and decoder binaries; regenerate locally
+/public/pg-plants/
+
 # Asset / transfer archives
 *.zip
 *.7z

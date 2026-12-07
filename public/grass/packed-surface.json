@@ -1,0 +1,24 @@
+{
+  "originalBytes": 4651616,
+  "packedBytes": 4406304,
+  "materials": [
+    {
+      "material": "Grass_Mat",
+      "width": 1024,
+      "height": 1024,
+      "visibleNormalMeanDegrees": 0.1684640711887219,
+      "visibleNormalMaxDegrees": 5.153869144904471,
+      "roughnessAo": "bit-exact at texel centres",
+      "channels": "R normalX, G normalY, B roughness, A AO"
+    },
+    {
+      "material": "Tall_grass_Mat",
+      "width": 2048,
+      "height": 2048,
+      "visibleNormalMeanDegrees": 0.32123881086706707,
+      "visibleNormalMaxDegrees": 5.598612189798646,
+      "roughnessAo": "bit-exact at texel centres",
+      "channels": "R normalX, G normalY, B roughness, A AO"
+    }
+  ]
+}

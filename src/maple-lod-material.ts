@@ -1,20 +1,23 @@
 import {createPbrMaterial,enablePbrMaterialPluginVertexData,getCameraPosition,markMaterialUboDirty,onBeforeRender,onSceneDispose,
   type MaterialPlugin,type Mesh,type PbrMaterialProps,type SceneContext} from '@babylonjs/lite';
+import {mapleNearBand} from './maple-lod';
+import type {TreeSettings} from './tree-placement';
 
 /** Three separately binned LODs, with complementary fixed-screen dithering.
  * Distances use the player camera even in shadows. No animated noise/seed. */
-export function createMapleLodMaterials(scene:SceneContext){
+export function createMapleLodMaterials(scene:SceneContext,settings:()=>Pick<TreeSettings,'lodDistance'|'lodBand'>){
   enablePbrMaterialPluginVertexData();const materials=new Set<PbrMaterialProps>();
   onBeforeRender(scene,()=>materials.forEach(markMaterialUboDirty));
   onSceneDispose(scene,()=>materials.clear());
   return (mesh:Mesh,lod:0|2|3,height:number)=>{
     const plugin:MaterialPlugin={name:`maple-lod-${lod}`,priority:500,
-      getUniforms:()=>({ubo:[{name:'mapleEye',type:'vec4<f32>',visibility:'vertex'}]}),
+      getUniforms:()=>({ubo:[{name:'mapleEye',type:'vec4<f32>',visibility:'vertex'},{name:'mapleNear',type:'vec4<f32>',visibility:'vertex'}]}),
       getVaryings:()=>[{name:'mapleLod',type:'vec4f'}],
-      writeUbo(data,offsets){const eye=scene.camera?getCameraPosition(scene.camera):undefined,offset=offsets.get('mapleEye');if(offset!==undefined)data.set([eye?.x??0,eye?.y??0,eye?.z??0,0],offset/4);},
+      writeUbo(data,offsets){const eye=scene.camera?getCameraPosition(scene.camera):undefined,offset=offsets.get('mapleEye');if(offset!==undefined)data.set([eye?.x??0,eye?.y??0,eye?.z??0,0],offset/4);
+        const near=mapleNearBand(settings()),nearOffset=offsets.get('mapleNear');if(nearOffset!==undefined)data.set([near.start,near.end,0,0],nearOffset/4);},
       getCustomCode(stage){return stage==='vertex'?{CUSTOM_VERTEX_MAIN_END:`
         let mapleDistance=distance(material.mapleEye.xyz,finalWorld[3].xyz);
-        out.mapleLod=vec4f(smoothstep(15.0,19.0,mapleDistance),smoothstep(34.0,42.0,mapleDistance),smoothstep(80.0,90.0,mapleDistance),1.0);
+        out.mapleLod=vec4f(smoothstep(material.mapleNear.x,material.mapleNear.y,mapleDistance),smoothstep(34.0,42.0,mapleDistance),smoothstep(80.0,90.0,mapleDistance),1.0);
         ${lod===3?`
         let mapleView=normalize(material.mapleEye.xyz-(finalWorld*vec4f(0.0,${height*.5},0.0,1.0)).xyz);
         let mapleNormal=normalize((finalWorld*vec4f(normal,0.0)).xyz);

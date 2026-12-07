@@ -1,5 +1,20 @@
 # Outdoor atmosphere and anti-aliasing
 
+Current renderer: stages 1–3 are active. See HDR_NOTES.md for the authoritative
+linear HDR colour contract, final AgX/ACES transform, bloom and settings migration.
+The older initial-preset sections below describe historical implementation.
+
+Stage 2 adds shared height-dependent aerial shading inside PBR and water shaders,
+replacing native distance fog. See AERIAL_NOTES.md for controls and validation.
+No new fullscreen pass is added. Stage 3 now performs this shading in linear HDR,
+so the historical fog and per-material display-transform descriptions are superseded.
+
+Current shared-sky stage: see LIGHTING_BASELINE.md for the audited colour contract,
+implementation, limitations and before/after GPU results. Visible sky, water and
+PBR environment lighting now share one worker-baked 512 x 256 linear panorama;
+day/night control is active. Default time is noon and exposure is 1.2. The earlier
+initial-preset description below is historical where it conflicts with that audit.
+
 First pass is enabled on `installations.html`. The main world keeps its previous
 lighting for now. Reusable setup lives in `src/atmosphere.ts`.
 

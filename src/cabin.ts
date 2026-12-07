@@ -4,6 +4,7 @@ import { addToScene, createPhysicsBody, createPhysicsShape, createTransformNode,
 import { sampleHeight, type TerrainData } from './terrain';
 import { createDoorInteraction } from './door-interaction';
 import { addStairRamp } from './stair-ramp';
+import {installationModelUrl} from './installation-assets';
 
 export const CABIN_FILE = 'glb/worn_shed_pbr_game-ready.glb';
 const CABIN_X = -8, CABIN_Z = -8;
@@ -34,7 +35,7 @@ function bounds(nodes: readonly SceneNode[]) {
 export async function addCabin(engine: EngineContext, scene: SceneContext, world: PhysicsWorld, data: TerrainData,
   position={x:CABIN_X,z:CABIN_Z}) {
   const {x:CABIN_X,z:CABIN_Z}=position;
-  const asset = await loadGltf(engine, `${import.meta.env.BASE_URL}${CABIN_FILE}`);
+  const asset = await loadGltf(engine, installationModelUrl(`${import.meta.env.BASE_URL}${CABIN_FILE}`));
   const placement = createTransformNode('cabin-shed');
   asset.entities.forEach(node => { node.parent = placement; placement.children.push(node); });
   // Lite materializes imported parent links during scene insertion. Do it before

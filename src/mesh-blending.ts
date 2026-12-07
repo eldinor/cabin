@@ -13,7 +13,7 @@ export function addRockMeshBlending(engine:EngineContext,scene:SceneContext,sour
     const material=getMaterialSource(mesh.material);
     return mesh.name!=='installation-lake-water'&&mesh.name!=='future-fence-footprint'
       &&!mesh.name.endsWith('mesh-decal')&&mesh.name!=='atmospheric-sky'
-      &&!['grass-chunk-','fir-chunk-','fir-impostor-','maple-chunk-','green-bush-chunk-','lilac-chunk-','cut-trunk-chunk-'].some(prefix=>mesh.name.startsWith(prefix))
+      &&!['grass-chunk-','fir-chunk-','fir-impostor-','maple-chunk-','green-bush-chunk-','lilac-chunk-','cut-trunk-chunk-','entrance-debris-'].some(prefix=>mesh.name.startsWith(prefix))
       &&!('alphaBlend' in material&&material.alphaBlend);
   });
   for(const mesh of meshes){
