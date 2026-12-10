@@ -33,7 +33,7 @@ app.innerHTML = `
   </header>
   <div class="compass"><span id="bearing">SE</span><div class="compass-line"></div><small id="degrees">135°</small></div>
   <div class="crosshair" aria-hidden="true"></div>
-  <div id="door-prompt" class="interaction-prompt" role="status" hidden>Press E</div>
+  <div id="door-prompt" class="interaction-prompt" role="status" hidden>Press F</div>
   <p id="hint" class="runtime-hint" role="status" hidden></p>
   <aside class="survey panel" id="survey">
     <div class="eyebrow"><span>LOCAL SURVEY</span><button id="map-toggle" aria-label="Collapse map" aria-expanded="true">−</button></div>
@@ -93,7 +93,7 @@ window.addEventListener('keydown', (event) => {
     if (active && !placementMode && !event.repeat) crouchToggled = !crouchToggled;
     return;
   }
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ControlLeft', 'ControlRight'].includes(event.code)) event.preventDefault();
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ControlLeft', 'ControlRight', 'PageUp', 'PageDown'].includes(event.code)) event.preventDefault();
   if (event.code === 'Space' && !event.repeat) jumpQueued = true;
   keys.add(event.code);
 }, options);
@@ -203,7 +203,7 @@ async function boot() {
     return nearest;
   }
   window.addEventListener('keydown', event => {
-    if (event.code !== 'KeyE' || event.repeat) return;
+    if (event.code !== 'KeyF' || event.repeat) return;
     const target = interactionTarget();
     if (!target) return;
     event.preventDefault(); target.action.toggle(); lastInteraction = target;
@@ -251,7 +251,7 @@ async function boot() {
       const forward=Number(keys.has('KeyW'))-Number(keys.has('KeyS')),strafe=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
       const length=Math.max(1,Math.hypot(forward,strafe)),speed=(keys.has('ShiftLeft')?10:5)*dt;
       camera.position.set(camera.position.x+(Math.sin(yaw)*forward+Math.cos(yaw)*strafe)/length*speed,
-        camera.position.y+(Number(keys.has('KeyE'))-Number(keys.has('KeyQ')))*speed,
+        camera.position.y+(Number(keys.has('PageUp'))-Number(keys.has('PageDown')))*speed,
         camera.position.z+(Math.cos(yaw)*forward-Math.sin(yaw)*strafe)/length*speed);
     } else camera.position.set(playerPosition.x, playerPosition.y + eyeOffset + stepCamera.update(dt), playerPosition.z);
     const p=placementMode?camera.position:playerPosition;

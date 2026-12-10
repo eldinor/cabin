@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {PNG} from 'pngjs';
 
-test('E toggles unmasked fire-pit flames, smoke, embers and warm light; distance LOD restores',async({page})=>{
+test('F toggles unmasked fire-pit flames, smoke, embers and warm light; distance LOD restores',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error'||m.type()==='warning'&&/Invalid|Error while parsing/.test(m.text()))errors.push(m.text());});
   // Expose only through the test response; production has no debug globals.
@@ -36,7 +36,10 @@ test('E toggles unmasked fire-pit flames, smoke, embers and warm light; distance
     window.dispatchEvent(new MouseEvent('mousemove',{movementY:(-.25-pitch)/.002}));})()`);
   await expect(page.locator('#door-prompt')).toBeVisible();
   await expect(page.locator('#door-prompt')).toHaveAttribute('data-target','bonfire');
+  await expect(page.locator('#door-prompt')).toHaveText('Press F');
   await page.keyboard.press('KeyE');
+  await expect(page.locator('#door-prompt')).toHaveAttribute('data-state','unlit');
+  await page.keyboard.press('KeyF');
   await expect(page.locator('#door-prompt')).toHaveAttribute('data-state','lit');
   await page.waitForTimeout(500);
   const middle=await page.evaluate('window.testBonfire.testIntensity');
@@ -73,7 +76,7 @@ test('E toggles unmasked fire-pit flames, smoke, embers and warm light; distance
   expect(detail.far).toEqual([0,0,0]);expect(detail.skipped).toBe(true);expect(detail.returned).toEqual([7,5,14]);
   console.log('Bonfire LOD / CPU microbenchmark:',JSON.stringify(detail));
   await test.info().attach('bonfire-lod-benchmark.json',{body:JSON.stringify(detail,null,2),contentType:'application/json'});
-  await page.keyboard.press('KeyE');await expect(page.locator('#door-prompt')).toHaveAttribute('data-state','unlit');
+  await page.keyboard.press('KeyF');await expect(page.locator('#door-prompt')).toHaveAttribute('data-state','unlit');
   await page.waitForTimeout(2400);
   const off=await page.evaluate(`({intensity:window.testBonfire.testIntensity,light:window.fireCC.world._scene.lights.find(l=>l.name==='bonfire-warm-light').intensity})`);
   expect(off.intensity).toBeCloseTo(0);expect(off.light).toBe(0);

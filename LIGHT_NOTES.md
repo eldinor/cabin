@@ -98,8 +98,8 @@ Moving/rotating the fixture still updates its source position; the saved offset
 retains its world axes. Reset position clears the offset; Reset selected restores
 the full authored preset, including any default offset.
 
-When walking, look at the cabin wall lamp within 3.5 m to see Press E. A physics
-ray must hit the fixture, so intervening meshes block the interaction. E toggles
+When walking, look at the cabin wall lamp within 3.5 m to see Press F. A physics
+ray must hit the fixture, so intervening meshes block the interaction. F toggles
 on/off at any time of day; key repeats and typing in UI controls are ignored.
 The wall lamp follows the night cycle until first switched manually. That manual
 choice persists for the session until reload. It does not switch the separate
@@ -230,7 +230,7 @@ Further algorithm details are in `POINT_LAMP_SHADOWS.md` and `MOON_LIGHTING.md`.
   moon activation, followed by a fresh direct-to-night reload.
 - `tests/browser/moon-light.spec.ts`: moon/day response, shadow image comparison,
   both shadow toggles, time presets, persistence and GPU validation.
-- `tests/browser/wall-lamp.spec.ts`: lamp placement, day/night behaviour, E toggle,
+- `tests/browser/wall-lamp.spec.ts`: lamp placement, day/night behaviour, F toggle,
   gizmo dragging, colour recovery, interior light and scene-light UI.
 - `tests/browser/street-lamp-stability.spec.ts`: steady source while moving and
   opaque bulb material.

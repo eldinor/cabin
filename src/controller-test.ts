@@ -1,11 +1,11 @@
 import './controller-test.css';
 import HavokPhysics from '@babylonjs/havok';
 import havokWasm from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
-import {LiteCharacterController} from '@bjs-cc/litecc';
+import {LiteCharacterController,LiteCameraLean} from '@bjs-cc/litecc';
 import {addToScene,createEngine,createSceneContext,createBankedFreeCamera,createGround,createBox,createCylinder,createSphere,createMeshFromData,
   createPbrMaterial,enableMaterialPlugins,createDirectionalLight,createHemisphericLight,createCsmDirectionalShadowGenerator,
   createHavokWorld,createPhysicsAggregate,createPhysicsShape,createPhysicsBody,setPhysicsBodyShape,setPhysicsBodyPrestepType,PhysicsMotionType,PhysicsPrestepType,
-  shapeCast,releasePhysicsShape,PhysicsShapeType,onPhysicsAfterStep,onBeforeRender,
+  PhysicsShapeType,onPhysicsAfterStep,onBeforeRender,
   registerSceneWithShadowSupport,setShadowTaskCasterMeshes,startEngine,stopEngine,resizeEngine,
   disposePhysics,disposeScene,disposeEngine,decodeError,type Mesh} from '@babylonjs/lite';
 import {StepCameraSmoothing} from './step-camera';
@@ -19,7 +19,7 @@ const motion={...motionDefaults};
 document.querySelector<HTMLDivElement>('#app')!.innerHTML=`
   <header><strong>CABIN<small>CHARACTER CONTROLLER LAB</small></strong>
     <span id="status" role="status">Preparing physics</span>
-    <a href="./installations.html">Installation test</a><a href="./">Main world</a>
+    <a href="./inst_1k.html">Installation 1K</a>
     <a href="./looting.html">Looting test</a>
     <a href="./footsteps.html">Footsteps test</a>
     <button id="motion-toggle" aria-expanded="true" aria-controls="motion-settings">Camera settings</button>
@@ -120,9 +120,9 @@ async function boot(){
   const scene=createSceneContext(engine);
   scene.clearColor={r:.55,g:.65,b:.73,a:1};
   const world=createHavokWorld(scene,havok,{x:0,y:-CHARACTER_PHYSICS.gravity,z:0});
-  const leanShape=createPhysicsShape(world,{type:PhysicsShapeType.SPHERE,parameters:{radius:.1}});
+  let cameraLean:LiteCameraLean|undefined;
   let character:LiteCharacterController|undefined;
-  dispose=()=>{stopEngine(engine);character?.dispose();releasePhysicsShape(world,leanShape);disposePhysics(world);disposeScene(scene);disposeEngine(engine);};
+  dispose=()=>{stopEngine(engine);cameraLean?.dispose();character?.dispose();disposePhysics(world);disposeScene(scene);disposeEngine(engine);};
   const ambient=createHemisphericLight([0,1,0],.75);addToScene(scene,ambient);
   const sun=createDirectionalLight([-.5,-.8,.35],1.3);addToScene(scene,sun);
   const shadow=createCsmDirectionalShadowGenerator(engine,sun,{mapSize:1024,numCascades:2,shadowMaxZ:55,stabilizeCascades:true,worldSpaceBias:.008});
@@ -214,16 +214,17 @@ async function boot(){
   box('frame-lintel',3,2,2.25,.25,.5,1.5,green);
   setShadowTaskCasterMeshes(shadow,obstacles);
   character=new LiteCharacterController(world,{x:0,y:1.1,z:9},{...CHARACTER_PHYSICS,standingHeight:1.65,crawlingHeight:.65,radius:.25,walkSpeed:3,sprintSpeed:5.5});
-  const player=character;let snapshot=player.snapshot(),eye=.65,lean=0,slideMomentum=0;
+  const player=character;let snapshot=player.snapshot(),eye=.65,slideMomentum=0;
   const headbob=new Headbob();
   const camera=createBankedFreeCamera({x:0,y:1.65,z:9},{x:0,y:1,z:0});camera.nearPlane=.05;camera.farPlane=100;camera.fov=1.18;scene.camera=camera;
+  const lean=cameraLean=new LiteCameraLean(world,camera,()=>player.physics.getBody());
   const smoothing=new StepCameraSmoothing(player.config.maxStepHeight+player.config.stepSkin+player.config.radius);
   const event=(name:string)=>{el('event').textContent=name;};
   player.events.on('stepped',({height})=>{smoothing.correct(height+player.config.stepSkin);event(`Step ${height.toFixed(2)} m`);});
   player.events.on('snappedDown',({distance})=>{smoothing.correct(-distance+player.config.stepSkin);event(`Snap ${distance.toFixed(2)} m`);});
   player.events.on('jumped',()=>{smoothing.reset();event('Jump');});
   player.events.on('landed',({velocity})=>{if(active)headbob.land(velocity);event('Landed');});
-  reset=()=>{keys.clear();jump=false;crouch=false;crawl=false;yaw=Math.PI;pitch=-.16;eye=.65;lean=0;slideMomentum=0;headbob.reset();smoothing.reset();player.teleport({x:0,y:1.1,z:9});snapshot=player.snapshot();event('Reset');};
+  reset=()=>{keys.clear();jump=false;crouch=false;crawl=false;yaw=Math.PI;pitch=-.16;eye=.65;lean.reset();slideMomentum=0;headbob.reset();smoothing.reset();player.teleport({x:0,y:1.1,z:9});snapshot=player.snapshot();event('Reset');};
   el('slide-start').addEventListener('click',()=>{
     reset?.();yaw=0;pitch=-.45;player.teleport({x:-12,y:slideHeight+1.1,z:-11.5});snapshot=player.snapshot();
     event('Sliding ramp');canvas.focus();
@@ -273,24 +274,10 @@ async function boot(){
     const eyeOffset=snapshot.stance==='crawling'?.18:snapshot.stance==='crouching'?.35:.65;
     eye+=(eyeOffset-eye)*(1-Math.exp(-18*dt));
     const requestedLean=active&&motion.leanEnabled?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):0;
-    lean+=(requestedLean-lean)*(1-Math.exp(-2.2/motion.leanTime*dt));
     const bob=headbob.sample(dt,motion.headbob);
-    const right={x:Math.cos(yaw),z:-Math.sin(yaw)};
     const origin={x:snapshot.position.x,y:snapshot.position.y+eye+smoothing.update(dt),z:snapshot.position.z};
-    const lateral=lean*motion.leanDistance+bob.x,vertical=bob.y-lean*lean*.04;
-    const end={x:origin.x+right.x*lateral,y:origin.y+vertical,z:origin.z+right.z*lateral};
-    const distance=Math.hypot(lateral,vertical);let clearance=1;
-    if(distance>.0001){
-      // Sweep a small head volume, ignoring our own capsule. Clamp after easing
-      // so a newly encountered wall retracts the view immediately.
-      const hit=shapeCast(world,{shape:leanShape,rotation:{x:0,y:0,z:0,w:1},startPosition:origin,endPosition:end,ignoreBody:player.physics.getBody()});
-      if(hit.hasHit){clearance=Math.max(0,hit.fraction-.02/distance);lean*=clearance;}
-    }
-    camera.position.set(origin.x+right.x*lateral*clearance,origin.y+vertical*clearance,origin.z+right.z*lateral*clearance);
-    camera.target.set(camera.position.x+Math.sin(yaw)*Math.cos(pitch),camera.position.y+Math.sin(pitch),camera.position.z+Math.cos(yaw)*Math.cos(pitch));
-    const roll=lean*motion.leanAngle*Math.PI/180+bob.roll*clearance,cosRoll=Math.cos(roll),sinRoll=Math.sin(roll);
-    camera.upVector.set(-Math.sin(yaw)*Math.sin(pitch)*cosRoll+right.x*sinRoll,
-      Math.cos(pitch)*cosRoll,-Math.cos(yaw)*Math.sin(pitch)*cosRoll+right.z*sinRoll);
+    Object.assign(lean.config,{distance:motion.leanDistance,angleDegrees:motion.leanAngle,transitionTime:motion.leanTime});
+    lean.update(dt,{origin,yaw,pitch,amount:requestedLean,bob});
     const p=snapshot.position;el('position').textContent=`X ${p.x.toFixed(2)} · Y ${p.y.toFixed(2)} · Z ${p.z.toFixed(2)} m`;
     el('stance').textContent=snapshot.stance.toUpperCase();el('contact').textContent=`${snapshot.grounded?'Yes':'No'} / ${snapshot.sliding?'Yes':'No'}`;
     el('speed').textContent=`${snapshot.horizontalSpeed.toFixed(2)} m/s`;el('vertical').textContent=`${snapshot.velocity.y.toFixed(2)} m/s`;

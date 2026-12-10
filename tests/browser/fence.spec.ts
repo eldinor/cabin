@@ -13,7 +13,7 @@ test('gate collision works and the character can jump over the yard fence', asyn
   await page.keyboard.down('KeyW'); await page.waitForTimeout(1000); await page.keyboard.up('KeyW');
   const blocked = Number((await page.locator('#position').textContent())?.match(/S (\d+)/)?.[1]);
   expect(blocked).toBeLessThanOrEqual(2);
-  await page.keyboard.press('KeyE');
+  await page.keyboard.press('KeyF');
   await expect(page.locator('#door-prompt')).toHaveAttribute('data-state', 'open');
   await page.waitForTimeout(750);
   await page.screenshot({ path: 'artifacts/fence-gate-open.png' });

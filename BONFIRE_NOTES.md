@@ -8,7 +8,7 @@ panel editing remain enabled. Placement revision `fire-pit-no-pot-v1` migrates
 the former saved scale/height and updates the model filename/source.
 
 This asset has one opaque PBR material and no emissive texture. Its stone ring
-is not made emissive. The existing two-second E-toggle animation instead drives
+is not made emissive. The existing two-second F-toggle animation instead drives
 flame / smoke / ember intensity and the warm light. The emitter starts 0.1 m
 above the bottom-centre pivot and follows editor TRS, with a terrain clamp.
 
@@ -16,7 +16,7 @@ The current fire shader has no pot mask, matrix-data texture, matrix decoding
 or mask uploads. Original pot-fitting source/scripts/tests remain available for
 reuse but are not imported by the installation fire effect. Near/distant LOD
 and culling remain as documented below. The targeted browser test verifies the
-new asset boots, the E-toggle fades on/off, flames render above the logs, LOD
+new asset boots, the F-toggle fades on/off, flames render above the logs, LOD
 transitions and restoration work, and no GPU errors occur.
 
 Historical notes below describe the former pot asset and its mask.
@@ -24,8 +24,8 @@ Historical notes below describe the former pot asset and its mask.
 - Both `Bonfire` and `Bonfire_down` emissive textures use an absolute 0.1 RGB
   multiplier by default. Authored HDR strength (7.53 on the lower material) is
   overridden so both use the same requested 0.1–1 range.
-- Look at the bonfire within 2.5 m to show Press E. A Havok ray must hit its own
-  body first, so solid obstructions block interaction. E toggles lighting on/off;
+- Look at the bonfire within 2.5 m to show Press F. A Havok ray must hit its own
+  body first, so solid obstructions block interaction. F toggles lighting on/off;
   repeats are ignored and the existing door interaction still works independently.
 - Two-second smoothstep from the current emissive level to 1 or 0.1. Reversing
   during the transition does not snap or restart from an endpoint. Lighting state
@@ -45,7 +45,7 @@ Historical notes below describe the former pot asset and its mask.
   is clamped above the terrain. Flames are roughly 0.65–0.95 m tall at default
   model scale. Flame visibility fades at 25–35 m, smoke / embers at 18–30 m.
 - `src/bonfire-interaction.ts` owns the emissive animation. Unit tests cover both
-  maps, fixed endpoints and reversal. The targeted browser test checks actual E
+  maps, fixed endpoints and reversal. The targeted browser test checks actual F
   interaction, intermediate / final levels, warm light on/off, visible flames
   above the logs and absence of GPU errors. Lit preview: `artifacts/bonfire-lit.png`.
 
@@ -83,4 +83,4 @@ function and native Lite sprite writes. Median CPU time per update: near
 0.00689 ms, distant 0.00211 ms, culled 0.000075 ms. This measures update work
 only, not GPU time or total scene FPS. The browser test attaches raw samples,
 checks 26 -> 5 -> 0 active cards, intermediate opacity, skipped animation while
-culled, and restoration to full detail, alongside the E-toggle/render checks.
+culled, and restoration to full detail, alongside the F-toggle/render checks.

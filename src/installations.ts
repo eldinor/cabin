@@ -6,12 +6,12 @@ import {createWindPanel} from './wind-panel';
 import './style.css';
 import HavokPhysics from '@babylonjs/havok';
 import havokWasm from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
-import { addToScene, createBox, createMeshFromData, createPbrMaterial,setPbrEmissive, createEngine, createFreeCamera,enableMaterialPlugins,
+import { addToScene, createBox, createMeshFromData, createPbrMaterial,setPbrEmissive, createEngine, createBankedFreeCamera,enableMaterialPlugins,
   createHavokWorld, createSceneContext, createPhysicsAggregate,
   createPhysicsShape, createPhysicsBody, createTransformNode, setPhysicsBodyShape, PhysicsMotionType,
   PhysicsShapeType, onBeforeRender, onPhysicsAfterStep, startEngine, stopEngine, resizeEngine,
   disposeEngine, disposeScene, disposePhysics, physicsRaycast, decodeError,registerSceneWithShadowSupport } from '@babylonjs/lite';
-import { LiteCharacterController } from '@bjs-cc/litecc';
+import { LiteCharacterController, LiteCameraLean } from '@bjs-cc/litecc';
 import { addCabin, CABIN_FILE } from './cabin';
 import { FENCE_YARD } from './fence';
 import { createModelEditor } from './model-editor';
@@ -59,24 +59,22 @@ const depth=INSTALLATION_GROUND.maxZ-INSTALLATION_GROUND.minZ;
 const canvas=document.querySelector<HTMLCanvasElement>('#world')!,app=document.querySelector<HTMLDivElement>('#app')!;
 app.classList.add('installation-app');
 app.innerHTML=`<header class="topbar">
-  <a class="brand" href="./"><span class="brand-mark">⌂</span><span>CABIN<small>${installationPgGrassEnabled()?'INSTALLATION · PG GRASS · 1K':installation1kEnabled()?'INSTALLATION · 1K WEBP':'INSTALLATION TEST'}</small></span></a>
+  <a class="brand" href="./inst_1k.html"><span class="brand-mark">⌂</span><span>CABIN<small>${installationPgGrassEnabled()?'INSTALLATION · PG GRASS · 1K':installation1kEnabled()?'INSTALLATION · 1K WEBP':'INSTALLATION TEST'}</small></span></a>
   <div class="world-tag"><span class="status-dot"></span><span id="status">Preparing test ground</span></div>
-  <a class="test-page-link" href="./">Main world</a>
   <a class="test-page-link" href="./controller.html">Controller test</a>
+  <a class="test-page-link" href="./footsteps.html">Footsteps test</a>
+  <a class="test-page-link" href="./looting.html">Looting test</a>
   <button id="models-toggle" class="explore-button" disabled aria-expanded="false">Models</button>
   <button id="enter" class="explore-button" disabled><span id="enter-label">Loading…</span></button>
-</header><div class="crosshair"></div><div id="door-prompt" class="interaction-prompt" hidden>Press E</div>
+</header><div class="crosshair"></div><div id="door-prompt" class="interaction-prompt" hidden>Press F</div>
 <p id="hint" class="runtime-hint" hidden role="status"></p>
 <aside class="installation-info panel"><div class="eyebrow">INSTALLATION TEST GROUND</div>
   <p class="installation-size">15 × 18 m</p><p>Marked yard footprint</p>
   <dl><div><dt>Cabin footprint</dt><dd id="cabin-size">Loading…</dd></div><div><dt>Outside each side</dt><dd>50 m</dd></div><div><dt>Total ground</dt><dd>${width} × ${depth} m</dd></div><div><dt>Yard elevation</dt><dd>0 m · flat</dd></div></dl>
   <p>50% grass · 50% forest floor · no rocks in yard.<br>The outline marks the future fence.</p>
+  <p>Hold Q / E to lean while walking. F interacts when aiming at a door, lamp or fire.</p>
   <a href="./looting.html" class="primary">Looting system</a>
   <a href="./footsteps.html" class="primary">Footsteps system</a>
-  <a href="./texture-test.html" class="primary">Texture test ground</a>
-  <a href="./pg-plants.html" class="primary">Playground plants · Lite</a>
-  <a href="${installationPgGrassEnabled()?'./inst_1k.html':'./newgrass.html'}" class="primary">${installationPgGrassEnabled()?'Installation 1K · original grass':'Installation 1K · PG grass'}</a>
-  <a href="${installation1kEnabled()?'./installations.html':'./inst_1k.html'}" class="primary">${installation1kEnabled()?'Original installation':'Installation · 1K WebP'}</a>
 </aside><footer class="bottom-bar"><span id="zone">INSTALLATION TEST</span><span id="position"></span><span id="movement">PLACEMENT</span><span class="bottom-help">WASD · Move &nbsp; Space · Jump &nbsp; Esc · Pause</span></footer>`;
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const events=new AbortController(),options={signal:events.signal},keys=new Set<string>();
@@ -101,7 +99,7 @@ window.addEventListener('keydown',event=>{
   if(event.code==='KeyR'&&!placement&&!event.repeat){reset?.();return;}
   if(!active&&!placement)return;
   if(event.code==='KeyC'){event.preventDefault();if(active&&!placement&&!event.repeat)crouchToggled=!crouchToggled;return;}
-  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ControlLeft','ControlRight'].includes(event.code))event.preventDefault();
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ControlLeft','ControlRight','PageUp','PageDown'].includes(event.code))event.preventDefault();
   if(event.code==='Space'&&!event.repeat)jump=true;keys.add(event.code);
 },options);
 window.addEventListener('keyup',event=>keys.delete(event.code),options);
@@ -153,7 +151,8 @@ async function boot(){
   el('cabin-size').textContent=`${dimensions.width.toFixed(1)} × ${dimensions.depth.toFixed(1)} m`;
   const character=new LiteCharacterController(world,{x:-5.76,y:1.1,z:-3},{...CHARACTER_PHYSICS,standingHeight:1.65,radius:.25,walkSpeed:3,sprintSpeed:5.5,collisionMembershipMask:4});
   let snapshot=character.snapshot();
-  const camera=createFreeCamera({x:-5.76,y:4,z:5},{x:-5.76,y:1,z:-7});camera.nearPlane=.05;camera.farPlane=200;camera.fov=1.18;scene.camera=camera;
+  const camera=createBankedFreeCamera({x:-5.76,y:4,z:5},{x:-5.76,y:1,z:-7});camera.nearPlane=.05;camera.farPlane=200;camera.fov=1.18;scene.camera=camera;
+  const lean=new LiteCameraLean(world,camera,()=>character.physics.getBody());
   const smoothing=new StepCameraSmoothing(character.config.maxStepHeight+character.config.stepSkin+character.config.radius);
   character.events.on('stepped',({height})=>smoothing.correct(height+character.config.stepSkin));
   character.events.on('snappedDown',({distance})=>smoothing.correct(-distance+character.config.stepSkin));
@@ -227,7 +226,7 @@ async function boot(){
       soilCoverage:(x,z)=>decals!.soilCoverage(x,z),terrainHeight:(x,z)=>sampleHeight(terrain,x,z),foliage:[bushes,greenBushes,trees],isActive:()=>active&&!placement});
     createFootstepsPanel(footsteps,()=>{pause();closePlacement?.();},events.signal);
   }catch(error){el('hint').textContent=`Movement audio could not load: ${decodeError(error)}`;el('hint').hidden=false;}
-  reset=()=>{footsteps?.reset();keys.clear();jump=false;smoothing.reset();yaw=Math.PI;pitch=placement?-.30:-.25;
+  reset=()=>{footsteps?.reset();keys.clear();jump=false;smoothing.reset();lean.reset();yaw=Math.PI;pitch=placement?-.30:-.25;
     if(placement)camera.position.set(-8,7,12);else{character.teleport({x:-5.76,y:1.1,z:-3});snapshot=character.snapshot();}};
   function doorTarget(){if(!active)return false;const forward={x:Math.sin(yaw)*Math.cos(pitch),y:Math.sin(pitch),z:Math.cos(yaw)*Math.cos(pitch)};
     const distance=doorAimDistance(cabin.door.plane(),camera.position,forward);if(distance===null)return false;
@@ -246,7 +245,7 @@ async function boot(){
     return hit.hasHit&&hit.body===wallLight.body;
   }
   window.addEventListener('keydown',event=>{
-    if(event.code!=='KeyE'||event.repeat||event.target instanceof Element&&event.target.closest('input,select,textarea'))return;
+    if(event.code!=='KeyF'||event.repeat||event.target instanceof Element&&event.target.closest('input,select,textarea'))return;
     if(lampTarget()){event.preventDefault();cabinLamp.toggle();}
     else if(bonfireTarget()){event.preventDefault();bonfireGlow.toggle();}
     else if(doorTarget()){event.preventDefault();cabin.door.toggle();}
@@ -268,9 +267,15 @@ async function boot(){
     if(placement){const forward=Number(keys.has('KeyW'))-Number(keys.has('KeyS')),strafe=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
       const length=Math.max(1,Math.hypot(forward,strafe)),speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?10:5)*dt;
       camera.position.set(camera.position.x+(Math.sin(yaw)*forward+Math.cos(yaw)*strafe)/length*speed,
-        camera.position.y+(Number(keys.has('KeyE'))-Number(keys.has('KeyQ')))*speed,camera.position.z+(Math.cos(yaw)*forward-Math.sin(yaw)*strafe)/length*speed);
-    }else{eye+=((snapshot.stance==='crouching'?.35:.65)-eye)*(1-Math.exp(-18*dt));camera.position.set(snapshot.position.x,snapshot.position.y+eye+smoothing.update(dt),snapshot.position.z);}
-    camera.target.set(camera.position.x+Math.sin(yaw)*Math.cos(pitch),camera.position.y+Math.sin(pitch),camera.position.z+Math.cos(yaw)*Math.cos(pitch));
+        camera.position.y+(Number(keys.has('PageUp'))-Number(keys.has('PageDown')))*speed,camera.position.z+(Math.cos(yaw)*forward-Math.sin(yaw)*strafe)/length*speed);
+      lean.reset();
+      camera.target.set(camera.position.x+Math.sin(yaw)*Math.cos(pitch),camera.position.y+Math.sin(pitch),camera.position.z+Math.cos(yaw)*Math.cos(pitch));
+      camera.upVector.set(-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),-Math.cos(yaw)*Math.sin(pitch));
+    }else{
+      eye+=((snapshot.stance==='crouching'?.35:.65)-eye)*(1-Math.exp(-18*dt));
+      lean.update(dt,{origin:{x:snapshot.position.x,y:snapshot.position.y+eye+smoothing.update(dt),z:snapshot.position.z},yaw,pitch,
+        amount:active?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):0});
+    }
     const lampAimed=lampTarget(),fireTarget=!lampAimed&&bonfireTarget(),doorAimed=!lampAimed&&!fireTarget&&doorTarget();
     el('door-prompt').hidden=!lampAimed&&!fireTarget&&!doorAimed;
     el('door-prompt').dataset.target=lampAimed?'cabin-light':fireTarget?'bonfire':doorAimed?'door':'';
@@ -279,7 +284,7 @@ async function boot(){
     el('movement').textContent=placement?'PLACEMENT':snapshot.stance==='crouching'?'CROUCHING':snapshot.grounded?(snapshot.horizontalSpeed>.2?'WALKING':'STANDING'):'AIRBORNE';
   });
   window.addEventListener('resize',()=>resizeEngine(engine),options);
-  dispose=()=>{stopEngine(engine);footsteps?.dispose();editor.dispose();character.dispose();disposePhysics(world);disposeScene(scene);disposeEngine(engine);};
+  dispose=()=>{stopEngine(engine);lean.dispose();footsteps?.dispose();editor.dispose();character.dispose();disposePhysics(world);disposeScene(scene);disposeEngine(engine);};
   atmosphere.lighting.apply();atmosphere.refreshShadows();atmosphere.aerial.refresh();
   const lampShadows=addPointLampShadows(engine,scene,[cabinLamp.light,streetLight.light]);
   const pipeline=addOutdoorPipeline(engine,scene,atmosphere.lighting,water,true);

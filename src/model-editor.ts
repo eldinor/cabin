@@ -36,7 +36,7 @@ export function createModelEditor(engine: EngineContext, scene: SceneContext, wo
   panel.innerHTML = `<div class="eyebrow"><span>MODEL PLACEMENT</span><button id="models-close" aria-label="Close model panel">×</button></div>
     <label class="model-upload">Upload GLB<input id="model-upload" type="file" accept=".glb" multiple></label>
     <label class="model-label">World models<select id="model-list"><option value="">Choose a model</option></select></label>
-    <p class="placement-help">Click a model to select. Drag handles to edit.<br>Right-drag: look · WASD: fly · Q/E: down/up</p>
+    <p class="placement-help">Click a model to select. Drag handles to edit.<br>Right-drag: look · WASD: fly · Page Down / Page Up: down/up</p>
     <fieldset id="model-fields" disabled><legend>Transform</legend>
     <div class="model-actions gizmo-tools"><button id="model-move" aria-pressed="true">Move</button><button id="model-rotate" aria-pressed="false">Rotate</button></div>
     <div class="rotation-step-row"><label for="model-rotation-step">R rotation step</label><select id="model-rotation-step" aria-label="Rotation step">${[90,45,30,15,5].map(step=>`<option value="${step}">${step}°</option>`).join('')}<option value="custom">Custom</option></select><input id="model-rotation-custom" type="number" aria-label="Custom rotation step" min="0.01" max="360" step="1" value="10" hidden></div>

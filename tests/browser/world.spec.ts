@@ -63,7 +63,7 @@ test('loads WebGPU terrain and allows first-person exploration', async ({ page }
   await page.locator('[data-location="10"]').click();
   await page.locator('#enter').click();
   await expect(page.locator('#door-prompt')).toBeVisible();
-  await page.keyboard.press('KeyE');
+  await page.keyboard.press('KeyF');
   await expect(page.locator('#door-prompt')).toHaveAttribute('data-state', 'open');
   // The opened plane is now perpendicular to the original viewing direction.
   await expect(page.locator('#door-prompt')).toBeHidden();

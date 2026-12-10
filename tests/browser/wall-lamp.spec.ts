@@ -94,12 +94,12 @@ test('wall lamp follows placement and automatically lights the night',async({pag
   await page.evaluate(`window.lampProbe.lighting.update({...window.lampProbe.lighting.settings,hour:12});window.lampProbe.aimLamp();`);
   await expect(page.locator('#door-prompt')).toBeVisible();await expect(page.locator('#door-prompt')).toHaveAttribute('data-target','cabin-light');
   await expect.poll(async()=>(await output()).intensity).toBe(0);
-  await page.keyboard.press('e');await expect.poll(async()=>(await output()).intensity).toBe(18);
+  await page.keyboard.press('f');await expect.poll(async()=>(await output()).intensity).toBe(18);
   await expect(page.locator('#door-prompt')).toHaveAttribute('data-state','on');
-  await page.keyboard.press('e');await expect.poll(async()=>(await output()).intensity).toBe(0);
+  await page.keyboard.press('f');await expect.poll(async()=>(await output()).intensity).toBe(0);
   await page.evaluate(`window.lampProbe.lighting.update({...window.lampProbe.lighting.settings,hour:0});`);
   await page.waitForTimeout(200);expect((await output()).intensity).toBe(0);
-  await page.keyboard.press('e');await expect.poll(async()=>(await output()).intensity).toBe(18);
+  await page.keyboard.press('f');await expect.poll(async()=>(await output()).intensity).toBe(18);
   const interior=await page.evaluate(`(async()=>{
     const {scene,lighting}=window.lampProbe,lamp=scene.lights.find(l=>l.name==='cabin-interior-pointlight');
     const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));

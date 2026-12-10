@@ -1,8 +1,8 @@
 import './footsteps-test.css';
 import HavokPhysics from '@babylonjs/havok';
 import havokWasm from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
-import {LiteCharacterController} from '@bjs-cc/litecc';
-import {addToScene,createEngine,createSceneContext,createFreeCamera,createBox,createSphere,createMeshFromData,createPbrMaterial,
+import {LiteCharacterController,LiteCameraLean} from '@bjs-cc/litecc';
+import {addToScene,createEngine,createSceneContext,createBankedFreeCamera,createBox,createSphere,createMeshFromData,createPbrMaterial,
   createTexture2DFromPixels,releaseTexture,createDirectionalLight,createHemisphericLight,createCsmDirectionalShadowGenerator,setShadowTaskCasterMeshes,
   createHavokWorld,createPhysicsAggregate,PhysicsShapeType,setPhysicsShapeFilterMembershipMask,physicsRaycast,
   createAudioEngineAsync,unlockAudioEngineAsync,disposeAudioEngine,onPhysicsAfterStep,onBeforeRender,
@@ -17,7 +17,7 @@ import {CHARACTER_PHYSICS} from './character-physics';
 const canvas=document.querySelector<HTMLCanvasElement>('#world')!;
 const surfaces=FOOTSTEP_DEMO_SURFACES.map((surface,i)=>({...surface,x:(i%3-1)*11,z:(1-Math.floor(i/3))*14}));
 document.querySelector<HTMLElement>('#app')!.innerHTML=`<header><strong>CABIN<small>FOOTSTEPS LAB</small></strong>
-  <span id="status" role="status">Preparing surfaces and audio</span><a href="./controller.html">Controller test</a><a href="./installations.html">Installation test</a>
+  <span id="status" role="status">Preparing surfaces and audio</span><a href="./inst_1k.html">Installation 1K</a><a href="./controller.html">Controller test</a><a href="./looting.html">Looting test</a>
   <button id="settings-toggle" aria-expanded="true">Sound settings</button><button id="walk" disabled>Loading…</button></header>
   <div id="crosshair"></div><p id="message">Click Walk or a surface button to enable sound and capture the mouse. Esc releases it.</p>
   <aside id="footsteps-settings"><h1>Footsteps</h1><p>Choose a surface to start there. Walk between the colored lanes to compare.</p>
@@ -36,7 +36,7 @@ document.querySelector<HTMLElement>('#app')!.innerHTML=`<header><strong>CABIN<sm
     <dl><div><dt>Movement</dt><dd id="movement">Standing</dd></div><div><dt>Speed</dt><dd id="speed">0 m/s</dd></div>
     <div><dt>Sounds played</dt><dd id="sound-count">0</dd></div><div><dt>Last impact</dt><dd id="last-kind">—</dd></div></dl>
     <p id="last-sound">Walk to hear the current surface.</p><p>The raised wooden pad in the rock lane tests standing on a prop above another surface.</p></aside>
-  <footer><span id="position"></span><span>WASD move · Mouse look · Shift run · Space jump · C crouch · Z crawl · Esc pause</span></footer>`;
+  <footer><span id="position"></span><span>WASD move · Mouse look · Shift run · Space jump · C crouch · Z crawl · Hold Q / E lean · Esc pause</span></footer>`;
 const el=(id:string)=>document.getElementById(id)!;
 const events=new AbortController(),listener={signal:events.signal},keys=new Set<string>();
 let ready=false,active=false,jump=false,crouch=false,crawl=false,landings=true,yaw=Math.PI,pitch=-.22,dragging=false,lastX=0,lastY=0;
@@ -98,8 +98,8 @@ async function boot(){
   foliageAudio=createFootstepAudio(soundEngine,{maxVoices:2});
   foliage=createFoliageRustle({samples:rustleSamples,play:event=>{if(foliageAudio!.play(event)){foliageCount++;el('foliage-state').textContent=`Rustles: ${foliageCount} · ${event.sample.split('/').at(-1)}`;}}});
   const scene=createSceneContext(engine),world=createHavokWorld(scene,havok,{x:0,y:-CHARACTER_PHYSICS.gravity,z:0}),textures:Texture2D[]=[],casters:Mesh[]=[],materials=new Map<string,ReturnType<typeof createPbrMaterial>>();
-  const surfaceByBody=new Map<PhysicsBody,string>();let player:LiteCharacterController|undefined,closed=false;
-  dispose=()=>{if(closed)return;closed=true;stopEngine(engine);footsteps?.dispose();audio?.dispose();foliageAudio?.dispose();disposeAudioEngine(soundEngine);player?.dispose();disposePhysics(world);disposeScene(scene);textures.forEach(releaseTexture);disposeEngine(engine);};
+  const surfaceByBody=new Map<PhysicsBody,string>();let player:LiteCharacterController|undefined,cameraLean:LiteCameraLean|undefined,closed=false;
+  dispose=()=>{if(closed)return;closed=true;stopEngine(engine);cameraLean?.dispose();footsteps?.dispose();audio?.dispose();foliageAudio?.dispose();disposeAudioEngine(soundEngine);player?.dispose();disposePhysics(world);disposeScene(scene);textures.forEach(releaseTexture);disposeEngine(engine);};
   scene.clearColor={r:.56,g:.67,b:.72,a:1};addToScene(scene,createHemisphericLight([0,1,0],.9));
   const sun=createDirectionalLight([-.5,-.9,.3],1.2);addToScene(scene,sun);
   const shadows=createCsmDirectionalShadowGenerator(engine,sun,{mapSize:1024,numCascades:2,shadowMaxZ:45,stabilizeCascades:true,worldSpaceBias:.006});sun.shadowGenerator=shadows;
@@ -133,7 +133,8 @@ async function boot(){
   });
   player=new LiteCharacterController(world,{x:surfaces[0].x,y:1.1,z:surfaces[0].z+5.5},{...CHARACTER_PHYSICS,standingHeight:1.65,radius:.25,walkSpeed:3,sprintSpeed:5.5,collisionMembershipMask:4});
   const character=player;let snapshot=character.snapshot(),eye=.65,probeElapsed=0,landingArmed=false,airborneImpact=0;
-  const camera=createFreeCamera({x:snapshot.position.x,y:1.65,z:snapshot.position.z},{x:snapshot.position.x,y:1,z:snapshot.position.z-5});camera.nearPlane=.04;camera.farPlane=90;camera.fov=1.18;scene.camera=camera;
+  const camera=createBankedFreeCamera({x:snapshot.position.x,y:1.65,z:snapshot.position.z},{x:snapshot.position.x,y:1,z:snapshot.position.z-5});camera.nearPlane=.04;camera.farPlane=90;camera.fov=1.18;scene.camera=camera;
+  const lean=cameraLean=new LiteCameraLean(world,camera,()=>character.physics.getBody());
   const smoothing=new StepCameraSmoothing(character.config.maxStepHeight+character.config.stepSkin+character.config.radius);
   character.events.on('stepped',({height})=>smoothing.correct(height+character.config.stepSkin));character.events.on('snappedDown',({distance})=>smoothing.correct(-distance+character.config.stepSkin));character.events.on('jumped',()=>smoothing.reset());
   function resolveSurface(){
@@ -150,7 +151,7 @@ async function boot(){
   });
   goTo=id=>{
     const s=surfaces.find(s=>s.id===id);if(!s)return;pause();landingArmed=false;airborneImpact=0;crouch=false;crawl=false;yaw=Math.PI;pitch=-.22;eye=.65;smoothing.reset();
-    character.teleport({x:s.x,y:1.1,z:s.z+5.5});snapshot=character.snapshot();gait.reset();currentSurface=s.id;
+    character.teleport({x:s.x,y:1.1,z:s.z+5.5});snapshot=character.snapshot();lean.reset();gait.reset();currentSurface=s.id;
   };
   goToBushes=()=>{goTo?.('grass');character.teleport({x:grassLane.x+2,y:1.1,z:grassLane.z+1});snapshot=character.snapshot();};
   onPhysicsAfterStep(world,dt=>{
@@ -168,8 +169,8 @@ async function boot(){
   });
   onBeforeRender(scene,delta=>{
     const dt=Math.min(.1,delta/1000),targetEye=snapshot.stance==='crawling'?.18:snapshot.stance==='crouching'?.35:.65;eye+=(targetEye-eye)*(1-Math.exp(-18*dt));
-    camera.position.set(snapshot.position.x,snapshot.position.y+eye+smoothing.update(dt),snapshot.position.z);
-    camera.target.set(camera.position.x+Math.sin(yaw)*Math.cos(pitch),camera.position.y+Math.sin(pitch),camera.position.z+Math.cos(yaw)*Math.cos(pitch));
+    lean.update(dt,{origin:{x:snapshot.position.x,y:snapshot.position.y+eye+smoothing.update(dt),z:snapshot.position.z},yaw,pitch,
+      amount:active?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):0});
     const s=surfaces.find(s=>s.id===currentSurface)!;el('surface-name').textContent=s.label;el('surface-contact').textContent=snapshot.grounded?'Surface under your feet':'Airborne — no walking sounds';
     for(const button of document.querySelectorAll<HTMLButtonElement>('[data-surface]'))button.setAttribute('aria-current',String(button.dataset.surface===currentSurface));
     el('speed').textContent=`${snapshot.horizontalSpeed.toFixed(2)} m/s`;el('movement').textContent=!active?'Paused':snapshot.stance==='crawling'?'Crawling':snapshot.stance==='crouching'?'Crouching':snapshot.horizontalSpeed>.1?(keys.has('ShiftLeft')||keys.has('ShiftRight')?'Running':'Walking'):'Standing';
