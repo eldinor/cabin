@@ -61,7 +61,7 @@ const panel = createLootPanel({
 });
 // Call after updating the host camera each frame; dt is seconds.
 const feedback = loot.update(dt, interactionEnabled);
-// Host binds MMB -> loot.interact(), G -> loot.grab().
+// Host binds F -> loot.interact(), G -> loot.grab().
 // A container result carries its grid for panel.open(result.container.grid).
 // Host normalizes wheel units -> loot.adjustHeldDistance(deltaMetres).
 // Before opening inventory: loot.dropHeld(), then pause host movement.
@@ -157,7 +157,7 @@ document. Core sessions themselves are independent and can coexist.
 
 `loot.rotateHeldX()` / `loot.rotateHeldZ()` add a 90-degree local-X / local-Z turn to a held item's target pose
 (or pass an angle in radians). It returns false when nothing is held. The lab binds
-these to E / Q only while holding loot, without keyboard repeat. Turns use `grabTurnDuration` easing, accumulate
+these to X / Z only while holding loot, without keyboard repeat. Turns use `grabTurnDuration` easing, accumulate
 across rapid presses and follow camera yaw. Dropping retains the displayed pose.
 The animation timer is separate from pickup grace, so rotating never prolongs
 collision immunity. Manual rotation can tilt the initially upright held item.

@@ -4,19 +4,19 @@ LiteCC is a new character controller for Babylon Lite and Havok. It is not a com
 
 ## Requirements
 
-- `@babylonjs/lite` exactly `1.8.0`
-- `@babylonjs/havok` exactly `1.3.13`
+- `@babylonjs/lite` exactly `1.33.0`
+- `@babylonjs/havok` exactly `1.3.14`
 - WebGPU
 - A Vite/ES module application
 
-The exact Lite version is intentional: stance resizing uses a small, guarded adapter around Lite 1.8.0 internals because its public `PhysicsCharacterController` API cannot resize a capsule yet.
+The exact Lite version is intentional: stance resizing uses Lite's public API, while contact invalidation, capsule collision filtering and animated-support inspection use a guarded adapter around Lite 1.33.0 internals.
 
 ## Current features
 
 - Lite `PhysicsCharacterController` motor
 - Havok support classification and slope sliding
 - Moving-surface velocity support
-- Translating, vertical, and rotating animated-platform attachment for Lite 1.8.0
+- Translating, vertical, and rotating animated-platform attachment
 - Configurable stair stepping with walkable-top validation
 - Ground and air acceleration
 - Separate acceleration and braking tuning
@@ -35,11 +35,39 @@ The exact Lite version is intentional: stance resizing uses a small, guarded ada
 - Falling state/time and reduced falling air control
 - Land, jump and stance events
 - Explicit lifecycle and immutable state snapshots
+- Reusable first-person camera lean with smooth offset/roll, swept head collision and optional headbob composition
+
+## First-person lean
+
+`LiteCameraLean` is exported by the package alongside the character controller and follow camera. It supports a `createBankedFreeCamera` camera on Lite 1.33.0. It moves only the camera; the character capsule and movement direction stay unchanged. The host chooses key bindings and resolves conflicts with interactions.
+
+```ts
+import {LiteCameraLean} from '@bjs-cc/litecc';
+
+const lean = new LiteCameraLean(world, camera, () => character.physics.getBody());
+
+// After movement/stance smoothing, once per rendered frame:
+lean.update(deltaSeconds, {
+  origin: unleanedEyePosition,
+  yaw, pitch,
+  amount: active ? Number(keys.has('KeyE')) - Number(keys.has('KeyQ')) : 0,
+  // Optional: bob: {x: lateralMetres, y: verticalMetres, roll: radians}
+});
+
+lean.reset();   // On teleport or camera mode changes; next update applies the pose.
+lean.dispose(); // Before disposing the physics world.
+```
+
+Defaults are 0.35 m lateral distance, 12 degrees roll, a 0.18 s transition to approximately 90%, and a 0.04 m eye drop. Override these through the constructor's fourth argument or `lean.config` (`enabled`, `distance`, `angleDegrees`, `transitionTime`, `drop`). Numeric settings must be finite and nonnegative; a zero transition time applies input immediately. Releasing input or disabling lean eases back to centre. `amount` reports the current signed lean; `obstructed` reports the last sweep result.
+
+A 0.1 m sphere sweeps from the unleaned eye to the combined lean/headbob position, ignoring the supplied character body and leaving a 0.02 m safety margin. Newly encountered obstacles clamp the view immediately, including while returning from lean. This uses Lite's shape-cast defaults (solid colliders, no trigger hits); it does not change character collision layers. Keep the unleaned eye clear of geometry, and never feed the previous leaned camera position back as `origin`.
+
+The Cabin app uses this feature on all four build pages. F interacts with installation doors, lamps and fire. Q/E are reserved for lean, including while holding loot. Placement mode uses Page Down/Page Up for vertical movement; X/Z rotate held loot. The controller lab's motion sliders configure the same package helper.
 
 ## Installation
 
 ```bash
-npm install @babylonjs/lite@1.8.0 @babylonjs/havok@1.3.13
+npm install @babylonjs/lite@1.33.0 @babylonjs/havok@1.3.14
 npm install ./LiteCC
 ```
 
