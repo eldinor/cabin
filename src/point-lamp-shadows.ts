@@ -8,7 +8,7 @@ const SIZE=256,NEAR=.12,FAR=16;
 const AXES=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 export function addPointLampShadows(engine:EngineContext,scene:SceneContext,lights:PointLight[]){
   const target=createPointShadowTarget(engine,SIZE,lights.length*6),materials=new Set<PbrMaterialProps>();
-  const worldBounds=new WeakMap<Mesh,{version:number;min:number[];max:number[]}>();
+  const worldBounds=new WeakMap<Mesh,{version:number;revision:number;matrix:Float32Array;min:number[];max:number[]}>();
   const depthMaterial=createPbrMaterial({baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:1,doubleSided:true,
     plugins:[{name:'point-lamp-depth',getCustomCode:stage=>stage==='fragment'?{CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR:'color=vec3f(input.clipPos.z);'}:null}]});
   const matrices=Array.from({length:lights.length*6},()=>new Float32Array(16));
@@ -37,12 +37,16 @@ export function addPointLampShadows(engine:EngineContext,scene:SceneContext,ligh
   function nearby(mesh:Mesh,light:PointLight){
     const m=mesh.worldMatrix,version=mesh.worldMatrixVersion,cached=worldBounds.get(mesh);
     let min=cached?.min,max=cached?.max;
-    if(!cached||cached.version!==version){min=[Infinity,Infinity,Infinity];max=[-Infinity,-Infinity,-Infinity];
+    // Lite 1.44 versions track invalidation, including a temporarily restored
+    // door pose. Only actual world-transform changes invalidate cached shadows.
+    const moved=!cached||(cached.version!==version&&cached.matrix.some((value,i)=>value!==m[i]));
+    if(cached&&!moved)cached.version=version;
+    if(moved){min=[Infinity,Infinity,Infinity];max=[-Infinity,-Infinity,-Infinity];
     for(const x of [mesh.boundMin![0],mesh.boundMax![0]])for(const y of [mesh.boundMin![1],mesh.boundMax![1]])for(const z of [mesh.boundMin![2],mesh.boundMax![2]]){
       const p=[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
       p.forEach((v,i)=>{min![i]=Math.min(min![i],v);max![i]=Math.max(max![i],v);});
     }
-    worldBounds.set(mesh,{version,min,max});}
+    worldBounds.set(mesh,{version,revision:(cached?.revision??0)+1,matrix:new Float32Array(m),min:min!,max:max!});}
     const p=[light.position.x,light.position.y,light.position.z];
     return Math.hypot(...p.map((v,i)=>Math.max(min![i]-v,0,v-max![i])))<FAR;
   }
@@ -105,7 +109,7 @@ export function addPointLampShadows(engine:EngineContext,scene:SceneContext,ligh
     for(const group of groups){const {light,faces,index}=group,p=light.position;
       const wasValid=group.valid,wanted=enabled&&light.intensity>0&&lightAdjustment(light).shadows!==false;
       const casters=candidates.filter(mesh=>nearby(mesh,light));
-      const signature=`${p.x},${p.y},${p.z}:${light.intensity>0}:${lightAdjustment(light).shadows!==false}:${casters.map(m=>`${m.id??m.name}:${m.worldMatrixVersion}:${m.visible}`).join('|')}`;
+      const signature=`${p.x},${p.y},${p.z}:${light.intensity>0}:${lightAdjustment(light).shadows!==false}:${casters.map(m=>`${m.id??m.name}:${worldBounds.get(m)!.revision}:${m.visible}`).join('|')}`;
       const dirty=signature!==group.signature;group.signature=signature;
       for(const mesh of group.casters)if(!casters.includes(mesh))faces.forEach(({task})=>removeMeshFromTask(task,mesh));
       for(const mesh of casters)if(!group.casters.has(mesh))faces.forEach(({task})=>addMeshToTask(task,mesh,{material:depthMaterial}));

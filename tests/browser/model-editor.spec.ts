@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import {PNG} from 'pngjs';
 
 function cubeGlb() {
   const positions = new Float32Array([-1,-1,-1, 1,-1,-1, 1,1,-1, -1,1,-1, -1,-1,1, 1,-1,1, 1,1,1, -1,1,1]);
@@ -39,8 +40,16 @@ test('uploads, transforms, collides, saves, restores and removes a GLB model', a
   await page.locator('#model-rotate').click();await page.waitForTimeout(200);
   await expect(page.locator('#model-rotate')).toHaveAttribute('aria-pressed','true');
   await page.screenshot({path:'artifacts/placement-rotation-gizmo.png'});
-  await page.mouse.move(783,558);await page.mouse.down();await page.waitForTimeout(200);
-  await page.mouse.move(746,571,{steps:8});await page.waitForTimeout(150);await page.mouse.up();
+  // Pick the rendered ring: Lite upgrades can change its screen-space bounds.
+  const image=PNG.sync.read(await page.screenshot()),red:Array<{x:number;y:number}>=[];
+  for(let y=200;y<800;y++)for(let x=400;x<1100;x++){
+    const i=(y*image.width+x)*4;
+    if(image.data[i]>150&&image.data[i+1]<80&&image.data[i+2]<80)red.push({x,y});
+  }
+  expect(red.length).toBeGreaterThan(10);
+  const right=Math.max(...red.map(p=>p.x)),column=red.filter(p=>p.x===right-2),ring=column[Math.floor(column.length/2)];
+  await page.mouse.move(ring.x,ring.y);await page.mouse.down();await page.waitForTimeout(200);
+  await page.mouse.move(ring.x-12,ring.y-28,{steps:8});await page.waitForTimeout(150);await page.mouse.up();
   await expect.poll(async()=>Math.max(...await page.locator('[data-trs="rotation"]').evaluateAll(inputs=>inputs.map(input=>Math.abs(Number((input as HTMLInputElement).value)))))).toBeGreaterThan(5);
   for(const axis of ['X','Y','Z'])await page.getByRole('spinbutton',{name:`rotation ${axis}`,exact:true}).fill('0');
   await page.locator('#model-apply').click();

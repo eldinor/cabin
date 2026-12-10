@@ -1,4 +1,4 @@
-import { addToScene, createMeshFromData, createPhysicsAggregate, createPhysicsShape, PhysicsShapeType, physicsRaycast,
+import { addToScene, createMeshFromData, createPhysicsAggregate, createPhysicsShape, PhysicsShapeType, physicsRaycast,setMeshVisible,
   type EngineContext, type PhysicsWorld, type SceneContext } from '@babylonjs/lite';
 import type { DoorPlane } from './door-interaction';
 import { sampleHeight, type TerrainData } from './terrain';
@@ -27,7 +27,7 @@ export function addStairRamp(engine: EngineContext, scene: SceneContext, world: 
   const indices = new Uint32Array([2, 3, 4, 3, 5, 4, 4, 5, 8, 5, 9, 8, 0, 6, 1, 1, 6, 7,
     0, 1, 2, 1, 3, 2, 6, 8, 7, 7, 8, 9, 0, 2, 4, 0, 4, 8, 0, 8, 6, 1, 7, 9, 1, 9, 5, 1, 5, 3]);
   const mesh = createMeshFromData(engine, 'shed-stair-ramp-collider', positions, new Float32Array(30), indices);
-  mesh.visible = false; addToScene(scene, mesh);
+  setMeshVisible(mesh,false); addToScene(scene, mesh);
   const shape = createPhysicsShape(world, { type: PhysicsShapeType.CONVEX_HULL, mesh });
   const aggregate=createPhysicsAggregate(world, mesh, PhysicsShapeType.CONVEX_HULL, { shape, mass: 0, friction: 0.7, restitution: 0 });
   return {mesh,body:aggregate.body,shape};

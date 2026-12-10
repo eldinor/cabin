@@ -7,7 +7,7 @@ import {addToScene,createEngine,createSceneContext,createBankedFreeCamera,create
   createHavokWorld,createPhysicsAggregate,createPhysicsShape,createPhysicsBody,setPhysicsBodyShape,setPhysicsBodyPrestepType,PhysicsMotionType,PhysicsPrestepType,
   PhysicsShapeType,onPhysicsAfterStep,onBeforeRender,
   registerSceneWithShadowSupport,setShadowTaskCasterMeshes,startEngine,stopEngine,resizeEngine,
-  disposePhysics,disposeScene,disposeEngine,decodeError,type Mesh} from '@babylonjs/lite';
+  disposePhysics,disposeScene,disposeEngine,decodeError,setMeshVisible,type Mesh} from '@babylonjs/lite';
 import {StepCameraSmoothing} from './step-camera';
 import {Headbob} from './headbob';
 import {CHARACTER_PHYSICS} from './character-physics';
@@ -204,7 +204,7 @@ async function boot(){
   const stairIndices=new Uint32Array([2,3,4,3,5,4,4,5,8,5,9,8,0,6,1,1,6,7,
     0,1,2,1,3,2,6,8,7,7,8,9,0,2,4,0,4,8,0,8,6,1,7,9,1,9,5,1,5,3]);
   const stairCollider=createMeshFromData(engine,'stairs-ramp-collider',stairPositions,new Float32Array(30),stairIndices);
-  stairCollider.visible=false;stairCollider.pickable=false;addToScene(scene,stairCollider);
+  setMeshVisible(stairCollider,false);stairCollider.pickable=false;addToScene(scene,stairCollider);
   const stairShape=createPhysicsShape(world,{type:PhysicsShapeType.CONVEX_HULL,mesh:stairCollider});
   createPhysicsAggregate(world,stairCollider,PhysicsShapeType.CONVEX_HULL,{shape:stairShape,mass:0,friction:.8,restitution:0});
   // Crouched height is 1.15 m. Havok can retain 0.15 m contact clearance

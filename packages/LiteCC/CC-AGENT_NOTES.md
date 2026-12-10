@@ -2,7 +2,9 @@
 
 ## Cabin integration update (2026-10-10)
 
-This local package now targets Babylon Lite **1.33.0** and Havok **1.3.14**, with TypeScript **7.0.2**, Vite **8.3.4** and Vitest **5.0.3**. The historical transfer notes below describe the original 1.8.0 implementation and are superseded where this update differs.
+Revalidated on 2026-12-11 against Lite 1.44.0: the contact/filter adapter retains its `_shape`, `_manifold` and `_bodyTracking` layout. The package exports `LiteCameraLean` for shared first-person leaning. Both the standalone package and host app keep exact Lite peer/development pins; the host's TypeScript path and Vite deduplication resolve Lite to the same engine copy.
+
+This local package now targets Babylon Lite **1.44.0** and Havok **1.3.14**, with TypeScript **7.0.2**, Vite **8.3.4** and Vitest **5.0.3**. The historical transfer notes below describe the original 1.8.0 implementation and are superseded where this update differs.
 
 Capsule resizing uses public `PhysicsCharacterController.setShapeOptions(..., true)` and no longer replaces `_shape` manually. The guarded private adapter only reads `_manifold` for animated support and invalidates `_manifold`/`_bodyTracking`; the latter is now a WeakMap and must be replaced rather than calling `.clear()`.
 

@@ -35,7 +35,7 @@ export async function createLightsPanel(engine:EngineContext,scene:SceneContext,
   const get=<T extends HTMLElement=HTMLElement>(id:string)=>panel.querySelector<T>(`#${id}`)!,select=get<HTMLSelectElement>('lights-selection');
   const lights=()=>scene.lights.filter(l=>'intensity' in l) as SceneLight[];
   const selected=()=>lights()[Number(select.value)];
-  const layer=createUtilityLayer(engine,scene),gizmo=createPositionGizmo(engine,layer,{planarEnabled:true}),proxy=createTransformNode('light-position-editor');
+  const layer=createUtilityLayer(scene,{rt:scene.surface.scRT}),gizmo=createPositionGizmo(engine,layer,{planarEnabled:true}),proxy=createTransformNode('light-position-editor');
   const parts=[gizmo.xGizmo,gizmo.yGizmo,gizmo.zGizmo,gizmo.xPlaneGizmo,gizmo.yPlaneGizmo,gizmo.zPlaneGizmo].filter(p=>p!==null);
   const handles=layer.scene.meshes.map(mesh=>({mesh,visible:mesh.visible!==false,pickable:mesh.pickable!==false}));
   const pointer=installGizmoPointer(layer.scene,document.querySelector<HTMLCanvasElement>('#world')!,parts,signal);

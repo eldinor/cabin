@@ -1,6 +1,6 @@
 import {setPhysicsShapeFilterMembershipMask,setPhysicsShapeFilterCollideMask,type PhysicsShape,type PhysicsWorld,type PhysicsCharacterController,type PhysicsBody} from "@babylonjs/lite";
 
-// Lite 1.33 exposes capsule resizing publicly. Contact invalidation, capsule
+// Lite 1.44 exposes capsule resizing publicly. Contact invalidation, capsule
 // filtering and animated-support inspection still use this guarded private adapter.
 interface ManifoldContact {
   normal?: { x: number; y: number; z: number };
@@ -14,11 +14,11 @@ interface ControllerInternals {
 function internals(controller: PhysicsCharacterController): ControllerInternals {
   const candidate = controller as unknown as ControllerInternals;
   if (!candidate._shape || !Array.isArray(candidate._manifold) || !(candidate._bodyTracking instanceof WeakMap)) {
-    throw new Error("LiteCC contact adapter requires Babylon Lite 1.33.0; review it before upgrading.");
+    throw new Error("LiteCC contact adapter requires Babylon Lite 1.44.0; review it before upgrading.");
   }
   return candidate;
 }
-/** Lite 1.33 exposes body but not capsule shape; keep this guarded access centralized. */
+/** Lite 1.44 exposes body but not capsule shape; keep this guarded access centralized. */
 export function setCharacterCollisionFilter(controller:PhysicsCharacterController,world:PhysicsWorld,membership:number,collideWith:number):void{
   const shape=internals(controller)._shape;
   setPhysicsShapeFilterMembershipMask(world,shape,membership);

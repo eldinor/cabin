@@ -1,5 +1,9 @@
 # LiteCC: notes for coding agents
 
+## Current dependency update (2026-12-11)
+
+The app and `packages/LiteCC` now target Babylon Lite **1.44.0** and Havok **1.3.14**. Current package instructions are in `packages/LiteCC/README.md` and `packages/LiteCC/INSTALL_IN_OTHER_APP.md`. The original 1.8.0 transfer notes below are historical; their dependency pins and capsule-resizing description are superseded by the current public resizing API and guarded contact/filter adapter.
+
 This document describes the current source implementation, including the local stair-probing changes. Keep it with the `LiteCC` folder when copying the controller into another application. Paths below are relative to that folder. Read the source before changing behavior; this document is a guide, not an alternate specification.
 
 ## Purpose and dependencies

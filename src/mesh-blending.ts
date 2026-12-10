@@ -1,6 +1,6 @@
 import {createGeometryRendererTask,createMeshBlendingPostProcessTask,GeometryTextureType,
   MeshBlendQuality,MeshBlendDepthType,MeshBlendingRadiusClass,packMeshBlendingTag,getMaterialSource,
-  cloneTransformNode,createStandardMaterial,getPbrAlphaCutoff,onBeforeRender,onSceneDispose,disposeMeshGpu,
+  cloneTransformNode,createStandardMaterial,getPbrAlphaCutoff,onBeforeRender,onSceneDispose,disposeMeshGpu,setMeshVisible,
   type EngineContext,type SceneContext,type RenderTarget,type SceneNode,type Mesh} from '@babylonjs/lite';
 import {OLD_WELL} from './installation-models';
 
@@ -47,7 +47,7 @@ export function addRockMeshBlending(engine:EngineContext,scene:SceneContext,sour
     }
     onBeforeRender(scene,()=>{for(const {original,proxy} of proxies){
       proxy.parent=original.parent;proxy.position.copyFrom(original.position);proxy.rotationQuaternion.copyFrom(original.rotationQuaternion);proxy.scaling.copyFrom(original.scaling);
-      proxy.visible=original.visible!==false&&scene.meshes.includes(original);
+      setMeshVisible(proxy,original.visible!==false&&scene.meshes.includes(original));
     }});
     onSceneDispose(scene,()=>proxies.forEach(({proxy})=>disposeMeshGpu(proxy)));
   }

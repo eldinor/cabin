@@ -1,4 +1,4 @@
-import {addToScene,addAxisLockedBillboardSystem,addFacingBillboardSystem,addBillboardSpriteIndex,
+import {addToScene,addBillboardSystemToScene,addBillboardSpriteIndex,
   createAxisLockedBillboardSystem,createFacingBillboardSystem,createBillboardCustomShader,createGridSpriteAtlas,
   createTexture2DFromPixels,createPointLight,disposeSpriteAtlas,onSceneDispose,getViewMatrix,getCameraPosition,
   setBillboardShaderParams,updateBillboardSpriteIndex,billboardBlendAdditive,billboardBlendAlpha,
@@ -46,7 +46,7 @@ export function createBonfireEffect(engine:EngineContext,scene:SceneContext,root
   for(let i=0;i<7;i++)addBillboardSpriteIndex(flames,{position:[0,0,0],sizeWorld:[.25,.5],pivot:[.5,1],color:[i*.137,1,1,1]});
   for(let i=0;i<5;i++)addBillboardSpriteIndex(smoke,{position:[0,0,0],sizeWorld:[.5,.5]});
   for(let i=0;i<14;i++)addBillboardSpriteIndex(embers,{position:[0,0,0],sizeWorld:[.012,.025]});
-  addAxisLockedBillboardSystem(scene,flames);addFacingBillboardSystem(scene,smoke);addFacingBillboardSystem(scene,embers);
+  addBillboardSystemToScene(scene,flames);addBillboardSystemToScene(scene,smoke);addBillboardSystemToScene(scene,embers);
   const light=createPointLight([0,0,0],0);light.name='bonfire-warm-light';light.diffuse=[1,.35,.075];light.specular=[1,.52,.16];light.range=4;addToScene(scene,light);
   // Bottom-centred fire pit: start flames among its logs, following editor TRS.
   const local=[0,.1,0];

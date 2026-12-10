@@ -53,7 +53,7 @@ export function createModelEditor(engine: EngineContext, scene: SceneContext, wo
   const list = get<HTMLSelectElement>('model-list'), fields = get<HTMLFieldSetElement>('model-fields');
   const status = (message: string) => { get('model-status').textContent=message; };
   const models = new Map<string,PlacedModel>(); let busy=false, disposed=false;
-  const layer=createUtilityLayer(engine,scene), moveGizmo=createPositionGizmo(engine,layer,{planarEnabled:true}), rotateGizmo=createRotationGizmo(engine,layer);
+  const layer=createUtilityLayer(scene,{rt:scene.surface.scRT}), moveGizmo=createPositionGizmo(engine,layer,{planarEnabled:true}), rotateGizmo=createRotationGizmo(engine,layer);
   let tool:'move'|'rotate'='move';
   const moveParts=[moveGizmo.xGizmo,moveGizmo.yGizmo,moveGizmo.zGizmo,moveGizmo.xPlaneGizmo,moveGizmo.yPlaneGizmo,moveGizmo.zPlaneGizmo].filter(part=>part!==null);
   const rotateParts=[rotateGizmo.xGizmo,rotateGizmo.yGizmo,rotateGizmo.zGizmo];

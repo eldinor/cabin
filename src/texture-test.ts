@@ -5,7 +5,7 @@ import {LiteCharacterController} from '@bjs-cc/litecc';
 import {addToScene,createEngine,createSceneContext,createFreeCamera,createBox,createMeshFromData,createPbrMaterial,
   createTexture2DFromPixels,releaseTexture,createDirectionalLight,createHemisphericLight,enableMaterialPlugins,createHavokWorld,createPhysicsAggregate,
   PhysicsShapeType,onPhysicsAfterStep,onBeforeRender,registerSceneWithShadowSupport,startEngine,stopEngine,resizeEngine,
-  disposePhysics,disposeScene,disposeEngine,decodeError,type Texture2D} from '@babylonjs/lite';
+  disposePhysics,disposeScene,disposeEngine,decodeError,setMeshVisible,type Texture2D} from '@babylonjs/lite';
 import {createTextureLabMaterials,TEXTURE_LAB_TIERS,TEXTURE_LAB_BIOMES,type TextureLabSettings} from './texture-test-material';
 import {CHARACTER_PHYSICS} from './character-physics';
 
@@ -82,7 +82,7 @@ async function boot(){
   const frameMaterial=createPbrMaterial({baseColorFactor:[.09,.13,.13,1],roughnessFactor:1,metallicFactor:0});
   const floor=createBox(engine,{width:20,height:.2,depth:28});floor.name='texture-lab-floor';floor.position.y=-.11;floor.material=frameMaterial;addToScene(scene,floor);createPhysicsAggregate(world,floor,PhysicsShapeType.BOX,{mass:0,friction:.8});
   for(const [x,z,w,d]of [[-10,0,.2,28],[10,0,.2,28],[0,-14,20,.2],[0,14,20,.2]]){
-    const edge=createBox(engine,{width:w,height:1.4,depth:d});edge.position.set(x,.6,z);edge.visible=false;addToScene(scene,edge);createPhysicsAggregate(world,edge,PhysicsShapeType.BOX,{mass:0});
+    const edge=createBox(engine,{width:w,height:1.4,depth:d});edge.position.set(x,.6,z);setMeshVisible(edge,false);addToScene(scene,edge);createPhysicsAggregate(world,edge,PhysicsShapeType.BOX,{mass:0});
   }
   const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=6*128;const ctx=atlas.getContext('2d')!;
   TEXTURE_LAB_BIOMES.forEach((biome,row)=>TEXTURE_LAB_TIERS.forEach((tier,i)=>{const y=(row*3+i)*128;ctx.fillStyle='#1a3038';ctx.fillRect(0,y,1024,128);ctx.fillStyle='#eff4de';ctx.font='bold 44px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${biome.toUpperCase()}  /  ${tier.label}`,512,y+64);}));

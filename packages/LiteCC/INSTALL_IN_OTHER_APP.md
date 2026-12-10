@@ -4,7 +4,7 @@
 
 The ZIP contains a `LiteCC/` folder with the current controller source, tests, freshly built `dist/` library, package manifest/lockfile, build/test configurations, license, and coding-agent notes. The build includes the local off-centre stair-probing fix. Demo pages/assets and `node_modules` are excluded.
 
-Validated before packaging: TypeScript check, all 17 tests, and the library build.
+Validated before packaging: TypeScript check, all controller tests, and the library build.
 
 ## 1. Copy the folder
 
@@ -22,14 +22,14 @@ your-app/
       INSTALL_IN_OTHER_APP.md
 ```
 
-Use Node.js 20.19+ (or a supported newer release satisfying the included tooling's requirements) and npm. This package requires exactly `@babylonjs/lite@1.8.0` and `@babylonjs/havok@1.3.13`; keep the host app on those versions too.
+Use Node.js 20.19+ (or a supported newer release satisfying the included tooling's requirements) and npm. This package requires exactly `@babylonjs/lite@1.44.0` and `@babylonjs/havok@1.3.14`; keep the host app on those versions too.
 
 ## 2. Install in the host app
 
 From the application's root directory:
 
 ```sh
-npm install @babylonjs/lite@1.8.0 @babylonjs/havok@1.3.13
+npm install @babylonjs/lite@1.44.0 @babylonjs/havok@1.3.14
 npm install ./packages/LiteCC
 ```
 

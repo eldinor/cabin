@@ -1,6 +1,6 @@
 # Cabin terrain study
 
-First-person WebGPU terrain built with Babylon Lite **1.33.0**, TypeScript **7.0.2**, Vite **8.3.4** and Havok **1.3.14**. Versions were checked against npm during implementation and pinned for reproducible installs. Requires Node 22.12+ and a WebGPU-capable browser with hardware acceleration.
+First-person WebGPU terrain built with Babylon Lite **1.44.0**, TypeScript **7.0.2**, Vite **8.3.4** and Havok **1.3.14**. Versions were checked against npm during implementation and pinned for reproducible installs. Requires Node 22.12+ and a WebGPU-capable browser with hardware acceleration.
 
 ```sh
 npm install
@@ -8,6 +8,8 @@ npm run dev
 ```
 
 Open http://127.0.0.1:4173/. Development runs directly from app and controller sources with Vite hot reload; no build is needed for edits. Production builds rebuild the controller package when explicitly requested.
+
+The Lite 1.44 upgrade uses explicit swapchain targets for utility overlays, `addBillboardSystemToScene` for fire effects and `setMeshVisible` for mesh visibility changes. TypeScript resolves the host's Lite copy, matching Vite's deduplication when LiteCC also has standalone development dependencies installed. Historical rendering notes retain the engine version used for their original measurements.
 
 ## First deliverable
 

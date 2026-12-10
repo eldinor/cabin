@@ -4,12 +4,12 @@ LiteCC is a new character controller for Babylon Lite and Havok. It is not a com
 
 ## Requirements
 
-- `@babylonjs/lite` exactly `1.33.0`
+- `@babylonjs/lite` exactly `1.44.0`
 - `@babylonjs/havok` exactly `1.3.14`
 - WebGPU
 - A Vite/ES module application
 
-The exact Lite version is intentional: stance resizing uses Lite's public API, while contact invalidation, capsule collision filtering and animated-support inspection use a guarded adapter around Lite 1.33.0 internals.
+The exact Lite version is intentional: stance resizing uses Lite's public API, while contact invalidation, capsule collision filtering and animated-support inspection use a guarded adapter around Lite 1.44.0 internals.
 
 ## Current features
 
@@ -39,7 +39,7 @@ The exact Lite version is intentional: stance resizing uses Lite's public API, w
 
 ## First-person lean
 
-`LiteCameraLean` is exported by the package alongside the character controller and follow camera. It supports a `createBankedFreeCamera` camera on Lite 1.33.0. It moves only the camera; the character capsule and movement direction stay unchanged. The host chooses key bindings and resolves conflicts with interactions.
+`LiteCameraLean` is exported by the package alongside the character controller and follow camera. It supports a `createBankedFreeCamera` camera on Lite 1.44.0. It moves only the camera; the character capsule and movement direction stay unchanged. The host chooses key bindings and resolves conflicts with interactions.
 
 ```ts
 import {LiteCameraLean} from '@bjs-cc/litecc';
@@ -67,7 +67,7 @@ The Cabin app uses this feature on all four build pages. F interacts with instal
 ## Installation
 
 ```bash
-npm install @babylonjs/lite@1.33.0 @babylonjs/havok@1.3.14
+npm install @babylonjs/lite@1.44.0 @babylonjs/havok@1.3.14
 npm install ./LiteCC
 ```
 

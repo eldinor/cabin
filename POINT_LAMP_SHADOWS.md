@@ -1,5 +1,9 @@
 # Point-lamp shadow prototype
 
+Revalidated with Babylon Lite 1.44.0 on 2026-12-11. The original 1.33 compatibility boundaries described below still apply: array-layer attachments use the eager-target layout, array sampler types need the declaration cast, and the receiver reconstructs the lamp contribution through PBR shader-local names. The custom point shadows remain enabled.
+
+Lite 1.44 increments world-matrix versions on invalidation, including temporarily changing and restoring the door's pose for placement queries. The cache now compares the final world-matrix values and maintains its own transform revision, so these queries no longer redraw every cube face. The browser regression confirms 12 initial faces for the two lamps, reuse during camera movement and refresh after moving a caster.
+
 The installation scene keeps its cabin and street lamps as point lights. Each
 lamp gets six 90-degree shadow cameras, 256 x 256 pixels per face, covering a
 16 m shadow volume with a 0.12 m near plane. Four comparison taps soften edges.
