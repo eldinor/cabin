@@ -7,7 +7,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:4173/ for the navigation page, with descriptions and links to all six demos: Installation 1K, Controller, Footsteps, Looting, PG grass and PG plants. Each demo has an **All demos** link back to the menu. Development runs directly from app and controller sources with Vite hot reload; no build is needed for edits. Production builds rebuild the controller package when explicitly requested. The original heightmap scene is retained at `/terrain.html` for development; it and other historical demos and asset-preparation scripts may require additional source packs outside the six-demo build.
+Open http://127.0.0.1:4173/ for the navigation page, with descriptions and links to all six demos: Installation 1K, Controller, Footsteps, Looting, KTX grass and PG plants. Each demo has an **All demos** link back to the menu. Development runs directly from app and controller sources with Vite hot reload; no build is needed for edits. Production builds rebuild the controller package when explicitly requested. The original heightmap scene is retained at `/terrain.html` for development; it and other historical demos and asset-preparation scripts may require additional source packs outside the six-demo build.
 
 The Lite 1.44 upgrade uses explicit swapchain targets for utility overlays, `addBillboardSystemToScene` for fire effects and `setMeshVisible` for mesh visibility changes. TypeScript resolves the host's Lite copy, matching Vite's deduplication when LiteCC also has standalone development dependencies installed. Historical rendering notes retain the engine version used for their original measurements.
 

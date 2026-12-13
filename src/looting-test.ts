@@ -26,7 +26,7 @@ const LOOT_GROUP=2,PLAYER_GROUP=4,LOOT_COLLIDES_WITH=~PLAYER_GROUP;
 document.querySelector<HTMLDivElement>('#app')!.innerHTML=`<header><strong>CABIN<small>LOOTING LAB</small></strong>
   <span id="status" role="status">Preparing looting test</span><a href="./index.html">All demos</a><a href="./controller.html">Controller test</a>
   <a href="./inst_1k.html">Installation 1K</a><a href="./footsteps.html">Footsteps test</a><button id="inventory-button" disabled>Inventory · Tab</button>
-  <a href="./newgrass.html">PG grass</a><a href="./pg-plants.html">PG plants</a>
+  <a href="./newgrass.html">KTX grass</a><a href="./pg-plants.html">PG plants</a>
   <button id="walk" disabled>Loading…</button></header><div id="crosshair"></div>
   <p id="loot-message" role="status">Click Walk to capture the mouse. Esc releases it.</p><div id="loot-prompt" hidden></div>
   <aside id="loot-info"><h1>Looting test</h1><p>Primitive items on the table and ground. Two searchable crates.</p><p>Gold FRONT faces you when held. Long items use their broad side. Other sides have different colors; arrows point up.</p>

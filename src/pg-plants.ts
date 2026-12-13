@@ -31,7 +31,7 @@ const canvas=document.querySelector<HTMLCanvasElement>('#world')!,app=document.g
 const base=`${import.meta.env.BASE_URL}pg-plants/`;
 const settings={density:4,scale:1.3,drawDistance:36,wind:3,plant:'mix',thinning:.35};
 app.innerHTML=`<header><strong>CABIN<small>PLAYGROUND PLANTS · BABYLON LITE</small></strong><span id="status" role="status">Loading reference plants</span>
-  <a href="./index.html">All demos</a><a href="./inst_1k.html">Installation 1K</a><a href="./controller.html">Controller test</a><a href="./footsteps.html">Footsteps test</a><a href="./looting.html">Looting test</a><a href="./newgrass.html">PG grass</a><button id="panels">Hide panel · H</button><button id="walk" disabled>Loading…</button></header>
+  <a href="./index.html">All demos</a><a href="./inst_1k.html">Installation 1K</a><a href="./controller.html">Controller test</a><a href="./footsteps.html">Footsteps test</a><a href="./looting.html">Looting test</a><a href="./newgrass.html">KTX grass</a><button id="panels">Hide panel · H</button><button id="walk" disabled>Loading…</button></header>
   <div id="crosshair"></div><p id="message">Original Playground plant meshes and textures, rendered in Lite. Click Walk to explore.</p>
   <aside id="plant-controls"><h1>Grass A/B comparison</h1><p>Same field, camera, lighting, wind and distance controls. Density and scale are kept separately for each set.</p>
     <label>Compare<select id="system"><option value="pg">A · Playground plants</option><option value="ours">B · Our installation grass</option></select></label>
@@ -121,7 +121,7 @@ async function boot(){
     el('ground-description').textContent=groundChoice==='brownleaves'?'Poly Haven Brown Mud Leaves 01 · 2K WebP · 1.3 m tile · 8× anisotropic filtering. Height-map parallax: 4 cm relief, fading over 8–24 m.':
       groundChoice==='forest06'?'Poly Haven Forest Ground 06 · 2K WebP · 2.1 m tile · 8× anisotropic filtering. Height-map parallax: 4 cm relief, fading over 8–24 m.':
       layer?`Original ${layer.dimensions.albedo.join(' × ')} maps · ${layer.tileMetres[0].toFixed(1)} m tile${layer.name==='Grass_A'?' (source 20 m)':''} · 8× anisotropic filtering. Source tint, normal strength and mask remaps.`:
-      groundChoice==='blend'?'PG Grass A + Grass B + Grass Soil A. Original 2K maps · Grass A trials a 4 m tile · 8× anisotropic filtering.':'Previous leafy_grass 1K ground · 2 m tile. Used in the November 14 A/B benchmark.';
+      groundChoice==='blend'?'KTX grass A + Grass B + Grass Soil A. Original 2K maps · Grass A trials a 4 m tile · 8× anisotropic filtering.':'Previous leafy_grass 1K ground · 2 m tile. Used in the November 14 A/B benchmark.';
   }groundDescription();
   const segments=96,size=80,positions=[],normals=[],uvs=[],indices=[],tangents=[];
   for(let row=0;row<=segments;row++)for(let col=0;col<=segments;col++){

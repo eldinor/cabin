@@ -22,7 +22,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML=`
     <a href="./index.html">All demos</a><a href="./inst_1k.html">Installation 1K</a>
     <a href="./looting.html">Looting test</a>
     <a href="./footsteps.html">Footsteps test</a>
-    <a href="./newgrass.html">PG grass</a><a href="./pg-plants.html">PG plants</a>
+    <a href="./newgrass.html">KTX grass</a><a href="./pg-plants.html">PG plants</a>
     <button id="motion-toggle" aria-expanded="true" aria-controls="motion-settings">Camera settings</button>
     <button id="reset" disabled>Reset · R</button><button id="walk" disabled>Loading…</button></header>
   <div id="crosshair"></div><p id="message">Click Walk to capture the mouse. Esc releases it.</p>

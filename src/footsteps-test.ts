@@ -18,7 +18,7 @@ const canvas=document.querySelector<HTMLCanvasElement>('#world')!;
 const surfaces=FOOTSTEP_DEMO_SURFACES.map((surface,i)=>({...surface,x:(i%3-1)*11,z:(1-Math.floor(i/3))*14}));
 document.querySelector<HTMLElement>('#app')!.innerHTML=`<header><strong>CABIN<small>FOOTSTEPS LAB</small></strong>
   <span id="status" role="status">Preparing surfaces and audio</span><a href="./index.html">All demos</a><a href="./inst_1k.html">Installation 1K</a><a href="./controller.html">Controller test</a><a href="./looting.html">Looting test</a>
-  <a href="./newgrass.html">PG grass</a><a href="./pg-plants.html">PG plants</a>
+  <a href="./newgrass.html">KTX grass</a><a href="./pg-plants.html">PG plants</a>
   <button id="settings-toggle" aria-expanded="true">Sound settings</button><button id="walk" disabled>Loading…</button></header>
   <div id="crosshair"></div><p id="message">Click Walk or a surface button to enable sound and capture the mouse. Esc releases it.</p>
   <aside id="footsteps-settings"><h1>Footsteps</h1><p>Choose a surface to start there. Walk between the colored lanes to compare.</p>

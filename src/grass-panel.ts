@@ -19,7 +19,7 @@ export function createGrassPanel(control:GrassControl,pause:()=>void,signal:Abor
   panel.innerHTML=`<div class="eyebrow"><span>GRASS TUNING</span><button id="grass-close" aria-label="Close grass panel">×</button></div>
     <label class="parallax-enabled"><input id="grass-enabled" type="checkbox"> Show grass, flowers and clover</label>
     <div class="grass-controls">${fields.map(([name,label,min,max,step])=>`<label>${label}<input id="grass-${name}" aria-label="${label}" type="number" min="${min}" max="${max}" step="${step}"></label>`).join('')}</div>
-    <p class="model-description">${control.pgGrass?'PG grass keeps its full geometry, with simpler shading at distance. Flowers and clover retain their original LODs. ':''}Mix weights are relative. Thinning uses distance to the nearest chunk edge and keeps stable tuft subsets.</p>
+    <p class="model-description">${control.pgGrass?'KTX grass keeps its full geometry, with simpler shading at distance. Flowers and clover retain their original LODs. ':''}Mix weights are relative. Thinning uses distance to the nearest chunk edge and keeps stable tuft subsets.</p>
     <p id="grass-stats"></p>
     <div class="model-actions"><button id="grass-reset">Reset defaults</button><button id="grass-save">Save settings</button></div>
     <div class="model-actions"><button id="grass-copy">Copy JSON</button><button id="grass-export">Export JSON</button></div>
