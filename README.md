@@ -3,11 +3,11 @@
 First-person WebGPU terrain built with Babylon Lite **1.44.0**, TypeScript **7.0.2**, Vite **8.3.4** and Havok **1.3.14**. Versions were checked against npm during implementation and pinned for reproducible installs. Requires Node 22.12+ and a WebGPU-capable browser with hardware acceleration.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:4173/. Development runs directly from app and controller sources with Vite hot reload; no build is needed for edits. Production builds rebuild the controller package when explicitly requested.
+Open http://127.0.0.1:4173/inst_1k.html. The self-contained four-page build includes Installation 1K, Controller, Footsteps and Looting. Development runs directly from app and controller sources with Vite hot reload; no build is needed for edits. Production builds rebuild the controller package when explicitly requested. Other historical demo pages and asset-preparation scripts may require additional source packs that are not shipped with these four pages.
 
 The Lite 1.44 upgrade uses explicit swapchain targets for utility overlays, `addBillboardSystemToScene` for fire effects and `setMeshVisible` for mesh visibility changes. TypeScript resolves the host's Lite copy, matching Vite's deduplication when LiteCC also has standalone development dependencies installed. Historical rendering notes retain the engine version used for their original measurements.
 
@@ -111,5 +111,7 @@ Unit tests cover the controller's real-Havok regressions, biome continuity, heig
 Production output is `dist/`, containing `/inst_1k.html`, `/controller.html`, `/footsteps.html` and `/looting.html`, with navigation between them. Run `npm run preview` and open `/inst_1k.html` to inspect it locally. The scene uses local assets and requires no remote runtime files.
 
 `scripts/four-page-assets.json` lists the public assets required by these four pages, reviewed against their scene loaders and production browser requests. The build copies only these files, using the prepared installation textures/models and the 57 selected audio clips. Source packs, other demo assets and EXRs stay out of `dist/`; source files in `public/` remain available for development. Some 1K WebP filenames retain `_2k` from their source names.
+
+The required GLBs, WebP textures and selected WAV recordings are explicitly allowed by `.gitignore` and must be committed with the source. When changing the asset list, update its `.gitignore` exceptions too. A fresh checkout builds with `npm ci` followed by `npm run build`; no local asset-generation step is needed. The generated `dist/` and `node_modules/` directories remain untracked. To share the complete source, commit the newly allowed asset files as well as `.gitignore`.
 
 Run `npm run verify:build` after building to check the packaged files, page startup, movement, sound surface selection, inventory and navigation in Chrome with WebGPU. It fails on browser errors, missing resources or listed assets unused by these pages. It starts its own preview server on port 4181. Set `CHROME_PATH` to override the browser executable. When adding a runtime asset, update the explicit asset list and rerun this check; include any resources required by optional interactions too.
