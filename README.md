@@ -1,119 +1,113 @@
-# Cabin terrain study
+# Cabin
 
-First-person WebGPU terrain built with Babylon Lite **1.44.0**, TypeScript **7.0.2**, Vite **8.3.4** and Havok **1.3.14**. Versions were checked against npm during implementation and pinned for reproducible installs. Requires Node 22.12+ and a WebGPU-capable browser with hardware acceleration.
+A collection of six interactive 3D demos: explore a cabin island, test movement, listen to footsteps, try looting, and compare grass and plants. The compact home page links to every demo, and **All demos** takes you back to the menu.
+
+Built with Babylon Lite **1.44.0**, Havok **1.3.14**, TypeScript and Vite.
+
+## Run locally
+
+Requires Node.js **22.12+** and npm. The 3D scenes need a WebGPU-capable browser with hardware acceleration. The navigation page works without JavaScript or WebGPU.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:4173/ for the navigation page, with descriptions and links to all six demos: Installation 1K, Controller, Footsteps, Looting, KTX grass and PG plants. Each demo has an **All demos** link back to the menu. Development runs directly from app and controller sources with Vite hot reload; no build is needed for edits. Production builds rebuild the controller package when explicitly requested. The original heightmap scene is retained at `/terrain.html` for development; it and other historical demos and asset-preparation scripts may require additional source packs outside the six-demo build.
+Open **http://127.0.0.1:4173/**.
 
-The Lite 1.44 upgrade uses explicit swapchain targets for utility overlays, `addBillboardSystemToScene` for fire effects and `setMeshVisible` for mesh visibility changes. TypeScript resolves the host's Lite copy, matching Vite's deduplication when LiteCC also has standalone development dependencies installed. Historical rendering notes retain the engine version used for their original measurements.
+## Demos
 
-## First deliverable
-
-- 150 x 150 m terrain from `public/terrain/heightmap-soft-8m-v2.png`, restoring the extended lake. Other heightmap versions are preserved.
-- Central 100 x 100 m playable area, marked by the dashed minimap square, with a 25 m landscape border on each side. The surroundings are also explorable.
-- 257 × 257 height samples, 131,072 triangles, luminance mapped to an **8 m height span** without contrast normalization. Lake elevation, biome height/slope thresholds and survey contours scale with the reduced relief.
-- Two smoothing passes remove residual small crags. North is +Z and the top of the image; east is +X.
-- Authored forest, meadow, farmland, wetland and rocky zones blend through normalized vertex-color weights. Height and slope refine the biome distribution.
-- Three terrain-following road meshes connect four map exits through two T-junctions, about 46.9 m apart. The north and south approaches join the through road at different locations, with no four-way crossing. Distance-based UVs and procedural PBR dirt/gravel materials follow each bend; shoulders feather into the terrain and gravel aprons blend the junctions. The south approach bends west to give the lake more clearance.
-- One southeast lake extending to the east and south map edges through the southeast corner, with a solid terrain floor and a separate non-solid water surface. Swimming is not implemented.
-- Terrain collision uses the exact rendered mesh triangles. Building placeholders and a tank use static Havok colliders. Invisible bounds stop traversal at the outer map edges.
-- A first-person eye camera follows the Havok capsule; no orbit, flight or third-person mode is enabled.
+| Page | Address | What you can do |
+| --- | --- | --- |
+| Home | `/` | Read a short explanation and choose a demo. |
+| Cabin island | `/inst_1k.html` | Explore the cabin, forest and lakeshore; interact with doors, lamps and fire; adjust the scene and place models. |
+| Movement playground | `/controller.html` | Walk, run, jump, crouch, crawl and lean; try stairs, slopes, obstacles and moving platforms. |
+| Footsteps | `/footsteps.html` | Compare walking, running and landing on nine surfaces, hear bush rustling and adjust sound settings. |
+| Looting | `/looting.html` | Collect items, search crates, arrange inventory, and carry, rotate or drop objects. |
+| Island with KTX grass | `/newgrass.html` | Explore the same island with larger grass clusters and KTX2 textures. |
+| Plant comparison | `/pg-plants.html` | Switch plant systems and ground textures; adjust density, size, viewing distance and wind. |
 
 ## Controls
 
-WASD walks, mouse looks, Shift runs, Space jumps, C/Ctrl crouches, Esc pauses input, R resets position, H hides the interface. The survey panel jumps to inspection locations, including **Rocky road** for the supplied PBR material comparison. Arrow keys also turn the camera. If pointer lock is denied, drag the canvas to look. Physics continues while input is paused so the capsule can settle onto the terrain.
+Click **Walk** in a demo to capture the mouse. Press **Esc** to release it. Each scene shows its additional controls on screen.
 
-## Source
+| Control | Action |
+| --- | --- |
+| WASD | Move |
+| Mouse | Look around |
+| Shift | Run |
+| Space | Jump |
+| C | Crouch |
+| Esc | Pause input and release the mouse |
+| Q / E | Lean in the island, movement and looting demos |
+| Z | Crawl in the movement and footsteps demos |
+| F | Interact with doors, lamps and fire; collect loot or search crates |
+| G | Grab or drop an object in the looting demo |
+| Tab | Open the looting inventory |
+| X / Z | Rotate held loot around its X / Z axis |
 
-See [ROADS_NOTES.md](ROADS_NOTES.md) for current road materials, physical texture scales, parallax settings and tuning findings.
+## Scene settings and model placement
 
-Terrain relief is tuned per material in `TERRAIN_RELIEF_METRES`: forest floor 4 cm, grass 3 cm, rocky ground 6 cm and lake pebbles 6 cm. The forest floor now uses POM as well as height-aware edge blending. The road center retains its accepted 3 cm relief; its mossy shoulder height range is normalized from 32-201 to prevent weak displacement. Map ranges and visual contrast affect apparent depth, so equal relief settings need not look equally strong.
+The island pages have panels for lighting and time of day, individual lights, grass, trees, bushes, wind, ground relief, visual effects and footsteps. Settings can be adjusted while viewing the scene; panels provide their own save, reset and export controls.
 
-The terrain now uses the supplied `forrest_ground_01_2k` PBR set in mixed-forest areas at 2 m tiling. `src/forest-biome.ts` derives forest coverage from the existing biome weights, with smooth transitions and suppression by other biomes. The terrain shader blends diffuse, normal, roughness and AO, with height-aware edges. Other areas retain their biome colors; terrain collision geometry is unchanged. Use **Forest floor** in the survey to inspect it.
+To add your own models:
 
-The lake shore and submerged basin use `ganges_river_pebbles_2k` at 2 m tiling with 6 cm parallax relief. Its displacement PNG spans 0-255, so no range expansion is needed. `src/parallax.ts` shares the same 24-step WGSL march between road and terrain materials. Pebbles blend into inland ground from water level + 0.15 m to + 1.15 m, and wet stones darken slightly. `terrain:maps` also saves `lakebed-mask.png`, `lakebed-regions.png` and `lakebed-map.json`. Water opacity is 0.68 so the bed can be seen through the water. Terrain collision remains unchanged.
+1. Open **Models** to enter Placement Mode.
+2. Upload a self-contained `.glb` file.
+3. Use **Move**, **Rotate**, the numeric position/rotation/scale fields, or **Snap to ground** to arrange it.
+4. Click **Save placements** after making changes.
 
-Meadow areas use `leafy_grass_2k` with 2 m tiling and 3 cm parallax relief, normalizing its displacement range from 11-239. Meadow coverage is packed into `forest-mask.png` alpha, with `grass-regions.png` as a readable preview. Forest boundaries and lakebed coverage blend over the grass; farmland retains its original color where that biome dominates. Grass and rocky material maps share four two-layer Lite texture arrays, keeping the terrain material at 15 sampled textures. Further layers can extend these arrays.
+In Placement Mode, right-drag to look, use WASD to fly, Page Down/Page Up to move vertically, and Shift to move faster. R rotates the selected model by the chosen rotation step.
 
-Grass sampling uses three neighboring randomized patches with UV offsets and quarter-turn rotations, blended continuously across a triangular lattice. All PBR channels and height share patch coordinates; normals and parallax view directions rotate with the UV frame. Patch weights favor a dominant sample to retain detail, and broad color variation further breaks repetition. Physical texture scale remains 2 m with 3 cm relief. Sampling is skipped outside the grass biome. This adds up to three parallax marches in nearby grass pixels and should be profiled on target hardware.
+**Save placements** stores uploaded GLB files and their transforms in the browser's IndexedDB database. They restore on reload in the same browser and at the same website address. Built-in models save transform overrides. Clearing the website's stored data removes saved layouts and uploaded models.
 
-Terrain transitions use a shared height-aware blend with world-space noise at two scales to break up smooth bands. Height detail has stronger influence at boundaries, followed by a gentle contrast curve to reduce washed-out fades. Coverage cores stay unchanged; color, normals, roughness and AO use the same blend weight. This operates in the shader, so mask regeneration is not needed when tuning transition detail.
+**Export JSON** downloads placement settings only, without the model files. Keep the original GLBs alongside the JSON when transferring a layout. The two island variants share saved model placements; their grass settings are saved separately.
 
-Rocky terrain uses `rock_ground_02_2k` at 2 m tiling with 6 cm parallax relief, normalizing the displacement range from 3-254. It blends between grass and the pebble shore, and covers other rocky biome areas. Coverage is packed into the biome mask B channel; `rocky-regions.png` previews it. Use **Rocky shore** in the survey to inspect the shoreline strip.
+## Original grass and KTX grass
 
-`npm run terrain:maps` regenerates `public/terrain/forest-mask.png` (R coverage, G raw forest weight, B rocky coverage, A meadow coverage), `biome-colors.png`, `forest-regions.png` (green coverage preview) and `forest-map.json`. This uses an isolated Vite source server and Chrome to match the application's heightmap sampling, without a production build. Regenerate after changing the heightmap, biome rules, road layout or width. Maps have north at the top and west at the left. `CHROME_PATH` can override the local Chrome executable used for generation.
+The original island uses smaller grass tufts, with a default density of 24 clusters per square metre. The KTX variant uses larger clusters at a default density of 4. Density counts clusters, not individual blades, so the numbers do not represent equal visual coverage.
 
-`src/terrain.ts` owns heightmap sampling, smoothing, geometry, biome weights and triangle-accurate height queries. `src/world.ts` creates rendering geometry and colliders. `src/main.ts` owns the first-person camera, input, survey UI and lifecycle.
+Both island versions use **8 x 8 metre grass chunks** and the same environment, wind and placement rules. The original grass switches to simpler geometry at distance. KTX grass keeps its full geometry and uses simpler distant shading. Flowers and clover retain their existing models. Compare the two systems directly on the Plant comparison page.
 
-`src/roads.ts` creates the road ribbons, continuous longitudinal UVs, terrain-aligned normals/tangents and junction aprons. `ROAD_JUNCTIONS` and `ROADS` in `src/terrain.ts` define the shared layout used by meshes, biome coloring and the minimap. `src/road-textures.ts` generates seamless albedo, normal and packed occlusion/roughness/metallic maps using deterministic noise, gravel cells and tire-wear fields. Roads are thin material surfaces over the existing Havok terrain collider, so they introduce no duplicate contacts or raised collision edges.
+## Build and preview
 
-Regenerate the local PNG maps with `npm run textures:roads`, then refresh the live preview. Road ribbons are 3.8 m wide including feathered shoulders, and junction aprons scale with that width. The road atlas is 512 × 2048 pixels, mapping to 3.8 m across and 24 m along the road; mipmaps filter it at distance. Junction maps are 512 × 512. No decals are used in this pass. Other biomes remain simple colors for now.
+```sh
+npm run build
+npm run preview
+```
 
-The north approach mixes the supplied `rocky_terrain_02_2k` and `brown_mud_rocks_01_2k` sets in `src/rock-road-material.ts`. All use sRGB diffuse, linear OpenGL normal, packed AO/roughness/metallic and height PNG maps. Brown Mud Rocks covers a broad rocky core roughly 2.5 m wide, blending outward through mossy Rocky Terrain at the shoulders into the surrounding biome. The rocky blend extends across 3.5 m of the 3.8 m road. Irregular world-space noise softens the transitions. Height-aware masks blend color, normalized normals, roughness and AO together. The added sets use offset UV phases to avoid aligning recognizable clusters. Texture tiles remain 3 x 3 metres and follow the road. Height maps guide material blending and 24-step parallax occlusion mapping with 3 cm of apparent relief. Color, normal and packed material maps share the adjusted UVs. Relief fades between 8 and 24 m, at grazing angles and along feathered edges; distant pixels skip the parallax march. Geometry and Havok collision stay smooth. Use the **Rocky road** survey button to inspect the mix. The southern approach uses Forest Ground 04 as its main material with small, irregular Rocky Trail accents toward the middle. It uses 2 m texture tiles and 6 cm parallax relief, with the forest heightmap normalized from its supplied 73-145 grayscale range, plus specular filtering. Forest Ground contributes at least about 85% of the material blend. Use the **Forest road** survey button to inspect it. The through road retains procedural dirt/gravel.
+Open the root URL printed by Vite. The build automatically rebuilds LiteCC and writes the menu and all six demos to **`dist/`**. Serve the entire directory through a static web server.
 
-The cabin placeholder is replaced by `public/glb/worn_shed_pbr_game-ready.glb`, loaded by `src/cabin.ts` with its supplied PBR materials. Imported hierarchy parent links are materialized before measuring world bounds; the model preserves its authored proportions and dimensions with a 0.01 conversion from its centimeter-scale export transforms to meters, centered at (-8, -8). Ground fitting uses its actual footprint rather than the former 5 m placeholder width. Its base is fitted to the highest sampled terrain point across the footprint. A static Havok triangle-mesh shape includes the complete model hierarchy. Use **Shed** in the survey to inspect it. The original blockout walls and roof have been removed.
+The runtime asset list is [scripts/build-assets.json](scripts/build-assets.json). The build copies only these assets, including prepared island models and textures, selected footstep recordings, plant textures and local Draco/KTX2 decoders. It requires no asset-generation step or external runtime downloads. Decoder sources are documented in [public/pg-plants/decoder/SOURCES.md](public/pg-plants/decoder/SOURCES.md).
 
-`packages/LiteCC` contains the source, tests, license, notes and rebuilt distribution from the supplied ZIP. Its latest-Lite adapter uses public `setShapeOptions` for capsule resizing. Contact invalidation and animated-support inspection remain guarded private adapters; review those when updating Lite. Teleport clears old contacts, support tracking and buffered jumps to make location changes safe.
+Required assets have explicit `.gitignore` exceptions. When adding an asset, update the list and exceptions, and commit the asset file with those changes. `dist/` and `node_modules/` remain untracked. Some prepared 1K textures retain `_2k` in their original filenames; plant-comparison ground maps keep their original resolution where no 1K replacement exists.
 
-The app uses a 1.65 m standing capsule with 0.25 m radius (0.5 m diameter) to pass through the authored shed doorway with Havok contact clearance. Crouching remains 1.15 m. The door panel measures about 1.955 m tall and 0.936 m wide; frame and physics margins reduce usable clearance. Reducing height alone did not solve frame contact. The orange reference cylinder remains 1.8 m tall and 0.7 m wide. Package defaults remain available; these dimensions are app-level controller overrides. The browser regression verifies standing passage through the opened door.
-
-The shed door shows **Press F** when input is active, the camera is within 2 m of its plane, the view is within 60 degrees either side of perpendicular (120-degree total cone), and the aim ray hits the panel. Other geometry can block interaction. F toggles a 0.65 s eased animation between the authored closed pose and a 90-degree turn around its local vertical axis; key repeats are ignored. Reversing mid-swing starts from the current angle. The matrix-authored GLB hinge is replaced with an editable Lite TRS node, preserving its original pose and children. The door is excluded from the static building collider and has its own meter-scale animated Havok mesh collider. Its rigid transform follows the hinge on physics ticks, without rebuilding triangle meshes during the animation. Use **Door** in the survey to inspect it.
-
-First-person stair camera smoothing in `src/step-camera.ts` absorbs only discrete controller `stepped` and `snappedDown` corrections, then recovers exponentially at rate 6 (about 0.5 s to recover 95%). The offset is bounded by max step height plus skin, and resets for jumping, falling and teleporting. Ordinary terrain motion follows the capsule directly. The visible shed stairs retain their authored mesh, while a small invisible convex ramp in `src/stair-ramp.ts` covers both risers. The 1.05 m wide proxy has a 1.05 m incline and a 0.6 m flat cap onto the landing, ending 1 cm above the original treads. Its toe starts below terrain to avoid a new bottom step. The browser regression verifies continuous ascent without step/snap events and standing passage through the doorway.
-
-Ground movement preserves Havok's downhill surface velocity. Snap-down accounts for the capsule contact margin instead of treating that clearance as a stair drop. This prevents false stair corrections on smooth terrain; tests cover actual heightmap traversal and true stair descent.
-
-The original images and transfer archive are preserved at the project root. Biome layout follows `Concept_map.png` approximately; this is a terrain blockout, not a pixel-exact recreation of the illustrated settlement.
-
-## Model placement
-
-**Parallax** in the top bar opens a terrain tuning panel on both pages. Choose forest floor, grass or rock; the main world also includes lake-shore pebbles. Per-texture controls include enable/disable, relief in centimetres, normalized height-map minimum/maximum, 8–64 ray-march steps, and fade start/end distances in metres. Changes update Lite material uniforms live without rebuilding shaders or changing collision. **Reset texture** restores defaults. **Save settings** persists browser settings separately per page; **Copy JSON** copies all current texture parameters to the clipboard and **Export JSON** downloads the same payload with explicit units. Defaults match the supplied preset: forest 6 cm with range 0–0.9725, grass 6 cm with range 0.0431–0.9373, and rock 8 cm with range 0.0118–0.9961, all enabled with 24 steps and 8–24 m distance fade. A preset revision migrates older browser settings once; subsequent saved tuning persists normally. The panel pauses mouse capture so its controls remain usable, while terrain preview stays visible.
-
-The installation cabin is centred at (−8, −13), five metres farther into the yard than the original test layout, leaving approximately 4.8 m behind its authored footprint and 9 m toward the north entrance. Older saved test-page cabin overrides migrate south by 5 m once; uploaded models keep their saved positions.
-
-Separate installation biome maps live in `public/installations/biomes/`. Regenerate them with `npm run installations:biomes` without building the application. The yard's dominant coverage is calibrated to 50% leafy grass, 40% forest floor and 10% rock, with irregular patches continuing into the surroundings. The material reuses `leafy_grass_2k`, `forrest_ground_01_2k` and `rock_ground_02_2k` with height-aware transitions and anti-tiling grass. Rectangular UV scaling preserves two-metre texture tiles. Forest, grass and rock parallax defaults are 6 cm, 6 cm and 8 cm; the yard collider stays physically flat. A PNG preview and JSON coverage manifest are saved with the masks.
-
-The separate [installation test page](http://127.0.0.1:4173/installations.html) is also linked from the main world header. It includes the existing cabin and a visual 15 × 18 m yard outline, without a fence model. The 115 × 118 m rectangular test ground extends 50 m beyond each side of the yard. The yard is flat at Y = 0; the surroundings have gentle procedural hills, blended smoothly from the yard perimeter. Render geometry, Havok collision, cabin fitting and editor ground snapping use the same rectangular heightfield. `src/installation-terrain.ts` generates the test terrain.
-
-The page starts with the main app's first-person character camera: **Walk** captures the mouse, WASD walks, Shift runs, Space jumps, and C or Ctrl crouches. **Models** explicitly opens Placement Mode when needed. **Return to cabin** restores the player spawn, or the inspection view while in Placement Mode.
-
-This page reuses upload, selection, TRS, gizmos, proportional scale, R rotation steps, collision and JSON export. Saved models and cabin overrides use the separate `cabin-installation-placements` IndexedDB database, so experiments do not affect main-world placements. Exports are named `installation-model-placements.json`. The multipage Vite configuration includes both pages for future production builds; creating this page requires no build.
-
-In Placement Mode, each **R** press rotates the selected model's Y rotation by the chosen **R rotation step**. The default is **90°**; presets are **45°, 30°, 15° and 5°**, with **Custom** accepting a positive angle up to 360°. Held-key repeats and keystrokes in text/numeric fields or dropdowns are ignored. The transform fields, collider and saved placement update through the same path as numeric edits. Outside Placement Mode, R retains its player reset action.
-
-In Placement Mode, left-click a visible uploaded model, the **Cabin**, or the **Pier** to select it, or choose it from the **World models** dropdown. Selecting another model updates the transform fields and attaches the active gizmo to it. Handle drags and camera drags do not change selection; clicking terrain or an unregistered prop keeps the current selection. Duplicate filenames receive numbered dropdown labels. The compact left panel keeps all controls visible without a scroll area, including Save and Export. Browser validation covers switching between uploaded models, editing and restoring the existing pier, and panel fit at 900, 720 and 600 pixel viewport heights.
-
-Use **Models** in the top bar to enter **Placement Mode** and open the panel on the left. The cursor stays free; clicking the scene does not engage pointer lock. Right-drag to look, WASD to fly, Page Down/Page Up to move down/up, and Shift to fly faster. The minimap and coordinate readout follow the placement camera. Close the panel or press Escape to leave; **Explore terrain** returns to first-person play.
-
-Upload self-contained `.glb` files and select a model. **Move** provides XYZ arrows and plane handles; **Rotate** provides axis rings. Dragging updates numeric position and rotation fields, and releasing a handle rebuilds the static Havok mesh collider. Numeric controls use metres, XYZ Euler degrees, and one proportional scale value applied equally to all axes. **Apply TRS**, **Place ahead**, **Snap to ground**, and **Remove model** support placement adjustments; removal applies to uploads. Uploaded models use a bottom-centre pivot and start five metres ahead of the camera. Files with an overall dimension above 50 units initially use a 0.01 scale for common centimetre exports; scale remains editable. Older saved nonuniform scales normalize to their X scale on restoration. Existing cabin and pier entries keep their source pivots and 0.01 export conversion. Their collision callbacks also update the pier walking surface, cabin door and cabin stair ramp. The fence kit remains managed by its source module.
-
-**Save placements** stores uploaded GLB blobs and transforms atomically in IndexedDB for this browser and site origin, together with transform overrides for edited built-in models. Built-in overrides reference their existing source files and never duplicate their GLB binaries. They restore automatically on reload. Save after removing an upload to persist its removal. **Export JSON** downloads `world-model-placements.json` with filenames, IDs, metre positions, degree rotations, scales and a pivot convention per entry. Built-ins also include their source path. Saving or exporting applies pending numeric edits. JSON contains parameters rather than model binaries; keep the GLB files with it when transferring the layout. Browser storage is local to the preview origin and does not write assets into the repository.
-
-## Validation
-
-The lake pier uses `public/glb/old_pier_game_ready.glb`, retaining its supplied PBR material and normal map. `src/pier.ts` cancels the 100x export transform with a 0.01 scale, preserving the approximately 6.22 m length, 2.83 m overall width and 1.98 m overall height. The entrance is at (23, −32), with the pier extending south over the lake. The level deck sits at least 0.55 m above the water and meets the central shore approach. Static Havok mesh collision covers the model; a narrow collision-only strip smooths the plank gaps along the walking surface. Use **Pier** in the survey to inspect it. The browser regression verifies walking from the shore onto the deck above the water.
-
-Pier asset attribution: [Old pier (Game ready)](https://sketchfab.com/3d-models/old-pier-game-ready-3c21842960a74452a13609a584f38762) by [PT34](https://sketchfab.com/PT34), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as recorded in the supplied GLB. Placement and scale were adjusted; the source mesh and textures are unchanged.
+## Verification
 
 ```sh
 npm run typecheck:controller
-npm test
+npm test --prefix packages/LiteCC
 npm run build
-npm run test:browser
+npm run verify:build
 ```
 
-Unit tests cover the controller's real-Havok regressions, biome continuity, height orientation, collision ray alignment and walking on the approved terrain. Browser tests use installed Chrome to exercise actual WebGPU rendering, movement, crouching, location changes, survey controls and the missing-WebGPU message. `playwright.config.ts` contains the local Chrome executable path; change it for another operating system. Browser screenshots are written to `artifacts/`.
+The production check starts a preview server on port 4181 and verifies the menu, desktop/mobile layout, all six demos, navigation and packaged assets. It exercises sound surfaces, inventory, plant systems and ground choices, with external HTTP requests blocked.
 
-Production output is `dist/`, containing `/index.html` plus `/inst_1k.html`, `/controller.html`, `/footsteps.html`, `/looting.html`, `/newgrass.html` and `/pg-plants.html`, with navigation between them. Run `npm run preview` and open the server's root URL to start at the menu. The home page works without JavaScript or WebGPU; the scenes use local assets and require no remote runtime files.
+On Windows it uses installed Chrome by default. Set `CHROME_PATH` to choose another browser executable. Screenshots are written to `artifacts/`.
 
-`scripts/build-assets.json` lists the public assets required by these six pages, reviewed against their scene loaders and production browser requests. The build copies only these files, using the prepared installation textures/models and the 57 selected audio clips. Source packs, other demo assets and EXRs stay out of `dist/`; source files in `public/` remain available for development. Some 1K WebP filenames retain `_2k` from their source names.
+## LiteCC package
 
-The required GLBs, WebP textures and selected WAV recordings are explicitly allowed by `.gitignore` and must be committed with the source. When changing the asset list, update its `.gitignore` exceptions too. A fresh checkout builds with `npm ci` followed by `npm run build`; no local asset-generation step is needed. The generated `dist/` and `node_modules/` directories remain untracked. To share the complete source, commit the newly allowed asset files as well as `.gitignore`.
+[packages/LiteCC](packages/LiteCC) contains the reusable character controller, camera lean, tests and usage instructions. It is available from this repository and is **not published on npm**.
 
-The two PG pages also ship their plant KTX2 textures, ground maps and local Draco/KTX2 decoders, including alternate transcoders for different GPUs. PG ground textures retain their original resolution where no 1K replacement exists. The decoder versions and source URLs are recorded in `public/pg-plants/decoder/SOURCES.md`. The production check blocks external HTTP requests and exercises every PG ground option and both plant systems.
+## Source guide
 
-Run `npm run verify:build` after building to check the packaged files, page startup, movement, sound surface selection, inventory and navigation in Chrome with WebGPU. It fails on browser errors, missing resources or listed assets unused by these pages. It starts its own preview server on port 4181. Set `CHROME_PATH` to override the browser executable. When adding a runtime asset, update the explicit asset list and rerun this check; include any resources required by optional interactions too.
+| Location | Purpose |
+| --- | --- |
+| `index.html`, `src/home.css` | Compact demo menu |
+| `src/installations.ts` | Shared cabin-island scene |
+| `src/installations-1k.ts`, `src/installations-newgrass.ts` | Original and KTX grass island entry points |
+| `src/controller-test.ts`, `src/footsteps-test.ts`, `src/looting-test.ts` | Movement, footsteps and looting demos |
+| `src/pg-plants.ts` | Plant and ground comparison |
+| `packages/LiteCC/` | Reusable character controller and camera helpers |
+| `scripts/build-public-assets.mjs` | Copies the selected runtime assets into the build |
+| `scripts/verify-build.mjs` | Production verification |
