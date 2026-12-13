@@ -40,7 +40,7 @@ test('parallax tuning changes the terrain preview and saves per-texture settings
   await expect(page.locator('#parallax-relief')).toHaveValue('8');await expect(page.locator('#parallax-steps')).toHaveValue('40');
   await page.locator('#parallax-enabled').uncheck();await expect(page.locator('#parallax-enabled')).not.toBeChecked();
   await page.locator('#parallax-reset').click();await expect(page.locator('#parallax-relief')).toHaveValue('6');await expect(page.locator('#parallax-enabled')).toBeChecked();
-  await page.goto('/');await expect(page.locator('#status')).toHaveText('Terrain ready',{timeout:45000});
+  await page.goto('/terrain.html');await expect(page.locator('#status')).toHaveText('Terrain ready',{timeout:45000});
   await page.locator('#parallax-toggle').click();await expect(page.locator('#parallax-texture option')).toHaveCount(4);
   await page.locator('#parallax-texture').selectOption('grass');await expect(page.locator('#parallax-relief')).toHaveValue('6');
   expect(errors).toEqual([]);

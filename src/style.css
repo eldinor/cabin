@@ -50,3 +50,5 @@
 #lights-hour{width:100%;min-width:0;background:#13251e;border:1px solid #b7c5b344;border-radius:4px;padding:5px 6px;color:#edece2;font:11px monospace}
 .sounds-tuning .installation-info{visibility:hidden}
 .installation-info a.primary{text-decoration:none}
+.installation-app .topbar{flex-wrap:wrap;row-gap:6px}
+.installation-app .demo-links{display:flex;flex:0 0 100%;order:10;gap:14px;flex-wrap:wrap}

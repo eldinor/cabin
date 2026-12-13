@@ -34,8 +34,8 @@ coverage/
 # Local footstep recordings (keep src/footsteps code trackable)
 /public/footsteps/**
 
-# Extracted Playground reference assets and decoder binaries; regenerate locally
-/public/pg-plants/
+# Exclude unused Playground extraction outputs; required runtime files are allowed below
+/public/pg-plants/**
 
 # Asset / transfer archives
 *.zip
@@ -47,11 +47,13 @@ coverage/
 .env.*
 !.env.example
 
-# Ship the runtime assets used by the four-page build.
-# Keep these exceptions in sync with scripts/four-page-assets.json.
-# Traverse sound directories while excluding recordings outside the selected set.
+# Ship the runtime assets used by the six-page build.
+# Keep these exceptions in sync with scripts/build-assets.json.
+# Traverse asset directories while excluding unused recordings and source files.
 !/public/footsteps/
 !/public/footsteps/**/
+!/public/pg-plants/
+!/public/pg-plants/**/
 !/public/boulders/boulder-long.glb
 !/public/boulders/boulder-shoulder.glb
 !/public/boulders/boulder-slab.glb
@@ -156,5 +158,66 @@ coverage/
 !/public/inst-1k/roads/add/rock_ground_02_2k/textures/rock_ground_02_diff_2k.webp
 !/public/inst-1k/roads/add/rock_ground_02_2k/textures/rock_ground_02_disp_2k.webp
 !/public/inst-1k/roads/add/rock_ground_02_2k/textures/rock_ground_02_nor_gl_2k.webp
+!/public/pg-plants/brown-mud-leaves-01/arm.webp
+!/public/pg-plants/brown-mud-leaves-01/color.webp
+!/public/pg-plants/brown-mud-leaves-01/height.webp
+!/public/pg-plants/brown-mud-leaves-01/manifest.json
+!/public/pg-plants/brown-mud-leaves-01/normal.webp
+!/public/pg-plants/decoder/babylon.ktx2Decoder.js
+!/public/pg-plants/decoder/draco_decoder.js
+!/public/pg-plants/decoder/msc_basis_transcoder.js
+!/public/pg-plants/decoder/msc_basis_transcoder.wasm
+!/public/pg-plants/decoder/uastc_astc.wasm
+!/public/pg-plants/decoder/uastc_bc7.wasm
+!/public/pg-plants/decoder/uastc_r8_unorm.wasm
+!/public/pg-plants/decoder/uastc_rg8_unorm.wasm
+!/public/pg-plants/decoder/uastc_rgba8_srgb_v2.wasm
+!/public/pg-plants/decoder/uastc_rgba8_unorm_v2.wasm
+!/public/pg-plants/decoder/zstddec.wasm
+!/public/pg-plants/forest-ground-06/arm.webp
+!/public/pg-plants/forest-ground-06/color.webp
+!/public/pg-plants/forest-ground-06/height.webp
+!/public/pg-plants/forest-ground-06/manifest.json
+!/public/pg-plants/forest-ground-06/normal.webp
+!/public/pg-plants/plants.glb
+!/public/pg-plants/plants.json
+!/public/pg-plants/terrain/cliff_mossy_e_614789b8_2048.albedo.jpg
+!/public/pg-plants/terrain/cliff_mossy_e_614789b8_2048.mask.jpg
+!/public/pg-plants/terrain/cliff_mossy_e_614789b8_2048.normal.jpg
+!/public/pg-plants/terrain/grass_a_8eff6009_2048.albedo.jpg
+!/public/pg-plants/terrain/grass_a_8eff6009_2048.mask.jpg
+!/public/pg-plants/terrain/grass_a_8eff6009_2048.normal.jpg
+!/public/pg-plants/terrain/grass_b_8be03b52_2048.albedo.jpg
+!/public/pg-plants/terrain/grass_b_8be03b52_2048.normal.jpg
+!/public/pg-plants/terrain/grass_moss_a_e94aa1f7_2048.albedo.jpg
+!/public/pg-plants/terrain/grass_moss_a_e94aa1f7_2048.mask.jpg
+!/public/pg-plants/terrain/grass_moss_a_e94aa1f7_2048.normal.jpg
+!/public/pg-plants/terrain/grass_soil_a_9e1998ec_2048.albedo.jpg
+!/public/pg-plants/terrain/grass_soil_a_9e1998ec_2048.mask.jpg
+!/public/pg-plants/terrain/grass_soil_a_9e1998ec_2048.normal.jpg
+!/public/pg-plants/terrain/heather_a_6a053115_2048.albedo.jpg
+!/public/pg-plants/terrain/heather_a_6a053115_2048.mask.jpg
+!/public/pg-plants/terrain/heather_a_6a053115_2048.normal.jpg
+!/public/pg-plants/terrain/layers.json
+!/public/pg-plants/terrain/pebbles_b_e680ecc5_2048.albedo.jpg
+!/public/pg-plants/terrain/pebbles_b_e680ecc5_2048.mask.jpg
+!/public/pg-plants/terrain/pebbles_b_e680ecc5_2048.normal.jpg
+!/public/pg-plants/terrain/tidal_pools_b_fecfe804_2048.albedo.jpg
+!/public/pg-plants/terrain/tidal_pools_b_fecfe804_2048.mask.jpg
+!/public/pg-plants/terrain/tidal_pools_b_fecfe804_2048.normal.jpg
+!/public/pg-plants/textures/fern_basecolor.ktx2
+!/public/pg-plants/textures/fern_maskmap.ktx2
+!/public/pg-plants/textures/fern_normal.ktx2
+!/public/pg-plants/textures/grass_a_basecolor.ktx2
+!/public/pg-plants/textures/grass_a_maskmap.ktx2
+!/public/pg-plants/textures/grass_a_normal.ktx2
+!/public/pg-plants/textures/grass_c_basecolor.ktx2
+!/public/pg-plants/textures/grass_c_maskmap.ktx2
+!/public/pg-plants/textures/grass_c_normal.ktx2
+!/public/pg-plants/textures/grass_dry_basecolor.ktx2
+!/public/pg-plants/textures/grass_dry_maskmap.ktx2
+!/public/pg-plants/textures/grass_dry_normal.ktx2
 !/public/trees/fir-impostors.glb
 !/public/trees/firs-lod0-lod1-optimized.glb
+!/public/pg-plants/source.json
+!/public/pg-plants/decoder/SOURCES.md

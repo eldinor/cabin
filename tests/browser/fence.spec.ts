@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('gate collision works and the character can jump over the yard fence', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/terrain.html');
   await expect(page.locator('#status')).toHaveText('Terrain ready', { timeout: 45000 });
   await page.locator('[data-location="11"]').click();
   await page.locator('#enter').click();

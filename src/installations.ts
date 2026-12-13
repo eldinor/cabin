@@ -59,11 +59,13 @@ const depth=INSTALLATION_GROUND.maxZ-INSTALLATION_GROUND.minZ;
 const canvas=document.querySelector<HTMLCanvasElement>('#world')!,app=document.querySelector<HTMLDivElement>('#app')!;
 app.classList.add('installation-app');
 app.innerHTML=`<header class="topbar">
-  <a class="brand" href="./inst_1k.html"><span class="brand-mark">⌂</span><span>CABIN<small>${installationPgGrassEnabled()?'INSTALLATION · PG GRASS · 1K':installation1kEnabled()?'INSTALLATION · 1K WEBP':'INSTALLATION TEST'}</small></span></a>
+  <a class="brand" href="./index.html"><span class="brand-mark">⌂</span><span>CABIN<small>${installationPgGrassEnabled()?'INSTALLATION · PG GRASS · 1K':installation1kEnabled()?'INSTALLATION · 1K WEBP':'INSTALLATION TEST'}</small></span></a>
   <div class="world-tag"><span class="status-dot"></span><span id="status">Preparing test ground</span></div>
-  <a class="test-page-link" href="./controller.html">Controller test</a>
+  <nav class="demo-links" aria-label="Demo pages"><a class="test-page-link" href="./index.html">All demos</a><a class="test-page-link" href="./inst_1k.html">Cabin island</a><a class="test-page-link" href="./controller.html">Controller test</a>
   <a class="test-page-link" href="./footsteps.html">Footsteps test</a>
   <a class="test-page-link" href="./looting.html">Looting test</a>
+  <a class="test-page-link" href="./newgrass.html">PG grass</a>
+  <a class="test-page-link" href="./pg-plants.html">PG plants</a></nav>
   <button id="models-toggle" class="explore-button" disabled aria-expanded="false">Models</button>
   <button id="enter" class="explore-button" disabled><span id="enter-label">Loading…</span></button>
 </header><div class="crosshair"></div><div id="door-prompt" class="interaction-prompt" hidden>Press F</div>

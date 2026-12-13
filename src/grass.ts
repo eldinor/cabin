@@ -2,9 +2,10 @@ import {type WindControl} from './wind';
 import {installationModelUrl,installationPgGrassEnabled} from './installation-assets';
 import {PG_GRASS_MESHES,PG_GRASS_STORAGE,pgGrassDefaults} from './pg-grass-profile';
 import {createPGPlantMaterial} from './pg-plant-material';
+import {configurePlantDecoders} from './plant-decoders';
 import {ENTRANCE_DETAILS_ENABLED,entranceDetailLayout} from './entrance-detail-layout';
 import {addToScene,cloneTransformNode,composeMat4,disposeMeshGpu,enableThinInstanceWorldBounds,enableThinInstanceDynamicDrawCount,loadGltf,
-  onBeforeRender,setDracoBaseUrl,setMeshVisible,setThinInstances,setThinInstanceCount,setThinInstanceColors,setThinInstanceLodPartner,setThinInstanceCullBoundsPad,type PbrMaterialProps,type EngineContext,type FreeCamera,type Mesh,type SceneContext,type SceneNode} from '@babylonjs/lite';
+  onBeforeRender,setMeshVisible,setThinInstances,setThinInstanceCount,setThinInstanceColors,setThinInstanceLodPartner,setThinInstanceCullBoundsPad,type PbrMaterialProps,type EngineContext,type FreeCamera,type Mesh,type SceneContext,type SceneNode} from '@babylonjs/lite';
 import {createGrassSlopeNormals,shearGrassMatrix} from './grass-slope';
 import {createPlantRootShading} from './plant-root-shading';
 import {createDistantPlantMaterials} from './distant-plant-material';
@@ -50,7 +51,7 @@ export async function addInstallationGrass(engine:EngineContext,scene:SceneConte
     if(saved?.version===1&&validGrass(merged))settings=merged;
   }catch{/* Use the PG defaults without writing to the original page's settings. */}}
   const packedNear=GRASS_MATERIAL_MODE==='packed-near';
-  if(pgGrass)setDracoBaseUrl(`${import.meta.env.BASE_URL}pg-plants/decoder/`);
+  if(pgGrass)configurePlantDecoders();
   const urls=[pgGrass?`${import.meta.env.BASE_URL}pg-plants/plants.glb`:installationModelUrl(`${import.meta.env.BASE_URL}grass/${packedNear?'grass-packed-lods.glb':'grass-lods.glb'}`),
     ...['dandelion-lods.glb','clover-lods.glb'].map(file=>installationModelUrl(`${import.meta.env.BASE_URL}grass/${file}`))];
   const assets=await Promise.all(urls.map(url=>loadGltf(engine,url))),templates=new Map<string,Mesh>();

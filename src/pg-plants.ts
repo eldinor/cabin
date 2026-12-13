@@ -3,7 +3,7 @@ import HavokPhysics from '@babylonjs/havok';
 import havokWasm from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import {LiteCharacterController} from '@bjs-cc/litecc';
 import {addToScene,cloneTransformNode,composeMat4,createEngine,createSceneContext,createFreeCamera,
-  createMeshFromData,createPbrMaterial,loadGltf,loadTexture2D,setDracoBaseUrl,setThinInstances,
+  createMeshFromData,createPbrMaterial,loadGltf,loadTexture2D,setThinInstances,
   enableThinInstanceWorldBounds,enableThinInstanceDynamicDrawCount,setThinInstanceCount,setThinInstanceColors,setThinInstanceLodPartner,setMeshVisible,enableMaterialPlugins,createHavokWorld,createPhysicsShape,createPhysicsAggregate,
   PhysicsShapeType,onPhysicsAfterStep,onBeforeRender,registerSceneWithShadowSupport,startEngine,stopEngine,
   resizeEngine,disposePhysics,disposeScene,disposeEngine,disposeMeshGpu,releaseTexture,decodeError,
@@ -21,6 +21,7 @@ import {createPlantRootShading} from './plant-root-shading';
 import {createPGPlantMaterial} from './pg-plant-material';
 import {createPGTerrainMaterials} from './pg-terrain-material';
 import {createPolyHavenGroundMaterial} from './forest-ground-06-material';
+import {configurePlantDecoders} from './plant-decoders';
 
 interface PlantDescriptor{name:string;height:number;triangles:number;min:number[];max:number[]}
 type PlantSystem='pg'|'ours';
@@ -30,7 +31,7 @@ const canvas=document.querySelector<HTMLCanvasElement>('#world')!,app=document.g
 const base=`${import.meta.env.BASE_URL}pg-plants/`;
 const settings={density:4,scale:1.3,drawDistance:36,wind:3,plant:'mix',thinning:.35};
 app.innerHTML=`<header><strong>CABIN<small>PLAYGROUND PLANTS · BABYLON LITE</small></strong><span id="status" role="status">Loading reference plants</span>
-  <a href="./inst_1k.html">Installation 1K</a><a href="./installations.html">Installation</a><button id="panels">Hide panel · H</button><button id="walk" disabled>Loading…</button></header>
+  <a href="./index.html">All demos</a><a href="./inst_1k.html">Installation 1K</a><a href="./controller.html">Controller test</a><a href="./footsteps.html">Footsteps test</a><a href="./looting.html">Looting test</a><a href="./newgrass.html">PG grass</a><button id="panels">Hide panel · H</button><button id="walk" disabled>Loading…</button></header>
   <div id="crosshair"></div><p id="message">Original Playground plant meshes and textures, rendered in Lite. Click Walk to explore.</p>
   <aside id="plant-controls"><h1>Grass A/B comparison</h1><p>Same field, camera, lighting, wind and distance controls. Density and scale are kept separately for each set.</p>
     <label>Compare<select id="system"><option value="pg">A · Playground plants</option><option value="ours">B · Our installation grass</option></select></label>
@@ -132,7 +133,7 @@ async function boot(){
   const ground=createMeshFromData(engine,'pg-plant-ground',new Float32Array(positions),new Float32Array(normals),new Uint32Array(indices),new Float32Array(uvs),undefined,new Float32Array(tangents));
   ground.material=groundMaterials.get(groundChoice)!;
   addToScene(scene,ground);createPhysicsAggregate(world,ground,PhysicsShapeType.MESH,{shape:createPhysicsShape(world,{type:PhysicsShapeType.MESH,mesh:ground}),mass:0,friction:.8});
-  setDracoBaseUrl(base+'decoder/');
+  configurePlantDecoders();
   const [asset,response,ourAsset]=await Promise.all([loadGltf(engine,base+'plants.glb'),fetch(base+'plants.json'),
     loadGltf(engine,`${import.meta.env.BASE_URL}inst-1k/grass/grass-packed-lods.glb`)]);
   if(!response.ok)throw Error('Plant descriptors are missing.');const descriptors=await response.json() as PlantDescriptor[];

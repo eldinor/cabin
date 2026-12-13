@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "source": "https://repo.babylontoolkit.com/urpsamples/terraindemo_optimized.gz.gltf",
+  "encoding": "Original exported JPEGs; no resize or re-encoding",
+  "layers": [
+    {
+      "name": "Grass_A",
+      "albedo": "grass_a_8eff6009_2048.albedo.jpg",
+      "normal": "grass_a_8eff6009_2048.normal.jpg",
+      "mask": "grass_a_8eff6009_2048.mask.jpg",
+      "st": [
+        50.0,
+        50.0,
+        0.0,
+        0.0
+      ],
+      "normalscale": 1.0,
+      "metallic": 0.0,
+      "smoothness": 0.0,
+      "smoothnesssource": 1,
+      "diffuseremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maskremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        0.166800424
+      ],
+      "maskremapoffset": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hasmask": true,
+      "aniso": 9,
+      "tileMetres": [
+        20.0,
+        20.0
+      ],
+      "sourceFiles": {
+        "albedo": "assets/terrains/layers/grass_a_8eff6009_2048.albedo.jpg",
+        "normal": "assets/terrains/layers/grass_a_8eff6009_2048.normal.jpg",
+        "mask": "assets/terrains/layers/grass_a_8eff6009_2048.mask.jpg"
+      },
+      "dimensions": {
+        "albedo": [
+          2048,
+          2048
+        ],
+        "normal": [
+          2048,
+          2048
+        ],
+        "mask": [
+          2048,
+          2048
+        ]
+      }
+    },
+    {
+      "name": "Grass_B",
+      "albedo": "grass_b_8be03b52_2048.albedo.jpg",
+      "normal": "grass_b_8be03b52_2048.normal.jpg",
+      "mask": null,
+      "st": [
+        71.42857,
+        71.42857,
+        0.0,
+        0.0
+      ],
+      "normalscale": 2.0,
+      "metallic": 0.0,
+      "smoothness": 0.0,
+      "smoothnesssource": 1,
+      "diffuseremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maskremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        0.121090591
+      ],
+      "maskremapoffset": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hasmask": false,
+      "aniso": 9,
+      "tileMetres": [
+        14.000000280000007,
+        14.000000280000007
+      ],
+      "sourceFiles": {
+        "albedo": "assets/terrains/layers/grass_b_8be03b52_2048.albedo.jpg",
+        "normal": "assets/terrains/layers/grass_b_8be03b52_2048.normal.jpg"
+      },
+      "dimensions": {
+        "albedo": [
+          2048,
+          2048
+        ],
+        "normal": [
+          2048,
+          2048
+        ]
+      }
+    },
+    {
+      "name": "Grass_Soil_A",
+      "albedo": "grass_soil_a_9e1998ec_2048.albedo.jpg",
+      "normal": "grass_soil_a_9e1998ec_2048.normal.jpg",
+      "mask": "grass_soil_a_9e1998ec_2048.mask.jpg",
+      "st": [
+        83.3333359,
+        83.3333359,
+        0.0,
+        0.0
+      ],
+      "normalscale": 2.0,
+      "metallic": 0.0,
+      "smoothness": 0.0,
+      "smoothnesssource": 1,
+      "diffuseremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maskremapscale": [
+        1.0,
+        0.740176439,
+        0.400000036,
+        0.5829992
+      ],
+      "maskremapoffset": [
+        0.0,
+        0.0,
+        -0.190800011,
+        0.0
+      ],
+      "hasmask": true,
+      "aniso": 9,
+      "tileMetres": [
+        11.999999630400012,
+        11.999999630400012
+      ],
+      "sourceFiles": {
+        "albedo": "assets/terrains/layers/grass_soil_a_9e1998ec_2048.albedo.jpg",
+        "normal": "assets/terrains/layers/grass_soil_a_9e1998ec_2048.normal.jpg",
+        "mask": "assets/terrains/layers/grass_soil_a_9e1998ec_2048.mask.jpg"
+      },
+      "dimensions": {
+        "albedo": [
+          2048,
+          2048
+        ],
+        "normal": [
+          2048,
+          2048
+        ],
+        "mask": [
+          2048,
+          2048
+        ]
+      }
+    },
+    {
+      "name": "Pebbles_B",
+      "albedo": "pebbles_b_e680ecc5_2048.albedo.jpg",
+      "normal": "pebbles_b_e680ecc5_2048.normal.jpg",
+      "mask": "pebbles_b_e680ecc5_2048.mask.jpg",
+      "st": [
+        50.0,
+        50.0,
+        0.0,
+        0.0
+      ],
+      "normalscale": 1.5,
+      "metallic": 0.0,
+      "smoothness": 0.0,
+      "smoothnesssource": 1,
+      "diffuseremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maskremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        0.3
+      ],
+      "maskremapoffset": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hasmask": true,
+      "aniso": 9,
+      "tileMetres": [
+        20.0,
+        20.0
+      ],
+      "sourceFiles": {
+        "albedo": "assets/terrains/layers/pebbles_b_e680ecc5_2048.albedo.jpg",
+        "normal": "assets/terrains/layers/pebbles_b_e680ecc5_2048.normal.jpg",
+        "mask": "assets/terrains/layers/pebbles_b_e680ecc5_2048.mask.jpg"
+      },
+      "dimensions": {
+        "albedo": [
+          2048,
+          2048
+        ],
+        "normal": [
+          2048,
+          2048
+        ],
+        "mask": [
+          2048,
+          2048
+        ]
+      }
+    },
+    {
+      "name": "Cliff_Mossy_E",
+      "albedo": "cliff_mossy_e_614789b8_2048.albedo.jpg",
+      "normal": "cliff_mossy_e_614789b8_2048.normal.jpg",
+      "mask": "cliff_mossy_e_614789b8_2048.mask.jpg",
+      "st": [
+        40.0,
+        40.0,
+        0.0,
+        0.0
+      ],
+      "normalscale": 1.5,
+      "metallic": 0.0,
+      "smoothness": 0.0,
+      "smoothnesssource": 1,
+      "diffuseremapscale": [
+        0.735849,
+        0.6872552,
+        0.622463465,
+        1.0
+      ],
+      "maskremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        0.6150762
+      ],
+      "maskremapoffset": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hasmask": true,
+      "aniso": 9,
+      "tileMetres": [
+        25.0,
+        25.0
+      ],
+      "sourceFiles": {
+        "albedo": "assets/terrains/layers/cliff_mossy_e_614789b8_2048.albedo.jpg",
+        "normal": "assets/terrains/layers/cliff_mossy_e_614789b8_2048.normal.jpg",
+        "mask": "assets/terrains/layers/cliff_mossy_e_614789b8_2048.mask.jpg"
+      },
+      "dimensions": {
+        "albedo": [
+          2048,
+          2048
+        ],
+        "normal": [
+          2048,
+          2048
+        ],
+        "mask": [
+          2048,
+          2048
+        ]
+      }
+    },
+    {
+      "name": "Tidal_Pools_B",
+      "albedo": "tidal_pools_b_fecfe804_2048.albedo.jpg",
+      "normal": "tidal_pools_b_fecfe804_2048.normal.jpg",
+      "mask": "tidal_pools_b_fecfe804_2048.mask.jpg",
+      "st": [
+        80.0,
+        80.0,
+        0.0,
+        0.0
+      ],
+      "normalscale": 1.0,
+      "metallic": 0.0,
+      "smoothness": 0.0,
+      "smoothnesssource": 1,
+      "diffuseremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maskremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        0.6118685
+      ],
+      "maskremapoffset": [
+        0.0,
+        0.0,
+        -0.084,
+        0.0
+      ],
+      "hasmask": true,
+      "aniso": 9,
+      "tileMetres": [
+        12.5,
+        12.5
+      ],
+      "sourceFiles": {
+        "albedo": "assets/terrains/layers/tidal_pools_b_fecfe804_2048.albedo.jpg",
+        "normal": "assets/terrains/layers/tidal_pools_b_fecfe804_2048.normal.jpg",
+        "mask": "assets/terrains/layers/tidal_pools_b_fecfe804_2048.mask.jpg"
+      },
+      "dimensions": {
+        "albedo": [
+          2048,
+          2048
+        ],
+        "normal": [
+          2048,
+          2048
+        ],
+        "mask": [
+          2048,
+          2048
+        ]
+      }
+    },
+    {
+      "name": "Heather_A",
+      "albedo": "heather_a_6a053115_2048.albedo.jpg",
+      "normal": "heather_a_6a053115_2048.normal.jpg",
+      "mask": "heather_a_6a053115_2048.mask.jpg",
+      "st": [
+        100.0,
+        100.0,
+        0.0,
+        0.0
+      ],
+      "normalscale": 2.0,
+      "metallic": 0.0,
+      "smoothness": 0.0,
+      "smoothnesssource": 1,
+      "diffuseremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maskremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "maskremapoffset": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hasmask": true,
+      "aniso": 9,
+      "tileMetres": [
+        10.0,
+        10.0
+      ],
+      "sourceFiles": {
+        "albedo": "assets/terrains/layers/heather_a_6a053115_2048.albedo.jpg",
+        "normal": "assets/terrains/layers/heather_a_6a053115_2048.normal.jpg",
+        "mask": "assets/terrains/layers/heather_a_6a053115_2048.mask.jpg"
+      },
+      "dimensions": {
+        "albedo": [
+          2048,
+          2048
+        ],
+        "normal": [
+          2048,
+          2048
+        ],
+        "mask": [
+          2048,
+          2048
+        ]
+      }
+    },
+    {
+      "name": "Grass_Moss_A",
+      "albedo": "grass_moss_a_e94aa1f7_2048.albedo.jpg",
+      "normal": "grass_moss_a_e94aa1f7_2048.normal.jpg",
+      "mask": "grass_moss_a_e94aa1f7_2048.mask.jpg",
+      "st": [
+        500.0,
+        500.0,
+        0.0,
+        0.0
+      ],
+      "normalscale": 2.0,
+      "metallic": 0.0,
+      "smoothness": 0.0,
+      "smoothnesssource": 1,
+      "diffuseremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maskremapscale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "maskremapoffset": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hasmask": true,
+      "aniso": 9,
+      "tileMetres": [
+        2.0,
+        2.0
+      ],
+      "sourceFiles": {
+        "albedo": "assets/terrains/layers/grass_moss_a_e94aa1f7_2048.albedo.jpg",
+        "normal": "assets/terrains/layers/grass_moss_a_e94aa1f7_2048.normal.jpg",
+        "mask": "assets/terrains/layers/grass_moss_a_e94aa1f7_2048.mask.jpg"
+      },
+      "dimensions": {
+        "albedo": [
+          2048,
+          2048
+        ],
+        "normal": [
+          2048,
+          2048
+        ],
+        "mask": [
+          2048,
+          2048
+        ]
+      }
+    }
+  ]
+}

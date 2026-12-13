@@ -23,7 +23,7 @@ test('uploads, transforms, collides, saves, restores and removes a GLB model', a
   const errors:string[]=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
-  await page.goto('/');
+  await page.goto('/terrain.html');
   await expect(page.locator('#status')).toHaveText('Terrain ready',{timeout:45000});
   await page.locator('#models-toggle').click();
   await expect(page.locator('#app')).toHaveClass(/placement-mode/);

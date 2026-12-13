@@ -5,12 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#192621" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Cabin — Terrain study</title>
-    <meta name="description" content="A first-person terrain study built with Babylon Lite and Havok." />
+    <title>Cabin — Choose a demo</title>
+    <meta name="description" content="Explore a cabin island, try movement and looting, hear footsteps, and compare plants in six interactive demos." />
+    <link rel="stylesheet" href="/src/home.css" />
   </head>
   <body>
-    <canvas id="world" aria-label="First-person terrain exploration"></canvas>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <a class="skip-link" href="#demos">Skip to demos</a>
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="Cabin home"><svg aria-hidden="true" viewBox="0 0 28 28" fill="none"><path d="M4 13 14 4l10 9v11H4Z" stroke="currentColor" stroke-width="2"/><path d="M11 24v-8h6v8" stroke="currentColor" stroke-width="2"/></svg>CABIN</a>
+      <h1 class="menu-title">Demos</h1>
+    </header>
+    <main>
+      <section id="demos" class="demo-section" aria-label="Choose a demo">
+        <div class="demo-grid">
+          <a class="demo-card featured" href="./inst_1k.html" aria-labelledby="island-title">
+            <div class="card-top"><span class="card-number">01</span><span class="tag">Start here</span></div>
+            <h3 id="island-title">Cabin island</h3>
+            <p>Explore the cabin, forest and lakeshore. Open doors, use lamps and light the fire. Adjust the scene, upload GLB models and save your layout.</p>
+            <span class="card-link">Explore the island <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="demo-card" href="./controller.html" aria-labelledby="movement-title">
+            <div class="card-top"><span class="card-number">02</span><span class="tag">Movement</span></div>
+            <h3 id="movement-title">Movement playground</h3>
+            <p>Walk, run, jump, crouch, crawl and lean. Try stairs, slopes, obstacles and moving platforms, and adjust camera motion.</p>
+            <span class="card-link">Try the controls <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="demo-card" href="./footsteps.html" aria-labelledby="footsteps-title">
+            <div class="card-top"><span class="card-number">03</span><span class="tag">Sound</span></div>
+            <h3 id="footsteps-title">Footsteps</h3>
+            <p>Compare walking, running and landing sounds on nine surfaces, from grass to metal and shallow water. Adjust sound settings and hear bushes rustle.</p>
+            <span class="card-link">Listen as you walk <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="demo-card" href="./looting.html" aria-labelledby="looting-title">
+            <div class="card-top"><span class="card-number">04</span><span class="tag">Interaction</span></div>
+            <h3 id="looting-title">Looting</h3>
+            <p>Collect items, search crates and arrange your inventory. Carry, rotate and drop objects. F interacts, G grabs or drops, and Tab opens inventory.</p>
+            <span class="card-link">Try looting <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="demo-card" href="./newgrass.html" aria-labelledby="grass-title">
+            <div class="card-top"><span class="card-number">05</span><span class="tag">Grass variant</span></div>
+            <h3 id="grass-title">Island with PG grass</h3>
+            <p>Explore the same cabin island with Playground grass. Compare the look and adjust grass density and mix while keeping the same surroundings and interactions.</p>
+            <span class="card-link">Explore the grass variant <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="demo-card" href="./pg-plants.html" aria-labelledby="plants-title">
+            <div class="card-top"><span class="card-number">06</span><span class="tag">Comparison</span></div>
+            <h3 id="plants-title">Plant comparison</h3>
+            <p>Switch between Playground plants and the island's grass. Try different ground textures and change the plant density, size, viewing distance and wind.</p>
+            <span class="card-link">Compare the plants <span aria-hidden="true">↗</span></span>
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>Click <strong>Walk</strong> inside a demo to start.</span><span><kbd>WASD</kbd> move · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · <kbd>C</kbd> crouch · <kbd>Esc</kbd> release mouse</span></footer>
   </body>
 </html>

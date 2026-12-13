@@ -1,0 +1,55 @@
+{
+  "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+  "author": "Rob Tuytel",
+  "license": "CC0",
+  "size": 2048,
+  "quality": 80,
+  "tileMetres": 1.3,
+  "heightRange": [
+    0.0,
+    0.9882352941176471
+  ],
+  "reliefMetres": 0.04,
+  "maps": [
+    {
+      "channel": "color",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_mud_leaves_01/brown_mud_leaves_01_diff_2k.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sourceBytes": 23451754,
+      "bytes": 1210832
+    },
+    {
+      "channel": "normal",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_2k.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sourceBytes": 24179463,
+      "bytes": 1838356
+    },
+    {
+      "channel": "arm",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_mud_leaves_01/brown_mud_leaves_01_arm_2k.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sourceBytes": 18103277,
+      "bytes": 684476
+    },
+    {
+      "channel": "height",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_mud_leaves_01/brown_mud_leaves_01_disp_2k.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sourceBytes": 6888729,
+      "bytes": 263940
+    }
+  ]
+}

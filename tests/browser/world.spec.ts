@@ -20,7 +20,7 @@ test('loads WebGPU terrain and allows first-person exploration', async ({ page }
     page.waitForResponse(response => response.url().endsWith(`/rock_ground_02_${channel}_2k.png`)));
   const mixedMaterialResponses = ['rocky_terrain_02', 'brown_mud_rocks_01', 'forest_ground_04', 'rocky_trail'].flatMap(set => ['diff', 'nor_gl', 'arm', 'disp'].map(channel =>
     page.waitForResponse(response => response.url().endsWith(`/${set}_${channel}_2k.png`))));
-  await page.goto('/');
+  await page.goto('/terrain.html');
   expect((await heightmapResponse).status()).toBe(200);
   expect((await roadResponse).status()).toBe(200);
   expect((await shedResponse).status()).toBe(200);
@@ -108,7 +108,7 @@ test('loads WebGPU terrain and allows first-person exploration', async ({ page }
 
 test('explains unavailable WebGPU', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-  await page.goto('/');
+  await page.goto('/terrain.html');
   await expect(page.locator('#status')).toHaveText('Unable to start');
   await expect(page.locator('#hint')).toContainText('WebGPU');
   await expect(page.locator('#enter')).toBeDisabled();

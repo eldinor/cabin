@@ -1,0 +1,55 @@
+{
+  "source": "https://polyhaven.com/a/forest_ground_06",
+  "author": "Charlotte Baglioni",
+  "license": "CC0",
+  "size": 2048,
+  "quality": 80,
+  "tileMetres": 2.1,
+  "heightRange": [
+    0.00392156862745098,
+    0.9882352941176471
+  ],
+  "reliefMetres": 0.04,
+  "maps": [
+    {
+      "channel": "color",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/forest_ground_06/forest_ground_06_diff_2k.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sourceBytes": 22315325,
+      "bytes": 595318
+    },
+    {
+      "channel": "normal",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/forest_ground_06/forest_ground_06_nor_gl_2k.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sourceBytes": 24274261,
+      "bytes": 1883346
+    },
+    {
+      "channel": "arm",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/forest_ground_06/forest_ground_06_arm_2k.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sourceBytes": 18232782,
+      "bytes": 924860
+    },
+    {
+      "channel": "height",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/forest_ground_06/forest_ground_06_disp_2k.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sourceBytes": 6971733,
+      "bytes": 237168
+    }
+  ]
+}

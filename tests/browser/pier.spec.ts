@@ -5,7 +5,7 @@ test('lake pier loads and supports walking out above the water', async ({ page }
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   const response = page.waitForResponse(response => response.url().endsWith('/glb/old_pier_game_ready.glb'));
-  await page.goto('/');
+  await page.goto('/terrain.html');
   expect((await response).status()).toBe(200);
   await expect(page.locator('#status')).toHaveText('Terrain ready', { timeout: 45000 });
   await page.getByRole('button', { name: 'Pier', exact: false }).click();

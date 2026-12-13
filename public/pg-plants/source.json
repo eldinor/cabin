@@ -1,0 +1,23 @@
+{
+  "scene": "https://repo.babylontoolkit.com/urpsamples/terraindemo_optimized.gz.gltf",
+  "purpose": "Local visual reference test; source licence not inferred",
+  "customShader": "Toolkit TerrainGrass replaced with Lite PBR and explicit mask-channel interpretation",
+  "textures": [
+    "textures/grass_a_basecolor.ktx2",
+    "textures/grass_a_normal.ktx2",
+    "textures/grass_a_maskmap.ktx2",
+    "textures/grass_a_thickness.ktx2",
+    "textures/grass_c_basecolor.ktx2",
+    "textures/grass_c_normal.ktx2",
+    "textures/grass_c_maskmap.ktx2",
+    "textures/grass_c_thickness.ktx2",
+    "textures/fern_basecolor.ktx2",
+    "textures/fern_normal.ktx2",
+    "textures/fern_maskmap.ktx2",
+    "textures/fern_thickness.ktx2",
+    "textures/grass_dry_basecolor.ktx2",
+    "textures/grass_dry_normal.ktx2",
+    "textures/grass_dry_maskmap.ktx2",
+    "textures/grass_dry_thickness.ktx2"
+  ]
+}

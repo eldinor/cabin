@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('selects the existing pier and saves its placement without another upload',async({page})=>{
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
-  await page.goto('/');await expect(page.locator('#status')).toHaveText('Terrain ready',{timeout:45000});
+  await page.goto('/terrain.html');await expect(page.locator('#status')).toHaveText('Terrain ready',{timeout:45000});
   await page.locator('[data-location="12"]').click();
   await page.locator('#models-toggle').click();
   await expect(page.locator('#model-list option')).toHaveText(['Cabin','Pier']);

@@ -119,7 +119,7 @@ test('installation page has a flat yard and 50 m surroundings with isolated save
   await page.keyboard.down('KeyD');await page.waitForTimeout(350);await page.keyboard.up('KeyD');
   await expect(page.locator('#position')).not.toHaveText(before!);
   await page.keyboard.press('Escape');
-  await page.goto('/');await expect(page.locator('#status')).toHaveText('Terrain ready',{timeout:45000});
+  await page.goto('/terrain.html');await expect(page.locator('#status')).toHaveText('Terrain ready',{timeout:45000});
   await page.locator('#models-toggle').click();await page.locator('#model-list').selectOption({label:'Cabin'});
   await expect(page.getByRole('spinbutton',{name:'position X',exact:true})).toHaveValue(String(originalX));
   expect(errors).toEqual([]);

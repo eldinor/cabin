@@ -1,7 +1,7 @@
 import {copyFileSync, existsSync, mkdirSync, readFileSync, statSync} from 'node:fs';
 import {dirname, extname, resolve} from 'node:path';
 
-/** Copy assets for the four-page build, preferring the installation's prepared assets. */
+/** Copy assets for the six-page build, preferring the installation's prepared assets. */
 export function buildPublicAssets(){
   let publicDir,outDir;
   return {
@@ -21,9 +21,9 @@ export function buildPublicAssets(){
         if(!existsSync(resolve(publicDir,output)))throw new Error(`Missing prepared build asset: ${output}`);
         replaced.add(source);
       }
-      // Reviewed against scene loading code and requests from all four production pages.
+      // Reviewed against scene loading code and requests from all six production pages.
       // Keep this explicit: copying a directory silently includes source packs and experiments.
-      const assets=JSON.parse(readFileSync(new URL('./four-page-assets.json',import.meta.url),'utf8'));
+      const assets=JSON.parse(readFileSync(new URL('./build-assets.json',import.meta.url),'utf8'));
       for(const path of assets){
         if(path.startsWith('/')||path.includes('\\')||path.split('/').includes('..'))throw new Error(`Invalid build asset path: ${path}`);
         if(extname(path).toLowerCase()==='.exr'||replaced.has(path))throw new Error(`Unused/replaced asset in build list: ${path}`);

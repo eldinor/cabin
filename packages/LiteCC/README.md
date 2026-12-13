@@ -62,7 +62,7 @@ Defaults are 0.35 m lateral distance, 12 degrees roll, a 0.18 s transition to ap
 
 A 0.1 m sphere sweeps from the unleaned eye to the combined lean/headbob position, ignoring the supplied character body and leaving a 0.02 m safety margin. Newly encountered obstacles clamp the view immediately, including while returning from lean. This uses Lite's shape-cast defaults (solid colliders, no trigger hits); it does not change character collision layers. Keep the unleaned eye clear of geometry, and never feed the previous leaned camera position back as `origin`.
 
-The Cabin app uses this feature on all four build pages. F interacts with installation doors, lamps and fire. Q/E are reserved for lean, including while holding loot. Placement mode uses Page Down/Page Up for vertical movement; X/Z rotate held loot. The controller lab's motion sliders configure the same package helper.
+The Cabin app uses this feature on the installation, controller, footsteps and looting pages. F interacts with installation doors, lamps and fire. Q/E are reserved for lean, including while holding loot. Placement mode uses Page Down/Page Up for vertical movement; X/Z rotate held loot. The controller lab's motion sliders configure the same package helper.
 
 ## Installation
 
